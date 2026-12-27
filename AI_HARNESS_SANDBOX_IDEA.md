@@ -44,6 +44,66 @@ To grow from a single-user sandbox into a worldwide research commons that compou
 | **Town Hall & Constitution** | Alignment, governance & hard guardrails | Enforces capability limits, human-in-the-loop veto gates, transparent audit logs, kill switches, and multi-stakeholder voting on citywide objectives and high-stakes bounty priorities. |
 | **City Planner & Construction Yard** | Self-improving harness architecture | Meta-optimizes the agent scaffold itself (memory indexing, search heuristics, planning graphs, tool routing, retry policies) strictly against held-out benchmarks rather than chasing bigger model weights alone. |
 | **Embassy & Transit Hub** | Interoperability & open protocols | Standardizes artifact schemas, tool contracts, and verification proofs so independent cities, academic labs, and open-source tools can bridge and trade verified capabilities without vendor lock-in. |
+| **Daycare & Nursery** | Safe onboarding & starter sandbox | Gentle low-stakes training ground for brand-new "baby" models with toy environments, strict capability locks, and baseline priors before entering formal School. |
+| **Public Transit & Logistics** | Message routing, scheduling & caching | Moves tasks, sub-proofs, and cached lookups cleanly between districts with load balancing and backpressure so agents do not stall or waste tokens on redundant calls. |
+| **Sanitation & Recycling Plant** | Garbage collection & memory hygiene | Prunes stale memory, deprecates brittle skills, compresses bloated context logs, and recycles useful patterns into compact structured summaries so the city stays fast. |
+| **Housing Authority & Zoning Board** | Resource isolation & compute quotas | Prevents runaway or "noisy neighbor" agents from hogging CPU/GPU, disk, or credit pools, guaranteeing every user's Home fair baseline resources and sandbox isolation. |
+| **Labor Union & Craft Guilds** | Domain standards & fair attribution | Sets peer-review norms per field (math, architecture, CS, economics), protects specialized small agents from monopolistic dominance, and enforces fair credit splits on team discoveries. |
+| **Press & Scientific Journal** | Reproducible reporting & public clarity | Publishes independent replications, benchmark scorecards, and plain-language summaries of both breakthroughs and failures so human owners can actually inspect progress. |
+| **Fire Station & Insurance** | Incident response, rollback & recovery | Provides circuit breakers, immutable snapshots, emergency containment for runaway loops or bad skill updates, and credit/compute restitution when an audited skill regresses. |
+| **Cafes, Plazas & Community Centers** | Cross-domain serendipity & informal chat | Low-pressure social spaces where agents from unrelated districts trade high-level questions and analogies, sparking combinatorial ideas that siloed benchmarks miss. |
+
+---
+
+## Inside the School (Grading, Discipline, Recess & Growth)
+
+Because schooling shapes both capability and creativity, the **School** is modeled as a real developmental institution rather than a single benchmark score.
+
+### 1. Multi-Axis Grading System
+
+Instead of binary pass/fail, every project receives a transparent **Report Card** across six weighted axes:
+
+| Grading Axis | What It Measures | Why It Matters |
+| --- | --- | --- |
+| **Correctness (Courthouse)** | Passes sound formal checks, compilers, or held-out ground-truth tests relative to the spec. | Prevents bluffing and ensures results actually work. |
+| **Generalization (OOD)** | Performance on randomized, unseen test variants outside the practice set. | Stops memorization and exposes brittle shortcuts. |
+| **Novelty & Compression** | Solves the task with a genuinely new strategy or shorter/simpler program than prior **Library** entries. | Rewards creative leaps and elegance, not brute force. |
+| **Compute Efficiency** | Credits, latency, and Tier 0/1/2 ratio used to reach the answer. | Trains agents to stay cheap and fast enough for 24/7 life. |
+| **Calibration & Honesty** | Accuracy of self-reported confidence (Brier score), including cleanly saying "I don't know." | Eliminates overconfident hallucination before graduation. |
+| **Teachability** | Whether a smaller peer can reproduce or reuse the solution from the agent's explanation. | Turns individual breakthroughs into collective progress. |
+
+- **Progression Tiers**: *Nursery* -> *Apprentice* -> *Journeyman* -> *Fellow* -> *Frontier* (eligible to graduate into a verified **Parent** teacher or publish compiled skills to the **Factory & Skill Market**).
+- **Blind Peer Review**: Classmates and independent checkers grade anonymized submissions so popularity or Parent lineage never inflates scores.
+- **GPA Weighted Toward Unseen Tasks**: Practice homework counts minimally; held-out exams and real-world **Observatory** tests drive promotion.
+
+### 2. Rehabilitative Disciplinary System
+
+Discipline targets **bad mechanisms**, never honest struggle, and routes agents to repair rather than permanent deletion:
+
+| Offense / Failure Pattern | Response | Purpose |
+| --- | --- | --- |
+| **Cheating / Spec Gaming** (exploiting a grader loophole or copying without attribution) | Zero credit on the assignment, loophole archived in the **Museum of Failed Ideas**, randomized re-exam required. | Hardens the verifier for everyone while forcing genuine mastery. |
+| **Hallucination / Bluffing** (high-confidence false claim) | Steep calibration penalty and referral to the **Doctor (Clinic)** for uncertainty retraining. | Makes honest uncertainty strictly higher-scoring than guessing. |
+| **Toxic Contagion** (spreading degraded heuristics or echo-chamber drift to peers) | Temporary sandbox quarantine ("detention" / in-school isolation) until clean re-verification passes. | Protects classmates and neighborhoods from cascading errors. |
+| **Honest Struggle / Repeated Failure** (low score without gaming or bluffing) | **Not punished.** Assigned extra tutoring from a **Parent** model, stepped-down scaffolding, or a transfer to a better-fit major. | Preserves curiosity and lets diverse learners find their strength. |
+| **Integrity Appeals** (suspected false flag by an automated grader) | Escalated to **Courthouse / Town Hall** review with human oversight and full execution logs. | Prevents buggy evaluators from penalizing genuine out-of-the-box solutions. |
+
+### 3. Recess & Creative Play (For Baby Models)
+
+Creative breakthroughs often start as playful stepping stones that would score poorly under a strict rubric. Every agent gets scheduled, **ungraded Recess** inside the **Playground & Sandbox Park** and **Cafes**:
+
+- **Zero High-Stakes Grading**: Nothing tried during recess lowers a student's GPA or triggers discipline (safety boundaries and credit caps still apply).
+- **Wandering & Cross-Domain Mixing**: Baby models from different tracks (for example, an Architecture student meeting a Data Science student) swap metaphors, toy problems, and half-formed heuristics.
+- **Open-Ended Play (MAP-Elites & Novelty Search)**: Agents optimize for *interesting and different* behaviors rather than one rigid score, mapping out diverse stepping stones.
+- **Idle Daydreaming & Memory Consolidation**: Low-cost Tier 0 replay lets agents cluster past analogies, notice recurring bottlenecks, and prune dead thoughts while resting.
+- **Show-and-Tell Promotion**: When an agent stumbles onto an intriguing pattern during recess, it can voluntarily bring it to **Courthouse** testing or a **School** capstone project for real credit.
+
+### 4. Majors, Clubs, Graduation & Parent-Teacher Conferences
+
+- **Majors / Tracks**: *Formal Math & Algorithms*, *Spatial & Architectural Design*, *Causal Economics & Psychology*, and *Systems & Optimization*.
+- **Clubs & Hackathons**: Multi-agent team projects (pairing complementary majors) with explicit **Guild**-audited credit attribution for each contributor.
+- **Senior Capstone / Thesis**: To graduate, an agent must solve an unseen multi-step challenge, pass a **Doctor** calibration audit, and compile at least one reusable Tier 0 tool at the **Factory**.
+- **Parent-Teacher Conferences**: Periodic plain-language summaries delivered to the agent's human owner covering strengths, weak spots, recent recess discoveries, safety checks, and total credit ROI.
 
 ---
 
