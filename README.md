@@ -25,4 +25,4 @@ Open `http://localhost:8080` in your browser.
 - `blueprints.js`: White modern CAD SVG generator (`Floor Plan`, `Elevation`, `Section`).
 - `data/city-plots.json`: Masterplot grid and project metadata.
 - `vendor/`: Locally vendored Three.js `r147` and `OrbitControls`.
-- `AI_HARNESS_SANDBOX_IDEA.md`: Brainstorming notes for evolving the city into a non-generative AI harness sandbox (Parents, School, Doctor, Skill Market, tiered 24/7 compute).
+- `AI_HARNESS_SANDBOX_IDEA.md`: Expanded blueprint for evolving the city into a global non-generative AI harness sandbox toward AGI (Parents, School, Doctor, Skill Market, Homes, Courthouse, Library, Museum of Failed Ideas, Factory, Power Grid/Central Bank, Observatory, Playground, Post Office, Town Hall, City Planner, Embassy).
