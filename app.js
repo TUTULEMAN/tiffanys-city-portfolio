@@ -71,6 +71,23 @@
   const mktElasticityLbl = document.getElementById('mkt-elasticity-lbl');
   const detailMarketGrid = document.getElementById('detail-market-grid');
   const detailMarketNote = document.getElementById('detail-market-note');
+  const guideInteriorPrompt = document.getElementById('guide-interior-prompt');
+  const mktClock = document.getElementById('mkt-clock');
+  const mktConfidenceVal = document.getElementById('mkt-confidence-val');
+  const mktPsychVal = document.getElementById('mkt-psych-val');
+  const mktTrendSvg = document.getElementById('mkt-trend-svg');
+  const mktHistorySvg = document.getElementById('mkt-history-svg');
+  const mktPsychBars = document.getElementById('mkt-psych-bars');
+  const mktYieldSvg = document.getElementById('mkt-yield-svg');
+  const mktPeopleCount = document.getElementById('mkt-people-count');
+  const mktAgentFeed = document.getElementById('mkt-agent-feed');
+  const mktAgentRoster = document.getElementById('mkt-agent-roster');
+  const mktShockOptimism = document.getElementById('mkt-shock-optimism');
+  const mktShockPanic = document.getElementById('mkt-shock-panic');
+  const mktShockFomo = document.getElementById('mkt-shock-fomo');
+  const mktShockReset = document.getElementById('mkt-shock-reset');
+  const phoneTabs = Array.from(document.querySelectorAll('.phone-tab'));
+  const phonePanels = Array.from(document.querySelectorAll('.phone-panel'));
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
