@@ -211,6 +211,49 @@
       cone.position.set(ux, 1.65, uz);
       propGroup.add(cone);
     }
+
+    // --- 5. Minimalist Glass & Timber Transit Shelters along Main Avenues ---
+    const shelterGlass = new THREE.MeshStandardMaterial({ color: 0x7c909c, roughness: 0.25, metalness: 0.2, transparent: true, opacity: 0.42 });
+    [
+      { gx: 12.2, gy: 9.02, ry: 0 },
+      { gx: 19.2, gy: 9.02, ry: 0 },
+      { gx: 31.4, gy: 15.02, ry: 0 },
+      { gx: 24.4, gy: 21.02, ry: 0 },
+    ].forEach((st) => {
+      const sg = new THREE.Group();
+      const sp = gridToWorld(st.gx, st.gy);
+      sg.position.set(sp.x, 0.06, sp.z);
+      sg.rotation.y = st.ry;
+      addBox(sg, 2.2, 0.09, 0.95, 0, 1.55, 0, lampPoleMat, false);
+      addBox(sg, 2.08, 0.05, 0.85, 0, 1.5, 0, benchWoodMat, false);
+      addBox(sg, 2.1, 1.5, 0.04, 0, 0, -0.42, shelterGlass, false);
+      addBox(sg, 0.08, 1.55, 0.08, -1.0, 0, -0.4, lampPoleMat, false);
+      addBox(sg, 0.08, 1.55, 0.08, 1.0, 0, -0.4, lampPoleMat, false);
+      addBox(sg, 1.35, 0.07, 0.34, 0, 0.36, -0.2, benchWoodMat, false);
+      propGroup.add(sg);
+    });
+
+    // --- 6. Quiet Offshore Sailboats along the Coastline ---
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0xdedad0, roughness: 0.72 });
+    const sailMat = new THREE.MeshStandardMaterial({ color: 0xebe8e1, roughness: 0.88, side: THREE.DoubleSide });
+    const sailGeo = new THREE.ConeGeometry(0.95, 3.2, 3);
+    [
+      { dx: 34, z: -26, ry: 0.45, s: 1.0 },
+      { dx: 48, z: 12, ry: -0.35, s: 1.18 },
+      { dx: 40, z: 34, ry: 0.2, s: 0.85 },
+    ].forEach((b) => {
+      const bg = new THREE.Group();
+      bg.position.set(sandStartX + b.dx, 0.08, b.z);
+      bg.rotation.y = b.ry;
+      bg.scale.setScalar(b.s);
+      addBox(bg, 1.0, 0.42, 3.1, 0, 0, 0, hullMat, false);
+      addBox(bg, 0.06, 3.3, 0.06, 0, 0.36, 0.15, lampPoleMat, false);
+      const sail = new THREE.Mesh(sailGeo, sailMat);
+      sail.scale.set(0.18, 1, 0.9);
+      sail.position.set(0, 2.05, -0.25);
+      bg.add(sail);
+      propGroup.add(bg);
+    });
   }
 
   global.CityProps = { buildCityProps };

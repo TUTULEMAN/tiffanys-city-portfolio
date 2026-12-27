@@ -169,15 +169,16 @@
   renderer.setPixelRatio(Math.min(dpr, 1.5));
   renderer.setSize(width, height);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.86;
+  renderer.toneMappingExposure = 0.88;
+  const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4, 4);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xa9b4bd);
-  scene.fog = new THREE.FogExp2(0xa9b4bd, 0.0044);
+  scene.fog = new THREE.FogExp2(0xa9b4bd, 0.0040);
 
   // camera.near = 1.2 dramatically improves 24-bit depth buffer precision (eliminates Z-fighting)
   const camera = new THREE.PerspectiveCamera(42, width / height, 1.2, 620);
@@ -199,20 +200,21 @@
   controls.target.copy(DEFAULT_CAM_TARGET);
 
   // Overcast architectural photography lighting (~1.85:1 key/fill ratio)
-  scene.add(new THREE.HemisphereLight(0xbcc8d2, 0x26292c, 0.64));
-  const sun = new THREE.DirectionalLight(0xe6e0d4, 1.18);
+  scene.add(new THREE.HemisphereLight(0xbcc8d2, 0x26292c, 0.66));
+  const sun = new THREE.DirectionalLight(0xe6e0d4, 1.22);
   sun.position.set(82, 72, 48);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 12;
   sun.shadow.camera.far = 290;
   sun.shadow.camera.left = -96;
   sun.shadow.camera.right = 96;
   sun.shadow.camera.top = 78;
   sun.shadow.camera.bottom = -78;
-  sun.shadow.bias = -0.0008;
+  sun.shadow.bias = -0.0005;
+  sun.shadow.normalBias = 0.03;
   scene.add(sun);
-  const rim = new THREE.DirectionalLight(0x8e9eab, 0.24);
+  const rim = new THREE.DirectionalLight(0x8e9eab, 0.28);
   rim.position.set(-64, 28, -42);
   scene.add(rim);
 
@@ -245,6 +247,9 @@
     crane: new THREE.MeshStandardMaterial({ color: 0x8f6c3e, roughness: 0.68, metalness: 0.35 }),
     fabric: new THREE.MeshStandardMaterial({ color: 0xd6d0c4, roughness: 0.94 }),
   };
+  [MAT.grass, MAT.cedar, MAT.teak, MAT.brick, MAT.stone, MAT.whiteConcrete].forEach((m) => {
+    if (m.map) m.map.anisotropy = maxAniso;
+  });
 
   // --- Stylized 3D Cloud Deck (matches the architectural maquette / game-y city vibe) ---
   const cloudDeckGroup = new THREE.Group();
@@ -931,6 +936,7 @@
     timelineSheet.classList.remove('is-open');
     timelineSheet.setAttribute('aria-hidden', 'true');
     timelineBtn.setAttribute('aria-expanded', 'false');
+    if (!marketSheet || !marketSheet.classList.contains('is-open')) delete viewport.dataset.drawer;
   }
 
   function renderDetailMarket(plot) {
@@ -979,6 +985,7 @@
     marketSheet.classList.remove('is-open');
     marketSheet.setAttribute('aria-hidden', 'true');
     if (marketBtn) marketBtn.setAttribute('aria-expanded', 'false');
+    if (!timelineSheet || !timelineSheet.classList.contains('is-open')) delete viewport.dataset.drawer;
   }
 
   if (marketBtn && marketSheet) {
@@ -992,6 +999,7 @@
         marketSheet.classList.add('is-open');
         marketSheet.setAttribute('aria-hidden', 'false');
         marketBtn.setAttribute('aria-expanded', 'true');
+        viewport.dataset.drawer = 'open';
       } else closeMarket();
     });
   }
@@ -1323,9 +1331,11 @@
     clearExteriorGuide();
     closeDetailSheet();
     if (open) {
+      closeMarket();
       timelineSheet.classList.add('is-open');
       timelineSheet.setAttribute('aria-hidden', 'false');
       timelineBtn.setAttribute('aria-expanded', 'true');
+      viewport.dataset.drawer = 'open';
     } else closeTimeline();
   });
   closeTimelineBtn.addEventListener('click', closeTimeline);
@@ -1349,6 +1359,7 @@
       if (blueprintOverlay && blueprintOverlay.classList.contains('is-open')) closeBlueprint();
       else if (phase === 'interior') exitInteriorTour();
       else if (detailSheet.classList.contains('is-open') || phase === 'spiraling') { clearExteriorGuide(); closeDetailSheet(); }
+      else if (marketSheet && marketSheet.classList.contains('is-open')) closeMarket();
       else if (timelineSheet.classList.contains('is-open')) closeTimeline();
     }
   });

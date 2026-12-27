@@ -1252,3 +1252,11 @@ html, body {
 .market-driver-note {
   color: var(--ink-muted);
 }
+
+/* Cleanly hide topbar navigation when Market Ledger or Timeline drawer is open */
+.viewport[data-drawer="open"] .district-nav,
+.viewport[data-drawer="open"] .topbar-nav {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
