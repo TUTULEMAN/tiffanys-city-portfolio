@@ -291,10 +291,10 @@
     }
 
     const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-    const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 10);
-    const sphereGeo = new THREE.SphereGeometry(1, 14, 12);
-    const coneGeo = new THREE.ConeGeometry(1, 1, 12);
-    const leafGeo = new THREE.DodecahedronGeometry(0.55, 1);
+    const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
+    const sphereGeo = new THREE.SphereGeometry(1, 10, 8);
+    const coneGeo = new THREE.ConeGeometry(1, 1, 8);
+    const leafGeo = new THREE.DodecahedronGeometry(0.55, 0);
     const planeGeo = new THREE.PlaneGeometry(1, 1);
 
     const oak = makeOakFloorMaps(THREE);

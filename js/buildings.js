@@ -28,9 +28,9 @@
     }
 
     const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-    const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 10);
-    const coneGeo = new THREE.ConeGeometry(1, 1, 8);
-    const shrubGeo = new THREE.DodecahedronGeometry(1, 1);
+    const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 7);
+    const coneGeo = new THREE.ConeGeometry(1, 1, 6);
+    const shrubGeo = new THREE.DodecahedronGeometry(1, 0);
     const edgesGeo = new THREE.EdgesGeometry(boxGeo);
 
     // Normalized unit gabled roof prism: X in [-0.5, 0.5], Y in [0, 1], Z in [-0.5, 0.5]

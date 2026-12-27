@@ -22,6 +22,9 @@
     const sculptureMat = new THREE.MeshStandardMaterial({ color: 0x3b4248, roughness: 0.42, metalness: 0.5 });
 
     // --- 1. Landscaped Central Buffer Parks ---
+    const parkTrunkGeo = new THREE.CylinderGeometry(0.11, 0.16, 1.1, 6);
+    const parkCanopyGeoA = new THREE.DodecahedronGeometry(1.15, 0);
+    const parkCanopyGeoB = new THREE.DodecahedronGeometry(0.95, 0);
     parks.forEach((pk) => {
       const g = new THREE.Group();
       const center = gridToWorld(pk.gx + pk.w * 0.5, pk.gy + pk.h * 0.5);
@@ -50,7 +53,7 @@
         // Subtle architectural fountain plinth
         addBox(g, 0.65, 0.65, 0.65, 0, 0.22, 0, MAT.whiteConcrete, true, true);
         const jet = new THREE.Mesh(
-          new THREE.ConeGeometry(0.28, 0.72, 8),
+          new THREE.ConeGeometry(0.28, 0.72, 6),
           new THREE.MeshStandardMaterial({ color: 0xd8e0e6, roughness: 0.4, transparent: true, opacity: 0.65 })
         );
         jet.position.set(0, 1.15, 0);
@@ -87,19 +90,19 @@
         g.add(knot);
       }
 
-      // Corner park shade trees and hedges
+      // Corner park shade trees and hedges (shared geometries, zero shadow cost)
       const corners = [
         [-pw * 0.34, -pd * 0.33], [pw * 0.34, -pd * 0.33],
         [-pw * 0.34, pd * 0.33], [pw * 0.34, pd * 0.33],
         [-pw * 0.2, -pd * 0.36], [pw * 0.2, pd * 0.36],
       ];
       corners.forEach(([tx, tz], i) => {
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 1.1, 6), MAT.trunk);
+        const trunk = new THREE.Mesh(parkTrunkGeo, MAT.trunk);
         trunk.position.set(tx, 0.65, tz);
         g.add(trunk);
-        const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(i % 2 === 0 ? 1.15 : 0.95, 1), i % 2 === 0 ? MAT.oak : MAT.pineMid);
+        const canopy = new THREE.Mesh(i % 2 === 0 ? parkCanopyGeoA : parkCanopyGeoB, i % 2 === 0 ? MAT.oak : MAT.pineMid);
         canopy.position.set(tx, 1.85, tz);
-        canopy.castShadow = true;
+        canopy.castShadow = false;
         g.add(canopy);
         addSmallShrub(g, tx + (i % 2 === 0 ? 1.1 : -1.1), 0.1, tz, 0.38, MAT.pineDark);
       });

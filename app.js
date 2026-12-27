@@ -110,7 +110,8 @@
   // --- Viewport Sizing ---
   let width = window.innerWidth;
   let height = window.innerHeight;
-  let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const dprCap = (prefersReducedMotion || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) ? 1.0 : 1.25;
+  let dpr = Math.min(window.devicePixelRatio || 1, dprCap);
 
   // --- Stylized 3D Cloud Intro (rendered directly in Three.js, no photorealistic image) ---
   skyCanvas.style.display = 'none';
@@ -1587,7 +1588,7 @@
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height);
     camera.aspect = width / height;
@@ -1663,19 +1664,20 @@
       return;
     }
 
-    // Drift stylized 3D clouds when visible (sky, intro, diving, ascending)
+    // Drift instanced 3D cloud deck gently when visible (zero per-cluster matrix churn)
     const showClouds = phase === 'sky' || phase === 'intro' || phase === 'diving' || phase === 'ascending';
     cloudDeckGroup.visible = showClouds;
     if (showClouds) {
-      for (const cl of cloudClusters) {
-        cl.group.position.x = cl.baseX + Math.sin(globalTime * 0.18 * cl.speed) * 6;
-      }
+      cloudDeckGroup.position.x = Math.sin(globalTime * 0.08) * 5;
     }
 
     // Ambient city motion
-    craneBooms.forEach((b, i) => { b.rotation.y = Math.sin(globalTime * 0.25 + i) * 0.45; });
-    const roadMaxCol = Math.max(...ROAD_COLS);
-    for (const c of cars) {
+    for (let i = 0; i < craneBooms.length; i++) {
+      craneBooms[i].rotation.y = Math.sin(globalTime * 0.25 + i) * 0.45;
+    }
+    const roadMaxCol = cachedRoadMaxCol;
+    for (let i = 0; i < cars.length; i++) {
+      const c = cars[i];
       c.pos += c.dir * c.speed * dt;
       const limit = c.axis === 'x' ? roadMaxCol + 0.6 : ROWS;
       if (c.pos > limit - 0.3) c.pos = 0.3;
@@ -1686,9 +1688,13 @@
     }
 
     const prevOffset = activeViewOffset;
-    activeViewOffset = lerp(activeViewOffset, targetViewOffset, clamp(dt * 5.2, 0, 1));
-    if (Math.abs(activeViewOffset - prevOffset) > 0.12 || (targetViewOffset === 0 && Math.abs(activeViewOffset) > 0.4)) {
-      if (Math.abs(activeViewOffset) > 0.4) camera.setViewOffset(width, height, activeViewOffset, 0, width, height);
+    if (Math.abs(targetViewOffset - activeViewOffset) < 0.6) {
+      activeViewOffset = targetViewOffset;
+    } else {
+      activeViewOffset = lerp(activeViewOffset, targetViewOffset, clamp(dt * 5.2, 0, 1));
+    }
+    if (Math.abs(activeViewOffset - prevOffset) >= 0.8 || (targetViewOffset === 0 && activeViewOffset !== 0 && Math.abs(activeViewOffset) < 0.8)) {
+      if (Math.abs(activeViewOffset) >= 0.8) camera.setViewOffset(width, height, activeViewOffset, 0, width, height);
       else { camera.clearViewOffset(); activeViewOffset = 0; }
     }
 
@@ -1746,17 +1752,17 @@
       hideGuidePrompt();
       camera.position.set(SKY_CAM_POS.x + smoothMX * 6, SKY_CAM_POS.y + Math.sin(globalTime * 0.25) * 1.4 - smoothMY * 3, SKY_CAM_POS.z);
       camera.lookAt(SKY_CAM_TARGET);
-      cloudVeil.style.opacity = '0';
+      if (lastCloudVeilOpacity !== '0') { cloudVeil.style.opacity = '0'; lastCloudVeilOpacity = '0'; }
     } else if (phase === 'diving') {
       const p = clamp(phaseTime / DIVE_DURATION, 0, 1);
       const ease = easeInOutCubic(p);
       camera.position.lerpVectors(SKY_CAM_POS, DEFAULT_CAM_POS, ease);
-      const look = new THREE.Vector3().lerpVectors(SKY_CAM_TARGET, DEFAULT_CAM_TARGET, ease);
-      camera.lookAt(look);
-      const veil = Math.exp(-Math.pow((p - 0.45) / 0.14, 2));
-      cloudVeil.style.opacity = String(clamp(veil * 0.72, 0, 0.72));
+      _tmpLook.lerpVectors(SKY_CAM_TARGET, DEFAULT_CAM_TARGET, ease);
+      camera.lookAt(_tmpLook);
+      const veilStr = String(clamp(Math.exp(-Math.pow((p - 0.45) / 0.14, 2)) * 0.72, 0, 0.72));
+      cloudVeil.style.opacity = veilStr; lastCloudVeilOpacity = veilStr;
       if (p >= 1) {
-        cloudVeil.style.opacity = '0';
+        cloudVeil.style.opacity = '0'; lastCloudVeilOpacity = '0';
         controls.target.copy(DEFAULT_CAM_TARGET);
         camera.position.copy(DEFAULT_CAM_POS);
         controls.enabled = true;
@@ -1766,12 +1772,12 @@
       const p = clamp(phaseTime / ASCEND_DURATION, 0, 1);
       const ease = easeInOutCubic(p);
       camera.position.lerpVectors(DEFAULT_CAM_POS, SKY_CAM_POS, ease);
-      const look = new THREE.Vector3().lerpVectors(DEFAULT_CAM_TARGET, SKY_CAM_TARGET, ease);
-      camera.lookAt(look);
-      const veil = Math.exp(-Math.pow((p - 0.52) / 0.15, 2));
-      cloudVeil.style.opacity = String(clamp(veil * 0.7, 0, 0.7));
+      _tmpLook.lerpVectors(DEFAULT_CAM_TARGET, SKY_CAM_TARGET, ease);
+      camera.lookAt(_tmpLook);
+      const veilStr = String(clamp(Math.exp(-Math.pow((p - 0.52) / 0.15, 2)) * 0.7, 0, 0.7));
+      cloudVeil.style.opacity = veilStr; lastCloudVeilOpacity = veilStr;
       if (p >= 1) {
-        cloudVeil.style.opacity = '0';
+        cloudVeil.style.opacity = '0'; lastCloudVeilOpacity = '0';
         setPhase('intro');
       }
     }
@@ -1781,8 +1787,10 @@
       if (marketTickAcc >= 2.0) {
         marketTickAcc = 0;
         const summary = window.CityMarket.step(2.0);
-        if ((marketSheet && marketSheet.classList.contains('is-open')) || detailSheet.classList.contains('is-open')) {
+        if (marketSheet && marketSheet.classList.contains('is-open')) {
           renderMarketLedger(summary);
+        } else if (detailSheet.classList.contains('is-open') && activeDetailPlot) {
+          renderDetailMarket(activeDetailPlot);
         }
       }
     }
@@ -1791,5 +1799,8 @@
   }
 
   let marketTickAcc = 0;
+  let lastCloudVeilOpacity = '0';
+  const _tmpLook = new THREE.Vector3();
+  const cachedRoadMaxCol = 40;
   requestAnimationFrame(animate);
 })();

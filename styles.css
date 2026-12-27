@@ -78,10 +78,9 @@ html, body {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(circle at 50% 50%, rgba(212, 219, 224, 0.94) 0%, rgba(169, 180, 189, 0.9) 62%, rgba(142, 158, 171, 0.86) 100%);
-  will-change: opacity;
 }
 
-/* Soft radial backdrop blur vignette active only during building focus */
+/* Soft radial focus vignette (zero backdrop-filter blur for silky 60fps WebGL) */
 .focus-blur-ring {
   position: fixed;
   inset: 0;
@@ -89,19 +88,14 @@ html, body {
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  -webkit-mask-image: radial-gradient(ellipse 34% 46% at 30% 52%, transparent 0%, transparent 48%, rgba(0, 0, 0, 0.55) 76%, #000 100%);
-  mask-image: radial-gradient(ellipse 34% 46% at 30% 52%, transparent 0%, transparent 48%, rgba(0, 0, 0, 0.55) 76%, #000 100%);
-  transition: opacity 0.55s var(--ease-out), visibility 0s linear 0.55s;
+  background: radial-gradient(ellipse 36% 48% at 30% 52%, transparent 45%, rgba(22, 27, 30, 0.24) 100%);
+  transition: opacity 0.45s var(--ease-out), visibility 0s linear 0.45s;
 }
 
 .viewport[data-phase="focused"] .focus-blur-ring {
   opacity: 1;
   visibility: visible;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  transition: opacity 0.55s var(--ease-out), visibility 0s linear 0s;
+  transition: opacity 0.45s var(--ease-out), visibility 0s linear 0s;
 }
 
 /* Minimal Top Bar */
@@ -1668,4 +1662,10 @@ html, body {
   .phone-sheet.is-open {
     transform: translate(-50%, 0) rotate(0deg);
   }
+}
+
+/* Layout & paint containment for smoother 60fps scrolling and SVG chart ticks */
+.phone-body,
+.page-scroll {
+  contain: layout paint;
 }
