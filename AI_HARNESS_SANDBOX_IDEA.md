@@ -33,14 +33,14 @@ To grow from a single-user sandbox into a worldwide research commons that compou
 
 | City Institution | Engineering Equivalent | Why It Is Essential for Non-Generative AI / AGI |
 | --- | --- | --- |
-| **Courthouse & Patent Office** | Formal verification & provenance ledger | Verifies candidate solutions with uncheatable checkers (Lean, SMT solvers, property-based tests, reproducible containers) and records cryptographic attribution so strangers around the world can trust results without trusting each other. |
+| **Courthouse & Patent Office** | Formal verification & provenance ledger | Verifies candidate solutions with checkers that are sound relative to the spec (Lean, SMT solvers, property-based tests, reproducible containers) and records cryptographic attribution so strangers around the world can trust results without trusting each other. |
 | **University & Research Library** | Open discovery graph & shared priors | Stores structured, versioned knowledge: verified lemmas, proven algorithms, causal world-model rules, and composable programs that any agent can query before wasting compute re-deriving them. |
 | **Museum of Failed Ideas** | Negative-result archive & regression suite | Preserves verified dead ends, counterexamples, hallucinations, and past reward hacks. Turning failures into permanent pruning rules and unit tests gives the whole network shared immunity against repeating mistakes. |
 | **Factory & Foundry** | Skill compilation & kernel optimization | Converts expensive neural/LLM-assisted discoveries into fast, deterministic Tier 0 code, small policies, or specialized kernels (like AlphaDev assembly optimizations) so the global city gets faster and cheaper each month. |
 | **Power Grid & Central Bank** | Compute exchange & useful-work credits | Prices idle user CPU/GPU, tracks energy/token budgets, and funds bounties on hard unsolved problems. Users earn credits by contributing verified compute or cleanly specified problems, offsetting Parent-model costs. |
 | **Observatory & Lab** | Real-world grounding & causal simulators | Connects agents to physics engines, scientific datasets, sensor telemetry, and active experiments. Closed-loop synthetic training hits model collapse; real-world feedback injects irreducible new truth. |
 | **Playground & Sandbox Park** | Open-ended curiosity & novelty search | Runs quality-diversity exploration (such as MAP-Elites) and open-ended stepping-stone discovery before formal objectives exist, unlocking creative paths that narrow reward functions miss. |
-| **Post Office & Customs** | Privacy firewall & federated sync | Strips personal identifiers, secrets, and raw user files via differential privacy and schema validation before any verified policy, heuristic, or benchmark result leaves a user's Home. |
+| **Post Office & Customs** | Privacy firewall & federated sync | Uses differential privacy on aggregate statistics/gradients and static secret scanning plus schema redaction on code or heuristic artifacts before anything leaves a user's Home. |
 | **Town Hall & Constitution** | Alignment, governance & hard guardrails | Enforces capability limits, human-in-the-loop veto gates, transparent audit logs, kill switches, and multi-stakeholder voting on citywide objectives and high-stakes bounty priorities. |
 | **City Planner & Construction Yard** | Self-improving harness architecture | Meta-optimizes the agent scaffold itself (memory indexing, search heuristics, planning graphs, tool routing, retry policies) strictly against held-out benchmarks rather than chasing bigger model weights alone. |
 | **Embassy & Transit Hub** | Interoperability & open protocols | Standardizes artifact schemas, tool contracts, and verification proofs so independent cities, academic labs, and open-source tools can bridge and trade verified capabilities without vendor lock-in. |
@@ -82,9 +82,11 @@ Every discovery that passes the **Courthouse** moves to the **Factory** to be co
 
 ## Failure Modes & Defenses
 
-- **Reward hacking**: mitigated by the **Courthouse** (external formal verifiers, physics engines, compilers, held-out real-world tests) and the **Museum of Failed Ideas** (patching discovered loopholes permanently).
+- **Reward hacking & specification gaming**: mitigated by the **Courthouse** (sound external verifiers relative to the spec, physics engines, compilers, held-out real-world tests) and the **Museum of Failed Ideas** (patching discovered loopholes permanently).
 - **Model collapse / echo chambers**: mitigated by the **Observatory & Lab** (continuous real-world signal) and the **Doctor** (calibration and drift screening before any peer sharing).
-- **Privacy leakage across users**: mitigated by the **Post Office & Customs** (local raw memory stays inside each Home; only stripped, verified artifacts cross out).
+- **Privacy leakage across users**: mitigated by the **Post Office & Customs** (local raw memory stays inside each Home; aggregate stats use differential privacy while code/heuristics undergo static secret scanning and schema redaction).
+- **Sybil attacks & credit collusion**: mitigated by the **Power Grid & Central Bank** requiring reproducible third-party proof checks at the **Courthouse** before minting useful-work credits, plus rate limits on self-submitted bounties.
+- **Verifier bottlenecks on fuzzy tasks**: mitigated by pairing **Observatory** real-world outcomes and multi-model critique rubrics with explicit uncertainty bands when no strict formal spec exists yet.
 - **Unbounded autonomous risk**: mitigated by the **Town Hall & Constitution** (capability-scoped sandboxes, credit caps, audit trails, and explicit human approval gates).
 
 ---
