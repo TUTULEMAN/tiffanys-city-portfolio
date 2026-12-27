@@ -75,6 +75,7 @@
           />
           <ul id="search-results" class="search-results" role="listbox" aria-label="Matching properties"></ul>
         </div>
+        <button id="market-btn" class="nav-link" type="button" aria-expanded="false">Market</button>
         <button id="timeline-btn" class="nav-link" type="button" aria-expanded="false">Timeline</button>
         <button id="back-to-sky-btn" class="nav-link" type="button">Sky</button>
       </nav>
@@ -181,6 +182,12 @@
               <ul id="detail-materials" class="materials-list"></ul>
             </section>
 
+            <section id="detail-market-sec" class="sheet-section market-inline-sec">
+              <h3 class="sheet-heading">Live Market Valuation</h3>
+              <dl class="market-kv-grid" id="detail-market-grid"></dl>
+              <p class="sheet-prose sheet-prose--small market-driver-note" id="detail-market-note"></p>
+            </section>
+
             <section id="detail-history-sec" class="sheet-section">
               <h3 class="sheet-heading">Revision Log</h3>
               <ul id="detail-history" class="history-list"></ul>
@@ -230,6 +237,57 @@
       </div>
     </aside>
 
+    <!-- Quiet Urban Economics Market Ledger -->
+    <aside id="market-sheet" class="timeline-sheet market-sheet" aria-label="Live urban economics ledger" aria-hidden="true">
+      <div class="page-top">
+        <span class="detail-kicker">Urban Economics</span>
+        <button id="close-market-btn" class="back-link" type="button">Close</button>
+      </div>
+      <div class="page-scroll">
+        <h2 class="detail-title">Market Ledger</h2>
+        <p class="detail-desc">Live spatial hedonic valuation and user-cost equilibrium across Tiffany's City.</p>
+
+        <div class="market-kpi-row">
+          <div class="market-kpi">
+            <span class="market-kpi-label">Built Portfolio Value</span>
+            <strong class="market-kpi-val" id="mkt-total-val">$0</strong>
+          </div>
+          <div class="market-kpi">
+            <span class="market-kpi-label">Average Price / sq ft</span>
+            <strong class="market-kpi-val" id="mkt-avg-psf">$0</strong>
+          </div>
+        </div>
+
+        <section class="sheet-section">
+          <h3 class="sheet-heading">District Index ($/sq ft)</h3>
+          <ul class="market-bars" id="mkt-district-bars"></ul>
+        </section>
+
+        <section class="sheet-section">
+          <h3 class="sheet-heading">Macro Controls</h3>
+          <label class="market-slider">
+            <span>Demand Index <strong id="mkt-demand-lbl">1.00x</strong></span>
+            <input id="mkt-demand-input" type="range" min="0.7" max="1.4" step="0.02" value="1.0" />
+          </label>
+          <label class="market-slider">
+            <span>Mortgage Rate <strong id="mkt-rate-lbl">5.5%</strong></span>
+            <input id="mkt-rate-input" type="range" min="3.5" max="8.5" step="0.1" value="5.5" />
+          </label>
+          <label class="market-slider">
+            <span>Supply Elasticity <strong id="mkt-elasticity-lbl">0.45</strong></span>
+            <input id="mkt-elasticity-input" type="range" min="0.15" max="0.9" step="0.05" value="0.45" />
+          </label>
+        </section>
+
+        <section class="sheet-section">
+          <h3 class="sheet-heading">Model Basis</h3>
+          <p class="sheet-prose sheet-prose--small">
+            Combines DiPasquale &amp; Wheaton (MIT, 1996) user-cost cap rates, Waddell (UC Berkeley UrbanSim, 2003) distance-decay premiums to parks and coastline, Glaeser/Gyourko/Saks (Harvard/Stanford, 2005) supply elasticity, and tower-shadow externality penalties buffering residential streets behind the Central Park belt.
+          </p>
+        </section>
+      </div>
+    </aside>
+
     <!-- Floating Property Guide Prompt -->
     <button id="guide-prompt" class="guide-prompt" type="button" aria-label="Enter building interior tour">
       Want to come inside?
@@ -249,7 +307,9 @@
   <script src="vendor/OrbitControls.js"></script>
   <script src="blueprints.js"></script>
   <script src="js/buildings.js"></script>
+  <script src="js/city-props.js"></script>
   <script src="js/interior.js"></script>
+  <script src="js/market-sim.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

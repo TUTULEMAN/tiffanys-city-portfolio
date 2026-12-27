@@ -1,229 +1,45 @@
 {
   "cityName": "Tiffany's City",
-  "architect": "Aspiring Architect",
   "grid": {
-    "cols": 36,
-    "rows": 28,
+    "cols": 48,
+    "rows": 36,
     "roadRows": [
       4,
       9,
-      14,
-      19,
-      23
+      15,
+      21,
+      27,
+      32
     ],
     "roadCols": [
       4,
       10,
-      16,
+      15,
       22,
-      28
+      28,
+      34,
+      40
+    ],
+    "parks": [
+      {
+        "name": "North Meadow & Reflecting Pond",
+        "gx": 16,
+        "gy": 10,
+        "w": 6,
+        "h": 5,
+        "kind": "pond"
+      },
+      {
+        "name": "South Sculpture & Pergola Garden",
+        "gx": 23,
+        "gy": 16,
+        "w": 5,
+        "h": 5,
+        "kind": "pergola"
+      }
     ]
   },
-  "districts": [
-    {
-      "id": "commercial",
-      "label": "Downtown Core",
-      "bounds": {
-        "x1": 5,
-        "y1": 1,
-        "x2": 15,
-        "y2": 13
-      }
-    },
-    {
-      "id": "residential",
-      "label": "Garden District",
-      "bounds": {
-        "x1": 1,
-        "y1": 15,
-        "x2": 15,
-        "y2": 26
-      }
-    },
-    {
-      "id": "civic",
-      "label": "Waterfront Park",
-      "bounds": {
-        "x1": 17,
-        "y1": 1,
-        "x2": 27,
-        "y2": 18
-      }
-    },
-    {
-      "id": "beach",
-      "label": "Coastal Shore",
-      "bounds": {
-        "x1": 29,
-        "y1": 1,
-        "x2": 34,
-        "y2": 26
-      }
-    }
-  ],
   "plots": [
-    {
-      "id": "M2",
-      "district": "commercial",
-      "gx": 5,
-      "gy": 1,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Skyscraper Lot",
-      "description": "North downtown corner parcel zoned for a slender mixed-use tower with ground-floor retail."
-    },
-    {
-      "id": "M3",
-      "district": "commercial",
-      "gx": 8,
-      "gy": 1,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Commercial Lot",
-      "description": "Prime avenue frontage ready for a boutique studio office or design showroom."
-    },
-    {
-      "id": "M4",
-      "district": "commercial",
-      "gx": 11,
-      "gy": 1,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Commercial Lot",
-      "description": "Central plaza-facing parcel well suited for a sunlit gallery or creative workspace."
-    },
-    {
-      "id": "M5",
-      "district": "commercial",
-      "gx": 13,
-      "gy": 1,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Tower Lot",
-      "description": "Generous northeast downtown parcel overlooking the civic parkland edge."
-    },
-    {
-      "id": "B4",
-      "district": "commercial",
-      "gx": 5,
-      "gy": 5,
-      "w": 3,
-      "h": 2,
-      "status": "built",
-      "style": "tower",
-      "title": "Atrium Commons Tower",
-      "buildingType": "Civic Mid-Rise",
-      "date": "2026-11",
-      "software": "Revit and Twinmotion",
-      "description": "A limestone and glass corner tower anchored by a landscaped podium, recessed balcony slabs, and a planted rooftop terrace.",
-      "inspiration": "Early modernist setback towers reinterpreted with daylight atriums and breathable green edges.",
-      "inspirations": [
-        {
-          "image": "assets/inspo/inspo_tower.webp",
-          "caption": "Limestone Setback Tower",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/atrium-tower"
-        },
-        {
-          "image": "assets/inspo/inspo_pavilion.webp",
-          "caption": "Daylight Podium Study",
-          "url": "https://www.dezeen.com",
-          "label": "dezeen.com/daylight-podium"
-        }
-      ],
-      "materials": [
-        {
-          "name": "Honed Limestone",
-          "swatch": "#dcd6c9"
-        },
-        {
-          "name": "Solar-Control Curtain Glass",
-          "swatch": "#6f9ab0"
-        },
-        {
-          "name": "Brushed Champagne Metal",
-          "swatch": "#b6a58d"
-        },
-        {
-          "name": "Granite Podium Paving",
-          "swatch": "#8c8982"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-10",
-          "note": "Urban setback and podium circulation concept"
-        },
-        {
-          "date": "2026-11",
-          "note": "Completed facade modulation and rooftop crown"
-        }
-      ]
-    },
-    {
-      "id": "M6",
-      "district": "commercial",
-      "gx": 8,
-      "gy": 5,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Commercial Lot",
-      "description": "Mid-block downtown parcel suited for a stepped office annex or cafe arcade."
-    },
-    {
-      "id": "B3",
-      "district": "commercial",
-      "gx": 5,
-      "gy": 7,
-      "w": 2,
-      "h": 2,
-      "status": "in-progress",
-      "style": "tower",
-      "title": "Mid-Rise Timber Studio",
-      "buildingType": "Mixed Use Housing",
-      "date": "2026-12",
-      "software": "Blender and AutoCAD",
-      "description": "Currently in massing and structural framing, exploring cross-laminated timber for warm, low-carbon urban living.",
-      "inspiration": "Contemporary mass-timber housing prototypes that bring cabin warmth into dense city blocks.",
-      "materials": [
-        {
-          "name": "Cross-Laminated Timber",
-          "swatch": "#c49f72"
-        },
-        {
-          "name": "Recycled Steel Core",
-          "swatch": "#697074"
-        },
-        {
-          "name": "Cast Concrete Podium",
-          "swatch": "#b9b3a7"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-12",
-          "note": "Site excavation and structural core framing underway"
-        }
-      ]
-    },
-    {
-      "id": "M7",
-      "district": "commercial",
-      "gx": 8,
-      "gy": 7,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Retail Lot",
-      "description": "Corner retail lot along the central transit crossing."
-    },
     {
       "id": "M1",
       "district": "commercial",
@@ -288,76 +104,249 @@
       ]
     },
     {
-      "id": "M8",
+      "id": "B4",
       "district": "commercial",
-      "gx": 14,
+      "gx": 5,
       "gy": 5,
-      "w": 2,
+      "w": 3,
       "h": 2,
-      "status": "empty",
-      "buildingType": "Open Office Lot",
-      "description": "High-visibility tower parcel framing the east edge of the downtown skyline."
+      "status": "built",
+      "style": "tower",
+      "title": "Atrium Commons Tower",
+      "buildingType": "Civic Mid-Rise",
+      "date": "2026-11",
+      "software": "Revit and Twinmotion",
+      "description": "A limestone and glass corner tower anchored by a landscaped podium, recessed balcony slabs, and a planted rooftop terrace.",
+      "inspiration": "Early modernist setback towers reinterpreted with daylight atriums and breathable green edges.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_tower.webp",
+          "caption": "Limestone Setback Tower",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/atrium-tower"
+        },
+        {
+          "image": "assets/inspo/inspo_pavilion.webp",
+          "caption": "Daylight Podium Study",
+          "url": "https://www.dezeen.com",
+          "label": "dezeen.com/daylight-podium"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Honed Limestone",
+          "swatch": "#dcd6c9"
+        },
+        {
+          "name": "Solar-Control Curtain Glass",
+          "swatch": "#6f9ab0"
+        },
+        {
+          "name": "Brushed Champagne Metal",
+          "swatch": "#b6a58d"
+        },
+        {
+          "name": "Granite Podium Paving",
+          "swatch": "#8c8982"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Urban setback and podium circulation concept"
+        },
+        {
+          "date": "2026-11",
+          "note": "Completed facade modulation and rooftop crown"
+        }
+      ]
     },
     {
-      "id": "M9",
-      "district": "commercial",
-      "gx": 14,
-      "gy": 7,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Plaza Lot",
-      "description": "Sunlit corner site adjacent to the civic park promenade."
-    },
-    {
-      "id": "M10",
+      "id": "B3",
       "district": "commercial",
       "gx": 5,
       "gy": 10,
       "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Skyscraper Lot",
-      "description": "South downtown parcel overlooking the residential tree canopy."
+      "h": 2,
+      "status": "in-progress",
+      "style": "tower",
+      "title": "Mid-Rise Timber Studio",
+      "buildingType": "Mixed Use Housing",
+      "date": "2026-12",
+      "software": "Blender and AutoCAD",
+      "description": "Currently in massing and structural framing, exploring cross-laminated timber for warm, low-carbon urban living.",
+      "inspiration": "Contemporary mass-timber housing prototypes that bring cabin warmth into dense city blocks.",
+      "materials": [
+        {
+          "name": "Cross-Laminated Timber",
+          "swatch": "#c49f72"
+        },
+        {
+          "name": "Recycled Steel Core",
+          "swatch": "#697074"
+        },
+        {
+          "name": "Cast Concrete Podium",
+          "swatch": "#b9b3a7"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-12",
+          "note": "Site excavation and structural core framing underway"
+        }
+      ]
     },
     {
-      "id": "M11",
-      "district": "commercial",
-      "gx": 8,
-      "gy": 10,
+      "id": "A1",
+      "district": "civic",
+      "gx": 16,
+      "gy": 1,
       "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Commercial Lot",
-      "description": "Corner block suited for a timber coworking hall or corner cafe."
+      "h": 2,
+      "status": "built",
+      "style": "cabin",
+      "title": "Cedar Lakehouse Study",
+      "buildingType": "Waterfront Residence",
+      "date": "2026-09",
+      "software": "SketchUp and Enscape",
+      "description": "Cantilevered timber volumes resting on dark piers above still water, designed to frame horizon light and maintain quiet privacy.",
+      "inspiration": "Nordic lakeside boathouses and Japanese engawa verandas where architecture hovers lightly over nature.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_cabin.webp",
+          "caption": "Nordic Lakehouse",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/nordic-lakehouse"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Western Red Cedar",
+          "swatch": "#b99164"
+        },
+        {
+          "name": "Darkened Steel Fascia",
+          "swatch": "#383532"
+        },
+        {
+          "name": "Sedum Green Roof",
+          "swatch": "#6f9157"
+        },
+        {
+          "name": "Low-Iron Glazing",
+          "swatch": "#8cb3c4"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-08",
+          "note": "Initial hand sketch and waterfront massing study"
+        },
+        {
+          "date": "2026-09",
+          "note": "Completed cantilevered cedar model and roof planting"
+        }
+      ]
     },
     {
-      "id": "M12",
-      "district": "commercial",
-      "gx": 11,
+      "id": "B2",
+      "district": "civic",
+      "gx": 23,
+      "gy": 5,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "pavilion",
+      "title": "Curved Glass Pavilion",
+      "buildingType": "Cultural Pavilion",
+      "date": "2026-11",
+      "software": "Rhino and Grasshopper",
+      "description": "Soft organic twin volumes wrapped in smooth white precast shells, deep daylight glazing, and walkable planted roof terraces.",
+      "inspiration": "Fluid topography and botanical conservatories where built form dissolves into sculpted lawns.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_pavilion.webp",
+          "caption": "Sculpted Park Pavilion",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/glass-pavilion"
+        }
+      ],
+      "materials": [
+        {
+          "name": "White Precast Concrete",
+          "swatch": "#ece8e0"
+        },
+        {
+          "name": "Curved Low-Iron Glass",
+          "swatch": "#91b9cc"
+        },
+        {
+          "name": "Vertical Oak Louvers",
+          "swatch": "#b8966f"
+        },
+        {
+          "name": "Lawn Roof Substrate",
+          "swatch": "#789e60"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Parametric shell form-finding in Grasshopper"
+        },
+        {
+          "date": "2026-11",
+          "note": "Structural glazing and roof terrace detailing"
+        }
+      ]
+    },
+    {
+      "id": "B6",
+      "district": "civic",
+      "gx": 23,
       "gy": 10,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "buildingType": "Open Tower Lot",
-      "description": "Large flagship commercial parcel bridging downtown and the garden district."
-    },
-    {
-      "id": "M13",
-      "district": "commercial",
-      "gx": 14,
-      "gy": 10,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Studio Lot",
-      "description": "Compact mid-rise parcel steps from the civic parkway."
+      "status": "in-progress",
+      "style": "pavilion",
+      "title": "Botanical Reading Hall",
+      "buildingType": "Public Library",
+      "date": "2026-12",
+      "software": "Archicad",
+      "description": "A quiet daylight-filled community reading room framed by curving timber ribs, with foundations laid.",
+      "inspiration": "Quiet forest libraries where soft zenithal light falls onto natural timber reading tables.",
+      "materials": [
+        {
+          "name": "Glulam White Oak",
+          "swatch": "#c4a379"
+        },
+        {
+          "name": "Board-Formed Concrete",
+          "swatch": "#b6b0a5"
+        },
+        {
+          "name": "Frosted Clerestory Glass",
+          "swatch": "#b8ced6"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-12",
+          "note": "Foundation pad and site plan submitted"
+        }
+      ]
     },
     {
       "id": "R1",
       "district": "residential",
-      "gx": 1,
-      "gy": 15,
+      "gx": 29,
+      "gy": 10,
       "w": 3,
       "h": 2,
       "status": "built",
@@ -413,21 +402,10 @@
       ]
     },
     {
-      "id": "R2",
-      "district": "residential",
-      "gx": 1,
-      "gy": 17,
-      "w": 3,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Residential Lot",
-      "description": "Quiet west-side home lot bordered by mature oak street trees."
-    },
-    {
       "id": "A2",
       "district": "residential",
-      "gx": 5,
-      "gy": 15,
+      "gx": 35,
+      "gy": 10,
       "w": 2,
       "h": 2,
       "status": "built",
@@ -477,43 +455,10 @@
       ]
     },
     {
-      "id": "R3",
-      "district": "residential",
-      "gx": 8,
-      "gy": 15,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Home Lot",
-      "description": "Tree-lined residential parcel ideal for a garden townhouse or ADU compound."
-    },
-    {
-      "id": "R4",
-      "district": "residential",
-      "gx": 5,
-      "gy": 17,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Townhouse Lot",
-      "description": "Sunny mid-block parcel ready for paired rowhouses."
-    },
-    {
-      "id": "R5",
-      "district": "residential",
-      "gx": 8,
-      "gy": 17,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Courtyard Lot",
-      "description": "Sheltered corner lot suited for an L-shaped courtyard home."
-    },
-    {
       "id": "C2",
       "district": "residential",
-      "gx": 11,
-      "gy": 15,
+      "gx": 29,
+      "gy": 16,
       "w": 3,
       "h": 3,
       "status": "built",
@@ -569,439 +514,10 @@
       ]
     },
     {
-      "id": "R6",
-      "district": "residential",
-      "gx": 14,
-      "gy": 15,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Villa Lot",
-      "description": "Corner parcel facing the botanical parkway."
-    },
-    {
-      "id": "R7",
-      "district": "residential",
-      "gx": 14,
-      "gy": 17,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Studio Lot",
-      "description": "Compact residential lot suited for a backyard architect studio."
-    },
-    {
-      "id": "R8",
-      "district": "residential",
-      "gx": 1,
-      "gy": 20,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Cul-de-Sac Lot",
-      "description": "Generous southwest corner parcel framed by flowering street trees."
-    },
-    {
-      "id": "R9",
-      "district": "residential",
-      "gx": 5,
-      "gy": 20,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Residential Lot",
-      "description": "Deep lot on Maple Lane ready for a two-story garden house."
-    },
-    {
-      "id": "R10",
-      "district": "residential",
-      "gx": 8,
-      "gy": 20,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Residential Lot",
-      "description": "Sunlit central neighborhood lot with room for a rear orchard."
-    },
-    {
-      "id": "R11",
-      "district": "residential",
-      "gx": 11,
-      "gy": 20,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Parkside Lot",
-      "description": "Peaceful residential site steps away from the waterfront greenbelt."
-    },
-    {
-      "id": "R12",
-      "district": "residential",
-      "gx": 13,
-      "gy": 20,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Estate Lot",
-      "description": "Spacious corner parcel reserved for a future signature residence."
-    },
-    {
-      "id": "R13",
-      "district": "residential",
-      "gx": 1,
-      "gy": 24,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Terrace Lot",
-      "description": "Southern boulevard lot with wide southern solar exposure."
-    },
-    {
-      "id": "R14",
-      "district": "residential",
-      "gx": 5,
-      "gy": 24,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Meadow Lot",
-      "description": "Quiet edge parcel overlooking the southern meadow trail."
-    },
-    {
-      "id": "R15",
-      "district": "residential",
-      "gx": 8,
-      "gy": 24,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Grove Lot",
-      "description": "Relaxed south-district lot bordered by evergreen pines."
-    },
-    {
-      "id": "R16",
-      "district": "residential",
-      "gx": 11,
-      "gy": 24,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Villa Lot",
-      "description": "South garden lot suited for a low-slung courtyard house."
-    },
-    {
-      "id": "R17",
-      "district": "residential",
-      "gx": 13,
-      "gy": 24,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Garden Lot",
-      "description": "Corner parcel along the south edge promenade."
-    },
-    {
-      "id": "A1",
-      "district": "civic",
-      "gx": 17,
-      "gy": 1,
-      "w": 2,
-      "h": 2,
-      "status": "built",
-      "style": "cabin",
-      "title": "Cedar Lakehouse Study",
-      "buildingType": "Waterfront Residence",
-      "date": "2026-09",
-      "software": "SketchUp and Enscape",
-      "description": "Cantilevered timber volumes resting on dark piers above still water, designed to frame horizon light and maintain quiet privacy.",
-      "inspiration": "Nordic lakeside boathouses and Japanese engawa verandas where architecture hovers lightly over nature.",
-      "inspirations": [
-        {
-          "image": "assets/inspo/inspo_cabin.webp",
-          "caption": "Nordic Lakehouse",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/nordic-lakehouse"
-        }
-      ],
-      "materials": [
-        {
-          "name": "Western Red Cedar",
-          "swatch": "#b99164"
-        },
-        {
-          "name": "Darkened Steel Fascia",
-          "swatch": "#383532"
-        },
-        {
-          "name": "Sedum Green Roof",
-          "swatch": "#6f9157"
-        },
-        {
-          "name": "Low-Iron Glazing",
-          "swatch": "#8cb3c4"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-08",
-          "note": "Initial hand sketch and waterfront massing study"
-        },
-        {
-          "date": "2026-09",
-          "note": "Completed cantilevered cedar model and roof planting"
-        }
-      ]
-    },
-    {
-      "id": "K1",
-      "district": "civic",
-      "gx": 20,
-      "gy": 1,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Cultural Lot",
-      "description": "Waterfront lookout lot overlooking the north park lawn."
-    },
-    {
-      "id": "K4",
-      "district": "civic",
-      "gx": 23,
-      "gy": 1,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Campus Lot",
-      "description": "North civic parcel framed by pine groves and walking paths."
-    },
-    {
-      "id": "K5",
-      "district": "civic",
-      "gx": 25,
-      "gy": 1,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Museum Lot",
-      "description": "Coastal-facing civic site ideal for a daylight gallery wing."
-    },
-    {
-      "id": "B2",
-      "district": "civic",
-      "gx": 17,
-      "gy": 5,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "pavilion",
-      "title": "Curved Glass Pavilion",
-      "buildingType": "Cultural Pavilion",
-      "date": "2026-11",
-      "software": "Rhino and Grasshopper",
-      "description": "Soft organic twin volumes wrapped in smooth white precast shells, deep daylight glazing, and walkable planted roof terraces.",
-      "inspiration": "Fluid topography and botanical conservatories where built form dissolves into sculpted lawns.",
-      "inspirations": [
-        {
-          "image": "assets/inspo/inspo_pavilion.webp",
-          "caption": "Sculpted Park Pavilion",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/glass-pavilion"
-        }
-      ],
-      "materials": [
-        {
-          "name": "White Precast Concrete",
-          "swatch": "#ece8e0"
-        },
-        {
-          "name": "Curved Low-Iron Glass",
-          "swatch": "#91b9cc"
-        },
-        {
-          "name": "Vertical Oak Louvers",
-          "swatch": "#b8966f"
-        },
-        {
-          "name": "Lawn Roof Substrate",
-          "swatch": "#789e60"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-10",
-          "note": "Parametric shell form-finding in Grasshopper"
-        },
-        {
-          "date": "2026-11",
-          "note": "Structural glazing and roof terrace detailing"
-        }
-      ]
-    },
-    {
-      "id": "K2",
-      "district": "civic",
-      "gx": 20,
-      "gy": 5,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Cultural Lot",
-      "description": "Sculpture court parcel linking the pavilion to the east lawn."
-    },
-    {
-      "id": "K6",
-      "district": "civic",
-      "gx": 23,
-      "gy": 5,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Library Lot",
-      "description": "Central park corner suited for an auditorium or studio hall."
-    },
-    {
-      "id": "K7",
-      "district": "civic",
-      "gx": 26,
-      "gy": 5,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "buildingType": "Open Pavilion Lot",
-      "description": "Small clearing facing the coastal avenue boardwalk."
-    },
-    {
-      "id": "B6",
-      "district": "civic",
-      "gx": 17,
-      "gy": 10,
-      "w": 3,
-      "h": 3,
-      "status": "in-progress",
-      "style": "pavilion",
-      "title": "Botanical Reading Hall",
-      "buildingType": "Public Library",
-      "date": "2026-12",
-      "software": "Archicad",
-      "description": "A quiet daylight-filled community reading room framed by curving timber ribs, with foundations laid.",
-      "inspiration": "Quiet forest libraries where soft zenithal light falls onto natural timber reading tables.",
-      "materials": [
-        {
-          "name": "Glulam White Oak",
-          "swatch": "#c4a379"
-        },
-        {
-          "name": "Board-Formed Concrete",
-          "swatch": "#b6b0a5"
-        },
-        {
-          "name": "Frosted Clerestory Glass",
-          "swatch": "#b8ced6"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-12",
-          "note": "Foundation pad and site plan submitted"
-        }
-      ]
-    },
-    {
-      "id": "K3",
-      "district": "civic",
-      "gx": 20,
-      "gy": 10,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Cultural Lot",
-      "description": "Reserved parkland site for a future greenhouse or amphitheater."
-    },
-    {
-      "id": "K8",
-      "district": "civic",
-      "gx": 23,
-      "gy": 10,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Campus Lot",
-      "description": "Broad east-parkland lot connecting civic lawns to the shore."
-    },
-    {
-      "id": "K9",
-      "district": "civic",
-      "gx": 26,
-      "gy": 10,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Conservatory Lot",
-      "description": "Sunny parcel sheltered from sea breezes by coastal pines."
-    },
-    {
-      "id": "K10",
-      "district": "civic",
-      "gx": 17,
-      "gy": 15,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Park Lot",
-      "description": "South civic lawn bordering the garden district avenue."
-    },
-    {
-      "id": "K11",
-      "district": "civic",
-      "gx": 20,
-      "gy": 15,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Workshop Lot",
-      "description": "Makerspace or pottery studio parcel along the south walkway."
-    },
-    {
-      "id": "K12",
-      "district": "civic",
-      "gx": 23,
-      "gy": 15,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Commons Lot",
-      "description": "Shaded plaza site ready for a community market hall."
-    },
-    {
-      "id": "K13",
-      "district": "civic",
-      "gx": 26,
-      "gy": 15,
-      "w": 2,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Garden Lot",
-      "description": "Quiet civic edge parcel overlooking the beach dunes."
-    },
-    {
-      "id": "S3",
-      "district": "beach",
-      "gx": 29,
-      "gy": 1,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Beachfront Lot",
-      "description": "North dune parcel facing the sunrise shoreline and sea grasses."
-    },
-    {
       "id": "S1",
       "district": "beach",
-      "gx": 29,
-      "gy": 5,
+      "gx": 41,
+      "gy": 10,
       "w": 3,
       "h": 3,
       "status": "built",
@@ -1059,8 +575,8 @@
     {
       "id": "S2",
       "district": "beach",
-      "gx": 29,
-      "gy": 10,
+      "gx": 41,
+      "gy": 16,
       "w": 3,
       "h": 3,
       "status": "built",
@@ -1116,48 +632,420 @@
       ]
     },
     {
-      "id": "S4",
-      "district": "beach",
-      "gx": 29,
-      "gy": 15,
+      "id": "C1",
+      "district": "commercial",
+      "gx": 1,
+      "gy": 5,
       "w": 3,
       "h": 3,
       "status": "empty",
-      "buildingType": "Open Beachfront Lot",
-      "description": "Boardwalk-front ocean parcel ready for a sunny surf pavilion or guest villa."
+      "style": "empty",
+      "title": "Open Commercial Lot C1",
+      "buildingType": "Commercial Parcel",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "C3",
+      "district": "commercial",
+      "gx": 1,
+      "gy": 10,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C3",
+      "buildingType": "Commercial Parcel",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "C4",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 16,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C4",
+      "buildingType": "Mixed-Use Tower Site",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "C5",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 10,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C5",
+      "buildingType": "Commercial High-Rise Lot",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "C6",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 16,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C6",
+      "buildingType": "Office Plaza Site",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "C7",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 22,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C7",
+      "buildingType": "Mid-Rise Commercial Lot",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "C8",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 22,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C8",
+      "buildingType": "Commercial Parcel",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "C9",
+      "district": "commercial",
+      "gx": 1,
+      "gy": 16,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C9",
+      "buildingType": "Studio District Lot",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "C10",
+      "district": "commercial",
+      "gx": 1,
+      "gy": 22,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C10",
+      "buildingType": "Commercial Parcel",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "C11",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 1,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C11",
+      "buildingType": "Gateway Office Site",
+      "description": "Reserved 3x2 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "C12",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 1,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C12",
+      "buildingType": "North Tower Lot",
+      "description": "Reserved 3x2 parcel in the commercial district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "V1",
+      "district": "civic",
+      "gx": 16,
+      "gy": 5,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V1",
+      "buildingType": "Cultural Pavilion Site",
+      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "V2",
+      "district": "civic",
+      "gx": 19,
+      "gy": 1,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V2",
+      "buildingType": "Civic Garden Site",
+      "description": "Reserved 2x2 parcel in the civic district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "V3",
+      "district": "civic",
+      "gx": 16,
+      "gy": 16,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V3",
+      "buildingType": "Museum Annex Lot",
+      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "V4",
+      "district": "civic",
+      "gx": 16,
+      "gy": 22,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V4",
+      "buildingType": "Community Hall Site",
+      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "V5",
+      "district": "civic",
+      "gx": 23,
+      "gy": 22,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V5",
+      "buildingType": "Library Terrace Site",
+      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "V6",
+      "district": "civic",
+      "gx": 23,
+      "gy": 1,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V6",
+      "buildingType": "Botanical Courtyard Site",
+      "description": "Reserved 3x2 parcel in the civic district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "V7",
+      "district": "civic",
+      "gx": 16,
+      "gy": 28,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V7",
+      "buildingType": "South Civic Lot",
+      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "V8",
+      "district": "civic",
+      "gx": 23,
+      "gy": 28,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V8",
+      "buildingType": "Neighborhood Commons",
+      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "H1",
+      "district": "residential",
+      "gx": 29,
+      "gy": 5,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H1",
+      "buildingType": "Single-Family Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "H2",
+      "district": "residential",
+      "gx": 35,
+      "gy": 5,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H2",
+      "buildingType": "Courtyard Home Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "H3",
+      "district": "residential",
+      "gx": 35,
+      "gy": 16,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H3",
+      "buildingType": "Townhouse Row Site",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "H4",
+      "district": "residential",
+      "gx": 29,
+      "gy": 22,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H4",
+      "buildingType": "Garden Home Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "H5",
+      "district": "residential",
+      "gx": 35,
+      "gy": 22,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H5",
+      "buildingType": "Residence Site",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "H6",
+      "district": "residential",
+      "gx": 29,
+      "gy": 28,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H6",
+      "buildingType": "Quiet Cul-de-Sac Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "H7",
+      "district": "residential",
+      "gx": 35,
+      "gy": 28,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H7",
+      "buildingType": "Corner Home Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "H8",
+      "district": "residential",
+      "gx": 29,
+      "gy": 1,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H8",
+      "buildingType": "North Residence Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "H9",
+      "district": "residential",
+      "gx": 35,
+      "gy": 1,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H9",
+      "buildingType": "Hillside Home Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "S3",
+      "district": "beach",
+      "gx": 41,
+      "gy": 5,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Beach Lot S3",
+      "buildingType": "Oceanfront Villa Lot",
+      "description": "Reserved 3x3 parcel in the beach district, ready for a new architectural study via git push."
+    },
+    {
+      "id": "S4",
+      "district": "beach",
+      "gx": 41,
+      "gy": 22,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Beach Lot S4",
+      "buildingType": "Beach House Site",
+      "description": "Reserved 3x3 parcel in the beach district, ready for a new architectural study via git push."
     },
     {
       "id": "S5",
       "district": "beach",
-      "gx": 32,
-      "gy": 15,
-      "w": 2,
-      "h": 2,
+      "gx": 41,
+      "gy": 28,
+      "w": 3,
+      "h": 3,
       "status": "empty",
-      "buildingType": "Open Cabana Lot",
-      "description": "Intimate dune-edge site suited for a cedar beach cabana."
+      "style": "empty",
+      "title": "Open Beach Lot S5",
+      "buildingType": "Dune Cottage Site",
+      "description": "Reserved 3x3 parcel in the beach district, ready for a new architectural study via git push."
     },
     {
       "id": "S6",
       "district": "beach",
-      "gx": 29,
-      "gy": 20,
+      "gx": 41,
+      "gy": 1,
       "w": 3,
-      "h": 3,
+      "h": 2,
       "status": "empty",
-      "buildingType": "Open Oceanfront Lot",
-      "description": "South shore parcel with wide views across the tide line."
-    },
-    {
-      "id": "S7",
-      "district": "beach",
-      "gx": 29,
-      "gy": 24,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "buildingType": "Open Point Lot",
-      "description": "Southern shoreline parcel with sweeping ocean and sunset views."
+      "style": "empty",
+      "title": "Open Beach Lot S6",
+      "buildingType": "North Cove Lot",
+      "description": "Reserved 3x2 parcel in the beach district, ready for a new architectural study via git push."
     }
   ]
 }

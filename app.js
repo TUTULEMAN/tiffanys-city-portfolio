@@ -57,6 +57,20 @@
   const interiorTpBtn = document.getElementById('interior-tp-btn');
   const interiorHandbookBtn = document.getElementById('interior-handbook-btn');
   const interiorExitBtn = document.getElementById('interior-exit-btn');
+  const marketBtn = document.getElementById('market-btn');
+  const closeMarketBtn = document.getElementById('close-market-btn');
+  const marketSheet = document.getElementById('market-sheet');
+  const mktTotalVal = document.getElementById('mkt-total-val');
+  const mktAvgPsf = document.getElementById('mkt-avg-psf');
+  const mktDistrictBars = document.getElementById('mkt-district-bars');
+  const mktDemandInput = document.getElementById('mkt-demand-input');
+  const mktRateInput = document.getElementById('mkt-rate-input');
+  const mktElasticityInput = document.getElementById('mkt-elasticity-input');
+  const mktDemandLbl = document.getElementById('mkt-demand-lbl');
+  const mktRateLbl = document.getElementById('mkt-rate-lbl');
+  const mktElasticityLbl = document.getElementById('mkt-elasticity-lbl');
+  const detailMarketGrid = document.getElementById('detail-market-grid');
+  const detailMarketNote = document.getElementById('detail-market-note');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -166,12 +180,12 @@
   scene.fog = new THREE.FogExp2(0xa9b4bd, 0.0044);
 
   // camera.near = 1.2 dramatically improves 24-bit depth buffer precision (eliminates Z-fighting)
-  const camera = new THREE.PerspectiveCamera(42, width / height, 1.2, 520);
-  const DEFAULT_CAM_POS = new THREE.Vector3(60, 46, 78);
+  const camera = new THREE.PerspectiveCamera(42, width / height, 1.2, 620);
+  const DEFAULT_CAM_POS = new THREE.Vector3(74, 58, 98);
   const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 1.5, 0);
-  const SKY_CAM_POS = new THREE.Vector3(0, 56, 72);
-  const SKY_CAM_TARGET = new THREE.Vector3(0, 44, -20);
-  const DIVE_START_POS = new THREE.Vector3(78, 72, 98);
+  const SKY_CAM_POS = new THREE.Vector3(0, 62, 86);
+  const SKY_CAM_TARGET = new THREE.Vector3(0, 48, -24);
+  const DIVE_START_POS = new THREE.Vector3(92, 84, 118);
   camera.position.copy(SKY_CAM_POS);
   camera.lookAt(SKY_CAM_TARGET);
 
@@ -180,26 +194,26 @@
   controls.dampingFactor = 0.06;
   controls.maxPolarAngle = Math.PI * 0.46;
   controls.minDistance = 6;
-  controls.maxDistance = 175;
+  controls.maxDistance = 220;
   controls.enabled = false;
   controls.target.copy(DEFAULT_CAM_TARGET);
 
   // Overcast architectural photography lighting (~1.85:1 key/fill ratio)
   scene.add(new THREE.HemisphereLight(0xbcc8d2, 0x26292c, 0.64));
   const sun = new THREE.DirectionalLight(0xe6e0d4, 1.18);
-  sun.position.set(66, 58, 40);
+  sun.position.set(82, 72, 48);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.near = 10;
-  sun.shadow.camera.far = 230;
-  sun.shadow.camera.left = -74;
-  sun.shadow.camera.right = 74;
-  sun.shadow.camera.top = 62;
-  sun.shadow.camera.bottom = -62;
+  sun.shadow.camera.near = 12;
+  sun.shadow.camera.far = 290;
+  sun.shadow.camera.left = -96;
+  sun.shadow.camera.right = 96;
+  sun.shadow.camera.top = 78;
+  sun.shadow.camera.bottom = -78;
   sun.shadow.bias = -0.0008;
   scene.add(sun);
   const rim = new THREE.DirectionalLight(0x8e9eab, 0.24);
-  rim.position.set(-54, 24, -36);
+  rim.position.set(-64, 28, -42);
   scene.add(rim);
 
   // Shared Grounded PBR Materials (DESLOP_GUIDE.md matte natural roughness values)
@@ -262,12 +276,12 @@
     }
   }
 
-  // --- World Constants (36x28 Multi-District City) ---
+  // --- World Constants (48x36 Zoned Multi-District City with Central Park Buffer) ---
   const TILE = 3.2;
-  let COLS = 36;
-  let ROWS = 28;
-  let ROAD_ROWS = new Set([4, 9, 14, 19, 23]);
-  let ROAD_COLS = new Set([4, 10, 16, 22, 28]);
+  let COLS = 48;
+  let ROWS = 36;
+  let ROAD_ROWS = new Set([4, 9, 15, 21, 27, 32]);
+  let ROAD_COLS = new Set([4, 10, 15, 22, 28, 34, 40]);
 
   function gridToWorld(gx, gy) {
     return new THREE.Vector3((gx - COLS * 0.5) * TILE, 0, (gy - ROWS * 0.5) * TILE);
@@ -367,30 +381,30 @@
   const worldGroup = new THREE.Group();
   scene.add(worldGroup);
 
-  let cityData = { cityName: "Tiffany's City", grid: { cols: 36, rows: 28, roadRows: [4, 9, 14, 19, 23], roadCols: [4, 10, 16, 22, 28] }, plots: [] };
+  let cityData = { cityName: "Tiffany's City", grid: { cols: 48, rows: 36, roadRows: [4, 9, 15, 21, 27, 32], roadCols: [4, 10, 15, 22, 28, 34, 40], parks: [] }, plots: [] };
   const plotGroups = new Map();
   const pickables = [];
   const craneBooms = [];
   const cars = [];
   let cityBuilt = false;
 
-  // District overview camera presets for 36x28 grid
+  // District overview camera presets for 48x36 realistically zoned grid
   const DISTRICT_VIEWS = {
-    all: { pos: new THREE.Vector3(60, 46, 78), target: new THREE.Vector3(0, 1.5, 0) },
-    commercial: { pos: new THREE.Vector3(-4, 30, 22), target: new THREE.Vector3(-18, 5, -24) },
-    residential: { pos: new THREE.Vector3(-16, 26, 54), target: new THREE.Vector3(-24, 1, 20) },
-    civic: { pos: new THREE.Vector3(28, 26, 22), target: new THREE.Vector3(18, 1.5, -14) },
-    beach: { pos: new THREE.Vector3(76, 24, 24), target: new THREE.Vector3(46, 1, 0) },
+    all: { pos: new THREE.Vector3(74, 58, 98), target: new THREE.Vector3(0, 1.5, 0) },
+    commercial: { pos: new THREE.Vector3(-42, 34, 14), target: new THREE.Vector3(-46, 5, -24) },
+    civic: { pos: new THREE.Vector3(8, 30, 32), target: new THREE.Vector3(-6, 1.2, -6) },
+    residential: { pos: new THREE.Vector3(46, 26, 36), target: new THREE.Vector3(26, 1, -6) },
+    beach: { pos: new THREE.Vector3(96, 26, 28), target: new THREE.Vector3(60, 1, -4) },
   };
 
   function buildWorld(data) {
     if (cityBuilt) return;
     cityBuilt = true;
     cityData = data;
-    COLS = (data.grid && data.grid.cols) || 36;
-    ROWS = (data.grid && data.grid.rows) || 28;
-    ROAD_ROWS = new Set((data.grid && data.grid.roadRows) || [4, 9, 14, 19, 23]);
-    ROAD_COLS = new Set((data.grid && data.grid.roadCols) || [4, 10, 16, 22, 28]);
+    COLS = (data.grid && data.grid.cols) || 48;
+    ROWS = (data.grid && data.grid.rows) || 36;
+    ROAD_ROWS = new Set((data.grid && data.grid.roadRows) || [4, 9, 15, 21, 27, 32]);
+    ROAD_COLS = new Set((data.grid && data.grid.roadCols) || [4, 10, 15, 22, 28, 34, 40]);
     const roadMaxCol = Math.max(...ROAD_COLS);
 
     // Ground plane extending to horizon
@@ -484,9 +498,12 @@
     roadPlane.receiveShadow = true;
     worldGroup.add(roadPlane);
 
-    // Instanced Forest across all non-road, non-plot, non-beach tiles (5 draw calls total!)
+    // Instanced Forest across all non-road, non-plot, non-park, non-beach tiles (5 draw calls total!)
+    const parks = (data.grid && data.grid.parks) || [];
     function isPlotTile(gx, gy) {
-      return cityData.plots.some((p) => gx >= p.gx - 0.15 && gx < p.gx + p.w + 0.15 && gy >= p.gy - 0.15 && gy < p.gy + p.h + 0.15);
+      const inPlot = cityData.plots.some((p) => gx >= p.gx - 0.15 && gx < p.gx + p.w + 0.15 && gy >= p.gy - 0.15 && gy < p.gy + p.h + 0.15);
+      if (inPlot) return true;
+      return parks.some((pk) => gx >= pk.gx - 0.15 && gx < pk.gx + pk.w + 0.15 && gy >= pk.gy - 0.15 && gy < pk.gy + pk.h + 0.15);
     }
     const tr = mulberry32(991);
     const pineData = [];
@@ -535,7 +552,7 @@
     // Build all plots using modular js/buildings.js
     const buildCtx = {
       MAT, addBox, addMullionWindow, addLounger, addPatioSet,
-      addRoundedShell, addSmallShrub, gridToWorld, TILE, craneBooms, pickables,
+      addRoundedShell, addSmallShrub, gridToWorld, TILE, craneBooms, pickables, worldGroup,
     };
     for (const plot of cityData.plots) {
       const group = window.CityBuildings.buildPlot(THREE, buildCtx, plot);
@@ -543,19 +560,27 @@
       plotGroups.set(plot.id, group);
     }
 
+    // Build landscaped central buffer parks, instanced streetlights, benches, planters & umbrellas
+    if (window.CityProps) {
+      window.CityProps.buildCityProps(THREE, buildCtx, data);
+    }
+
     // Animated cars cruising main avenues (no shadow casting so zero orphan baked shadows)
     const carColors = [0x3d4347, 0x5c5b57, 0x6e5f52, 0xbcb8ae, 0x45524b];
     [
-      { axis: 'x', row: 4, pos: 3, dir: 1, speed: 1.7, col: carColors[0] },
-      { axis: 'x', row: 9, pos: 22, dir: -1, speed: 1.5, col: carColors[1] },
-      { axis: 'x', row: 14, pos: 9, dir: 1, speed: 1.6, col: carColors[2] },
-      { axis: 'x', row: 19, pos: 24, dir: -1, speed: 1.4, col: carColors[3] },
-      { axis: 'x', row: 23, pos: 12, dir: 1, speed: 1.5, col: carColors[4] },
+      { axis: 'x', row: 4, pos: 5, dir: 1, speed: 1.7, col: carColors[0] },
+      { axis: 'x', row: 9, pos: 26, dir: -1, speed: 1.5, col: carColors[1] },
+      { axis: 'x', row: 15, pos: 12, dir: 1, speed: 1.6, col: carColors[2] },
+      { axis: 'x', row: 21, pos: 32, dir: -1, speed: 1.4, col: carColors[3] },
+      { axis: 'x', row: 27, pos: 18, dir: 1, speed: 1.5, col: carColors[4] },
+      { axis: 'x', row: 32, pos: 36, dir: -1, speed: 1.45, col: carColors[0] },
       { axis: 'z', colIdx: 4, pos: 6, dir: 1, speed: 1.35, col: carColors[4] },
       { axis: 'z', colIdx: 10, pos: 18, dir: -1, speed: 1.3, col: carColors[0] },
-      { axis: 'z', colIdx: 16, pos: 3, dir: 1, speed: 1.35, col: carColors[1] },
+      { axis: 'z', colIdx: 15, pos: 3, dir: 1, speed: 1.35, col: carColors[1] },
       { axis: 'z', colIdx: 22, pos: 14, dir: -1, speed: 1.25, col: carColors[2] },
-      { axis: 'z', colIdx: 28, pos: 20, dir: 1, speed: 1.2, col: carColors[3] },
+      { axis: 'z', colIdx: 28, pos: 22, dir: 1, speed: 1.2, col: carColors[3] },
+      { axis: 'z', colIdx: 34, pos: 9, dir: -1, speed: 1.3, col: carColors[1] },
+      { axis: 'z', colIdx: 40, pos: 28, dir: 1, speed: 1.25, col: carColors[4] },
     ].forEach((c) => {
       const m = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({ color: c.col, roughness: 0.55, metalness: 0.25 });
@@ -565,6 +590,10 @@
       worldGroup.add(m);
       cars.push({ ...c, mesh: m });
     });
+
+    if (window.CityMarket) {
+      renderMarketLedger(window.CityMarket.recalc(data));
+    }
 
     renderer.shadowMap.needsUpdate = true;
     renderTimeline();
@@ -797,6 +826,8 @@
       detailMaterialsSec.classList.add('hidden');
     }
 
+    renderDetailMarket(plot);
+
     if (Array.isArray(plot.history) && plot.history.length > 0) {
       detailHistorySec.classList.remove('hidden');
       detailHistory.innerHTML = plot.history
@@ -900,6 +931,89 @@
     timelineSheet.classList.remove('is-open');
     timelineSheet.setAttribute('aria-hidden', 'true');
     timelineBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function renderDetailMarket(plot) {
+    if (!detailMarketGrid || !window.CityMarket || !plot) return;
+    const v = window.CityMarket.getValuation(plot.id);
+    if (!v) return;
+    detailMarketGrid.innerHTML = `
+      <div class="market-kv-item"><dt>Est. Value</dt><dd>${window.CityMarket.fmtUSD(v.totalValue)}</dd></div>
+      <div class="market-kv-item"><dt>Price / sq ft</dt><dd>$${v.pricePerSqft.toLocaleString()}</dd></div>
+      <div class="market-kv-item"><dt>Monthly Rent</dt><dd>${window.CityMarket.fmtUSD(v.monthlyRent)}</dd></div>
+      <div class="market-kv-item"><dt>Cap Rate</dt><dd>${(v.capRate * 100).toFixed(2)}%</dd></div>
+    `;
+    const parts = [];
+    if (v.parkPremPct > 1) parts.push(`+${v.parkPremPct}% park buffer`);
+    if (v.beachPremPct > 1) parts.push(`+${v.beachPremPct}% coast`);
+    if (v.jobPremPct > 1) parts.push(`+${v.jobPremPct}% CBD access`);
+    if (v.towerPenaltyPct > 0) parts.push(`-${v.towerPenaltyPct}% tower shadow`);
+    if (detailMarketNote) {
+      detailMarketNote.textContent = `Top bidder: ${v.topBidder}. Drivers: ${parts.join(', ') || 'baseline land value'}.`;
+    }
+  }
+
+  function renderMarketLedger(summary) {
+    if (!summary || !window.CityMarket) return;
+    if (mktTotalVal) mktTotalVal.textContent = window.CityMarket.fmtUSD(summary.totalMarketValue);
+    if (mktAvgPsf) mktAvgPsf.textContent = `$${summary.avgPricePerSqft.toLocaleString()}`;
+    if (mktDistrictBars) {
+      const vals = Object.values(summary.districtAvgs);
+      const maxV = Math.max(...vals, 1);
+      const labels = { commercial: 'Commercial Core', civic: 'Civic & Park Belt', residential: 'Residential', beach: 'Beachfront' };
+      mktDistrictBars.innerHTML = ['beach', 'commercial', 'residential', 'civic'].map((k) => {
+        const val = summary.districtAvgs[k] || 0;
+        const pct = Math.round((val / maxV) * 100);
+        return `
+          <li class="market-bar-item">
+            <div class="market-bar-top"><span>${labels[k]}</span><span>$${val.toLocaleString()}/sf</span></div>
+            <div class="market-bar-track"><div class="market-bar-fill" style="width:${pct}%"></div></div>
+          </li>`;
+      }).join('');
+    }
+    if (activeDetailPlot) renderDetailMarket(activeDetailPlot);
+  }
+
+  function closeMarket() {
+    if (!marketSheet) return;
+    marketSheet.classList.remove('is-open');
+    marketSheet.setAttribute('aria-hidden', 'true');
+    if (marketBtn) marketBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  if (marketBtn && marketSheet) {
+    marketBtn.addEventListener('click', () => {
+      const open = !marketSheet.classList.contains('is-open');
+      closeTimeline();
+      clearExteriorGuide();
+      closeDetailSheet();
+      if (open) {
+        if (window.CityMarket) renderMarketLedger(window.CityMarket.recalc());
+        marketSheet.classList.add('is-open');
+        marketSheet.setAttribute('aria-hidden', 'false');
+        marketBtn.setAttribute('aria-expanded', 'true');
+      } else closeMarket();
+    });
+  }
+  if (closeMarketBtn) closeMarketBtn.addEventListener('click', closeMarket);
+
+  if (mktDemandInput) {
+    mktDemandInput.addEventListener('input', () => {
+      if (mktDemandLbl) mktDemandLbl.textContent = `${Number(mktDemandInput.value).toFixed(2)}x`;
+      if (window.CityMarket) renderMarketLedger(window.CityMarket.setDemand(mktDemandInput.value));
+    });
+  }
+  if (mktRateInput) {
+    mktRateInput.addEventListener('input', () => {
+      if (mktRateLbl) mktRateLbl.textContent = `${Number(mktRateInput.value).toFixed(1)}%`;
+      if (window.CityMarket) renderMarketLedger(window.CityMarket.setInterestRate(Number(mktRateInput.value) / 100));
+    });
+  }
+  if (mktElasticityInput) {
+    mktElasticityInput.addEventListener('input', () => {
+      if (mktElasticityLbl) mktElasticityLbl.textContent = Number(mktElasticityInput.value).toFixed(2);
+      if (window.CityMarket) renderMarketLedger(window.CityMarket.setSupplyElasticity(mktElasticityInput.value));
+    });
   }
 
   // --- Search / Type-to-Jump ---
@@ -1405,8 +1519,20 @@
       }
     }
 
+    if (window.CityMarket && cityBuilt) {
+      marketTickAcc += dt;
+      if (marketTickAcc >= 2.0) {
+        marketTickAcc = 0;
+        const summary = window.CityMarket.step(2.0);
+        if ((marketSheet && marketSheet.classList.contains('is-open')) || detailSheet.classList.contains('is-open')) {
+          renderMarketLedger(summary);
+        }
+      }
+    }
+
     renderer.render(scene, camera);
   }
 
+  let marketTickAcc = 0;
   requestAnimationFrame(animate);
 })();
