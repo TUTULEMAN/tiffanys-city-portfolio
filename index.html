@@ -237,60 +237,172 @@
       </div>
     </aside>
 
-    <!-- Quiet Urban Economics Market Ledger -->
-    <aside id="market-sheet" class="timeline-sheet market-sheet" aria-label="Live urban economics ledger" aria-hidden="true">
-      <div class="page-top">
-        <span class="detail-kicker">Urban Economics</span>
-        <button id="close-market-btn" class="back-link" type="button">Close</button>
-      </div>
-      <div class="page-scroll">
-        <h2 class="detail-title">Market Ledger</h2>
-        <p class="detail-desc">Live spatial hedonic valuation and user-cost equilibrium across Tiffany's City.</p>
-
-        <div class="market-kpi-row">
-          <div class="market-kpi">
-            <span class="market-kpi-label">Built Portfolio Value</span>
-            <strong class="market-kpi-val" id="mkt-total-val">$0</strong>
+    <!-- Property Manager's Smartphone (Live Urban Economics & Behavioral Sandbox) -->
+    <aside id="market-sheet" class="phone-sheet" aria-label="Property manager phone app" aria-hidden="true">
+      <div class="phone-frame">
+        <div class="phone-screen">
+          <div class="phone-status-bar" aria-hidden="true">
+            <span class="phone-clock" id="mkt-clock">9:41</span>
+            <span class="phone-island"></span>
+            <span class="phone-status-icons">
+              <svg width="13" height="10" viewBox="0 0 13 10" fill="currentColor">
+                <rect x="0" y="7" width="2" height="3" rx="0.5"></rect>
+                <rect x="3.5" y="5" width="2" height="5" rx="0.5"></rect>
+                <rect x="7" y="2.5" width="2" height="7.5" rx="0.5"></rect>
+                <rect x="10.5" y="0" width="2" height="10" rx="0.5"></rect>
+              </svg>
+              <svg width="18" height="10" viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1">
+                <rect x="0.5" y="1" width="14" height="8" rx="1.8"></rect>
+                <rect x="2" y="2.5" width="9.5" height="5" rx="0.8" fill="currentColor" stroke="none"></rect>
+                <rect x="15.5" y="3.2" width="1.6" height="3.6" rx="0.6" fill="currentColor" stroke="none"></rect>
+              </svg>
+            </span>
           </div>
-          <div class="market-kpi">
-            <span class="market-kpi-label">Average Price / sq ft</span>
-            <strong class="market-kpi-val" id="mkt-avg-psf">$0</strong>
+
+          <header class="phone-app-header">
+            <div class="phone-app-title-wrap">
+              <span class="phone-app-kicker">Market Ledger</span>
+              <h2 class="phone-app-title">Tiffany's City</h2>
+            </div>
+            <button id="close-market-btn" class="phone-close-btn" type="button" aria-label="Put away phone">Done</button>
+          </header>
+
+          <nav class="phone-tabs" role="tablist" aria-label="Phone app sections">
+            <button class="phone-tab is-active" type="button" role="tab" aria-selected="true" data-phone-tab="overview">Overview</button>
+            <button class="phone-tab" type="button" role="tab" aria-selected="false" data-phone-tab="charts">Charts</button>
+            <button class="phone-tab" type="button" role="tab" aria-selected="false" data-phone-tab="people">People</button>
+            <button class="phone-tab" type="button" role="tab" aria-selected="false" data-phone-tab="controls">Controls</button>
+          </nav>
+
+          <div class="phone-body">
+            <!-- Overview Tab -->
+            <div class="phone-panel is-active" data-phone-panel="overview" role="tabpanel">
+              <div class="market-kpi-row market-kpi-row--phone">
+                <div class="market-kpi">
+                  <span class="market-kpi-label">Portfolio Value</span>
+                  <strong class="market-kpi-val" id="mkt-total-val">$0</strong>
+                </div>
+                <div class="market-kpi">
+                  <span class="market-kpi-label">Avg $/sf</span>
+                  <strong class="market-kpi-val" id="mkt-avg-psf">$0</strong>
+                </div>
+                <div class="market-kpi">
+                  <span class="market-kpi-label">Confidence</span>
+                  <strong class="market-kpi-val" id="mkt-confidence-val">58%</strong>
+                </div>
+                <div class="market-kpi">
+                  <span class="market-kpi-label">Psych Effect</span>
+                  <strong class="market-kpi-val" id="mkt-psych-val">+0.0%</strong>
+                </div>
+              </div>
+
+              <section class="phone-card">
+                <div class="phone-card-head">
+                  <h3 class="sheet-heading">Price Trend</h3>
+                  <span class="phone-card-meta">24 ticks</span>
+                </div>
+                <svg id="mkt-trend-svg" class="phone-chart-svg" viewBox="0 0 300 84" role="img" aria-label="Live average price per square foot trend"></svg>
+              </section>
+
+              <section class="phone-card">
+                <h3 class="sheet-heading">District Index ($/sq ft)</h3>
+                <ul class="market-bars" id="mkt-district-bars"></ul>
+              </section>
+            </div>
+
+            <!-- Charts Tab -->
+            <div class="phone-panel" data-phone-panel="charts" role="tabpanel" hidden>
+              <section class="phone-card">
+                <div class="phone-card-head">
+                  <h3 class="sheet-heading">Price History</h3>
+                  <span class="phone-card-meta">Avg $/sf</span>
+                </div>
+                <svg id="mkt-history-svg" class="phone-chart-svg phone-chart-svg--tall" viewBox="0 0 300 132" role="img" aria-label="Price history area chart"></svg>
+              </section>
+
+              <section class="phone-card">
+                <h3 class="sheet-heading">Behavioral Psychology Index</h3>
+                <ul class="market-bars" id="mkt-psych-bars"></ul>
+              </section>
+
+              <section class="phone-card">
+                <div class="phone-card-head">
+                  <h3 class="sheet-heading">Yield vs Mortgage Rate</h3>
+                  <span class="phone-card-meta">Cap %</span>
+                </div>
+                <svg id="mkt-yield-svg" class="phone-chart-svg phone-chart-svg--tall" viewBox="0 0 300 120" role="img" aria-label="Cap rate versus mortgage rate curve"></svg>
+              </section>
+            </div>
+
+            <!-- People Tab (MiroFish Life Feed) -->
+            <div class="phone-panel" data-phone-panel="people" role="tabpanel" hidden>
+              <div class="phone-people-summary">
+                <span class="sheet-heading">Live Sentiment Stream</span>
+                <span class="phone-card-meta" id="mkt-people-count">14 residents</span>
+              </div>
+
+              <section class="phone-card">
+                <ul class="phone-feed-list" id="mkt-agent-feed" aria-live="polite"></ul>
+              </section>
+
+              <section class="phone-card">
+                <h3 class="sheet-heading">Agent Roster</h3>
+                <ul class="phone-roster-list" id="mkt-agent-roster"></ul>
+              </section>
+            </div>
+
+            <!-- Controls Tab -->
+            <div class="phone-panel" data-phone-panel="controls" role="tabpanel" hidden>
+              <section class="phone-card">
+                <h3 class="sheet-heading">Macro Controls</h3>
+                <label class="market-slider">
+                  <span>Demand Index <strong id="mkt-demand-lbl">1.00x</strong></span>
+                  <input id="mkt-demand-input" type="range" min="0.7" max="1.4" step="0.02" value="1.0" />
+                </label>
+                <label class="market-slider">
+                  <span>Mortgage Rate <strong id="mkt-rate-lbl">5.5%</strong></span>
+                  <input id="mkt-rate-input" type="range" min="3.5" max="8.5" step="0.1" value="5.5" />
+                </label>
+                <label class="market-slider">
+                  <span>Supply Elasticity <strong id="mkt-elasticity-lbl">0.45</strong></span>
+                  <input id="mkt-elasticity-input" type="range" min="0.15" max="0.9" step="0.05" value="0.45" />
+                </label>
+              </section>
+
+              <section class="phone-card">
+                <h3 class="sheet-heading">Psychology Shocks</h3>
+                <div class="phone-shock-grid">
+                  <button id="mkt-shock-optimism" class="phone-shock-btn" type="button">Optimism</button>
+                  <button id="mkt-shock-panic" class="phone-shock-btn" type="button">Panic</button>
+                  <button id="mkt-shock-fomo" class="phone-shock-btn" type="button">FOMO Wave</button>
+                  <button id="mkt-shock-reset" class="phone-shock-btn phone-shock-btn--reset" type="button">Reset</button>
+                </div>
+              </section>
+
+              <section class="phone-card">
+                <h3 class="sheet-heading">Model Basis</h3>
+                <p class="sheet-prose sheet-prose--small">
+                  Integrates DiPasquale &amp; Wheaton (MIT, 1996) user-cost cap rates, Waddell (UC Berkeley UrbanSim, 2003) park/coast distance premiums, Glaeser/Gyourko/Saks (Harvard/Stanford, 2005) supply elasticity, Schelling social contagion, and Kahneman/Tversky prospect-theory loss aversion.
+                </p>
+              </section>
+            </div>
+          </div>
+
+          <div class="phone-home-wrap" aria-hidden="true">
+            <span class="phone-home-bar"></span>
           </div>
         </div>
-
-        <section class="sheet-section">
-          <h3 class="sheet-heading">District Index ($/sq ft)</h3>
-          <ul class="market-bars" id="mkt-district-bars"></ul>
-        </section>
-
-        <section class="sheet-section">
-          <h3 class="sheet-heading">Macro Controls</h3>
-          <label class="market-slider">
-            <span>Demand Index <strong id="mkt-demand-lbl">1.00x</strong></span>
-            <input id="mkt-demand-input" type="range" min="0.7" max="1.4" step="0.02" value="1.0" />
-          </label>
-          <label class="market-slider">
-            <span>Mortgage Rate <strong id="mkt-rate-lbl">5.5%</strong></span>
-            <input id="mkt-rate-input" type="range" min="3.5" max="8.5" step="0.1" value="5.5" />
-          </label>
-          <label class="market-slider">
-            <span>Supply Elasticity <strong id="mkt-elasticity-lbl">0.45</strong></span>
-            <input id="mkt-elasticity-input" type="range" min="0.15" max="0.9" step="0.05" value="0.45" />
-          </label>
-        </section>
-
-        <section class="sheet-section">
-          <h3 class="sheet-heading">Model Basis</h3>
-          <p class="sheet-prose sheet-prose--small">
-            Combines DiPasquale &amp; Wheaton (MIT, 1996) user-cost cap rates, Waddell (UC Berkeley UrbanSim, 2003) distance-decay premiums to parks and coastline, Glaeser/Gyourko/Saks (Harvard/Stanford, 2005) supply elasticity, and tower-shadow externality penalties buffering residential streets behind the Central Park belt.
-          </p>
-        </section>
       </div>
     </aside>
 
-    <!-- Floating Property Guide Prompt -->
+    <!-- Floating Property Guide Prompt (Exterior) -->
     <button id="guide-prompt" class="guide-prompt" type="button" aria-label="Enter building interior tour">
       Want to come inside?
+    </button>
+
+    <!-- Floating Property Guide Prompt (Interior) -->
+    <button id="guide-interior-prompt" class="guide-prompt guide-prompt--interior" type="button" aria-label="Ask the guide about this interior space">
+      Need anything? Ask about this space.
     </button>
 
     <!-- Minimal Bottom-Left Interior Tour Bar -->

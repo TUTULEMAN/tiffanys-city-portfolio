@@ -959,10 +959,107 @@
     }
   }
 
+  function renderAreaChartSVG(svgEl, history, tall) {
+    if (!svgEl || !Array.isArray(history) || history.length < 2) return;
+    const W = 300, H = tall ? 132 : 84;
+    const padL = tall ? 34 : 8, padR = 8, padT = 10, padB = tall ? 20 : 10;
+    const vals = history.map((d) => d.avgPsf);
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const span = Math.max(maxV - minV, 20);
+    const lo = Math.max(0, minV - span * 0.16);
+    const hi = maxV + span * 0.16;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const pts = vals.map((v, i) => {
+      const x = padL + (i / (vals.length - 1)) * plotW;
+      const y = padT + (1 - (v - lo) / (hi - lo)) * plotH;
+      return [x, y];
+    });
+    const lineD = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+    const areaD = `${lineD} L${pts[pts.length - 1][0].toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+    const lastPt = pts[pts.length - 1];
+    const gridLines = tall ? [0, 0.5, 1].map((t) => {
+      const gy = (padT + t * plotH).toFixed(1);
+      const gv = Math.round(hi - t * (hi - lo));
+      return `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="rgba(29,32,29,0.12)" stroke-dasharray="2 3"/>
+              <text x="${padL - 5}" y="${Number(gy) + 3}" font-size="8.5" fill="rgba(29,32,29,0.58)" text-anchor="end" font-family="IBM Plex Mono,monospace">$${gv}</text>`;
+    }).join('') : `<line x1="${padL}" y1="${(padT + plotH).toFixed(1)}" x2="${W - padR}" y2="${(padT + plotH).toFixed(1)}" stroke="rgba(29,32,29,0.14)"/>`;
+    const xLabel = tall ? `<text x="${padL}" y="${H - 4}" font-size="8" fill="rgba(29,32,29,0.5)" font-family="IBM Plex Mono,monospace">-${history.length - 1}t</text><text x="${W - padR}" y="${H - 4}" font-size="8" fill="rgba(29,32,29,0.5)" text-anchor="end" font-family="IBM Plex Mono,monospace">Now ($${vals[vals.length - 1]})</text>` : '';
+    svgEl.innerHTML = `${gridLines}
+      <path d="${areaD}" fill="rgba(43,64,52,0.14)"/>
+      <path d="${lineD}" fill="none" stroke="#1d201d" stroke-width="1.65" stroke-linejoin="round"/>
+      <circle cx="${lastPt[0].toFixed(1)}" cy="${lastPt[1].toFixed(1)}" r="3" fill="#2b4034"/>
+      ${xLabel}`;
+  }
+
+  function renderYieldCurveSVG(svgEl, curve, currentRatePct) {
+    if (!svgEl || !Array.isArray(curve) || curve.length < 2) return;
+    const W = 300, H = 120;
+    const padL = 34, padR = 12, padT = 10, padB = 22;
+    const caps = curve.map((c) => c.capRate);
+    const minC = Math.min(...caps) - 0.4;
+    const maxC = Math.max(...caps) + 0.4;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const pts = curve.map((c, i) => {
+      const x = padL + (i / (curve.length - 1)) * plotW;
+      const y = padT + (1 - (c.capRate - minC) / Math.max(maxC - minC, 0.5)) * plotH;
+      return { x, y, rate: c.rate, cap: c.capRate };
+    });
+    const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+    const closest = pts.reduce((best, p) => Math.abs(p.rate - currentRatePct) < Math.abs(best.rate - currentRatePct) ? p : best, pts[0]);
+    const yTicks = [0, 0.5, 1].map((t) => {
+      const gy = padT + t * plotH;
+      const gv = (maxC - t * (maxC - minC)).toFixed(1);
+      return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="rgba(29,32,29,0.1)" stroke-dasharray="2 3"/>
+              <text x="${padL - 5}" y="${(gy + 3).toFixed(1)}" font-size="8.5" fill="rgba(29,32,29,0.58)" text-anchor="end" font-family="IBM Plex Mono,monospace">${gv}%</text>`;
+    }).join('');
+    const xTicks = pts.map((p) => `<text x="${p.x.toFixed(1)}" y="${H - 5}" font-size="8" fill="rgba(29,32,29,0.55)" text-anchor="middle" font-family="IBM Plex Mono,monospace">${p.rate}%</text>`).join('');
+    svgEl.innerHTML = `${yTicks}
+      <path d="${lineD}" fill="none" stroke="#2b4034" stroke-width="1.8"/>
+      ${pts.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2" fill="#1d201d" opacity="0.5"/>`).join('')}
+      <circle cx="${closest.x.toFixed(1)}" cy="${closest.y.toFixed(1)}" r="4.2" fill="#1d201d"/>
+      ${xTicks}`;
+  }
+
   function renderMarketLedger(summary) {
     if (!summary || !window.CityMarket) return;
+    if (mktClock) {
+      const d = new Date();
+      mktClock.textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
     if (mktTotalVal) mktTotalVal.textContent = window.CityMarket.fmtUSD(summary.totalMarketValue);
     if (mktAvgPsf) mktAvgPsf.textContent = `$${summary.avgPricePerSqft.toLocaleString()}`;
+
+    const analytics = typeof window.CityMarket.getAnalytics === 'function' ? window.CityMarket.getAnalytics() : null;
+    if (analytics) {
+      if (mktConfidenceVal) mktConfidenceVal.textContent = `${analytics.psychology.confidence}%`;
+      if (mktPsychVal) {
+        const pPct = analytics.psychology.psychMultiplierPct;
+        mktPsychVal.textContent = `${pPct >= 0 ? '+' : ''}${pPct}%`;
+      }
+      renderAreaChartSVG(mktTrendSvg, analytics.history, false);
+      renderAreaChartSVG(mktHistorySvg, analytics.history, true);
+      renderYieldCurveSVG(mktYieldSvg, analytics.yieldCurve, Number(window.CityMarket.state.interestRate * 100));
+
+      if (mktPsychBars) {
+        const p = analytics.psychology;
+        const rows = [
+          ['Consumer Confidence', p.confidence],
+          ['FOMO Momentum', p.fomo],
+          ['Loss Aversion', p.lossAversion],
+          ['Herding Sensitivity', p.herding],
+        ];
+        mktPsychBars.innerHTML = rows.map(([lbl, val]) => `
+          <li class="market-bar-item">
+            <div class="market-bar-top"><span>${lbl}</span><span>${val}%</span></div>
+            <div class="market-bar-track"><div class="market-bar-fill" style="width:${clamp(val, 0, 100)}%"></div></div>
+          </li>`).join('');
+      }
+      if (mktPeopleCount) mktPeopleCount.textContent = `${analytics.agentCount} residents`;
+    }
+
     if (mktDistrictBars) {
       const vals = Object.values(summary.districtAvgs);
       const maxV = Math.max(...vals, 1);
@@ -977,8 +1074,52 @@
           </li>`;
       }).join('');
     }
+
+    if (mktAgentFeed && typeof window.CityMarket.getFeed === 'function') {
+      const feed = window.CityMarket.getFeed();
+      mktAgentFeed.innerHTML = feed.slice(0, 10).map((evt) => `
+        <li class="phone-feed-item">
+          <div class="phone-feed-meta"><span>${evt.agent}</span><span>${evt.time}</span></div>
+          <p class="phone-feed-text">${evt.text}</p>
+        </li>`).join('');
+    }
+
+    if (mktAgentRoster && typeof window.CityMarket.getAgents === 'function') {
+      const agents = window.CityMarket.getAgents();
+      mktAgentRoster.innerHTML = agents.map((a) => {
+        const moodPct = Math.round(a.mood * 100);
+        const trait = Array.isArray(a.personality) ? a.personality.slice(0, 2).join(', ') : '';
+        return `
+          <li class="phone-roster-item">
+            <div class="phone-roster-top">
+              <strong>${a.name}</strong>
+              <span class="phone-mood-badge">${moodPct}% mood</span>
+            </div>
+            <div class="phone-roster-sub">${a.role} · ${trait}</div>
+            <div class="phone-roster-activity">${a.activity}</div>
+          </li>`;
+      }).join('');
+    }
+
     if (activeDetailPlot) renderDetailMarket(activeDetailPlot);
   }
+
+  // Phone App Tab Switching
+  phoneTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.phoneTab;
+      phoneTabs.forEach((b) => {
+        const act = b.dataset.phoneTab === target;
+        b.classList.toggle('is-active', act);
+        b.setAttribute('aria-selected', String(act));
+      });
+      phonePanels.forEach((p) => {
+        const act = p.dataset.phonePanel === target;
+        p.classList.toggle('is-active', act);
+        p.hidden = !act;
+      });
+    });
+  });
 
   function closeMarket() {
     if (!marketSheet) return;
@@ -1021,6 +1162,21 @@
     mktElasticityInput.addEventListener('input', () => {
       if (mktElasticityLbl) mktElasticityLbl.textContent = Number(mktElasticityInput.value).toFixed(2);
       if (window.CityMarket) renderMarketLedger(window.CityMarket.setSupplyElasticity(mktElasticityInput.value));
+    });
+  }
+  if (mktShockOptimism) mktShockOptimism.addEventListener('click', () => { if (window.CityMarket) renderMarketLedger(window.CityMarket.setMoodShock(0.25)); });
+  if (mktShockPanic) mktShockPanic.addEventListener('click', () => { if (window.CityMarket) renderMarketLedger(window.CityMarket.setMoodShock(-0.25)); });
+  if (mktShockFomo) mktShockFomo.addEventListener('click', () => { if (window.CityMarket) renderMarketLedger(window.CityMarket.setFomoBoost(0.25)); });
+  if (mktShockReset) {
+    mktShockReset.addEventListener('click', () => {
+      if (!window.CityMarket) return;
+      if (mktDemandInput) { mktDemandInput.value = '1.0'; if (mktDemandLbl) mktDemandLbl.textContent = '1.00x'; }
+      if (mktRateInput) { mktRateInput.value = '5.5'; if (mktRateLbl) mktRateLbl.textContent = '5.5%'; }
+      if (mktElasticityInput) { mktElasticityInput.value = '0.45'; if (mktElasticityLbl) mktElasticityLbl.textContent = '0.45'; }
+      window.CityMarket.setDemand(1.0);
+      window.CityMarket.setInterestRate(0.055);
+      window.CityMarket.setSupplyElasticity(0.45);
+      renderMarketLedger(window.CityMarket.setMoodShock(0));
     });
   }
 
@@ -1199,6 +1355,40 @@
     updateInteriorCameraUI();
   }
 
+  let interiorGuide = null;
+  let interiorGuideTipIdx = 0;
+  const interiorAgentTips = [
+    'Need anything? Ask about this space.',
+    'Oak planks & travertine stay cool in afternoon sun.',
+    'East glazing frames daylight while cutting glare.',
+    'Tap Hide Handbook anytime for a full-room view.',
+    'Check the Phone Market Ledger for live comps.',
+  ];
+
+  function hideInteriorGuidePrompt() {
+    if (guideInteriorPrompt) guideInteriorPrompt.classList.remove('is-visible');
+  }
+
+  function updateInteriorGuidePromptPosition() {
+    if (!interiorGuide || !guideInteriorPrompt || phase !== 'interior') {
+      hideInteriorGuidePrompt();
+      return;
+    }
+    guideHeadWorld.set(interiorGuide.position.x, interiorGuide.position.y + 1.98, interiorGuide.position.z);
+    guideHeadWorld.project(interiorCamera);
+    // Only show when guide is in front of camera
+    if (guideHeadWorld.z > 1 || guideHeadWorld.z < -1 || Math.abs(guideHeadWorld.x) > 1.05 || Math.abs(guideHeadWorld.y) > 1.05) {
+      hideInteriorGuidePrompt();
+      return;
+    }
+    const sx = (guideHeadWorld.x * 0.5 + 0.5) * width;
+    const sy = (-guideHeadWorld.y * 0.5 + 0.5) * height;
+    const rightMargin = (!interiorHandbookHidden && width > 820) ? 540 : 140;
+    guideInteriorPrompt.style.left = `${clamp(sx, 110, Math.max(150, width - rightMargin)).toFixed(1)}px`;
+    guideInteriorPrompt.style.top = `${clamp(sy - 18, 70, height - 100).toFixed(1)}px`;
+    guideInteriorPrompt.classList.add('is-visible');
+  }
+
   function enterInteriorTour(plot) {
     const targetPlot = plot || activeDetailPlot;
     if (!targetPlot || !window.CityInterior) return;
@@ -1210,6 +1400,9 @@
 
     const built = window.CityInterior.buildInteriorScene(THREE, targetPlot);
     interiorScene = built.scene;
+    interiorGuide = built.guide || null;
+    interiorGuideTipIdx = 0;
+    if (guideInteriorPrompt) guideInteriorPrompt.textContent = interiorAgentTips[0];
     interiorHandbookHidden = false;
     interiorCamera.aspect = width / height;
     interiorCamera.updateProjectionMatrix();
@@ -1226,8 +1419,10 @@
 
   function exitInteriorTour() {
     if (phase !== 'interior') return;
+    hideInteriorGuidePrompt();
     interiorControls.enabled = false;
     interiorScene = null;
+    interiorGuide = null;
     interiorCamera.clearViewOffset();
     interiorHandbookHidden = false;
     if (activeDetailPlot && !detailSheet.classList.contains('is-open')) {
@@ -1263,7 +1458,14 @@
     updateInteriorCameraUI();
   }
 
+  function cycleInteriorAgentPrompt() {
+    if (!guideInteriorPrompt) return;
+    interiorGuideTipIdx = (interiorGuideTipIdx + 1) % interiorAgentTips.length;
+    guideInteriorPrompt.textContent = interiorAgentTips[interiorGuideTipIdx];
+  }
+
   if (guidePrompt) guidePrompt.addEventListener('click', (e) => { e.stopPropagation(); enterInteriorTour(activeDetailPlot); });
+  if (guideInteriorPrompt) guideInteriorPrompt.addEventListener('click', (e) => { e.stopPropagation(); cycleInteriorAgentPrompt(); });
   if (interiorFpBtn) interiorFpBtn.addEventListener('click', () => setInteriorMode('first'));
   if (interiorTpBtn) interiorTpBtn.addEventListener('click', () => setInteriorMode('third'));
   if (interiorHandbookBtn) interiorHandbookBtn.addEventListener('click', toggleInteriorHandbook);
@@ -1412,6 +1614,33 @@
         }
       } else {
         interiorControls.update();
+      }
+      if (interiorGuide && !prefersReducedMotion) {
+        const targetAngle = Math.atan2(
+          interiorCamera.position.x - interiorGuide.position.x,
+          interiorCamera.position.z - interiorGuide.position.z
+        );
+        let deltaA = targetAngle - interiorGuide.rotation.y;
+        while (deltaA > Math.PI) deltaA -= Math.PI * 2;
+        while (deltaA < -Math.PI) deltaA += Math.PI * 2;
+        interiorGuide.rotation.y += deltaA * clamp(dt * 3.0, 0, 1);
+        if (interiorGuide.userData.torso) {
+          interiorGuide.userData.torso.position.y = 0.745 + Math.sin(globalTime * 1.8) * 0.006;
+        }
+        if (interiorGuide.userData.head) {
+          interiorGuide.userData.head.rotation.x = Math.sin(globalTime * 1.1) * 0.03;
+        }
+      }
+      updateInteriorGuidePromptPosition();
+      if (window.CityMarket && cityBuilt) {
+        marketTickAcc += dt;
+        if (marketTickAcc >= 2.0) {
+          marketTickAcc = 0;
+          const summary = window.CityMarket.step(2.0);
+          if ((marketSheet && marketSheet.classList.contains('is-open')) || detailSheet.classList.contains('is-open')) {
+            renderMarketLedger(summary);
+          }
+        }
       }
       renderer.render(interiorScene, interiorCamera);
       return;
