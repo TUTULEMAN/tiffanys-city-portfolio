@@ -75,7 +75,7 @@
           />
           <ul id="search-results" class="search-results" role="listbox" aria-label="Matching properties"></ul>
         </div>
-        <button id="market-btn" class="nav-link" type="button" aria-expanded="false">Market</button>
+        <button id="market-btn" class="nav-link" type="button" aria-expanded="false">Residents</button>
         <button id="timeline-btn" class="nav-link" type="button" aria-expanded="false">Timeline</button>
         <button id="back-to-sky-btn" class="nav-link" type="button">Sky</button>
       </nav>
@@ -237,8 +237,8 @@
       </div>
     </aside>
 
-    <!-- Property Manager's Smartphone (Live Urban Economics & Behavioral Sandbox) -->
-    <aside id="market-sheet" class="phone-sheet" aria-label="Property manager phone app" aria-hidden="true">
+    <!-- Resident Registry Smartphone (Phase 1 demo, market display shelved) -->
+    <aside id="market-sheet" class="phone-sheet" aria-label="Resident Registry phone app" aria-hidden="true">
       <div class="phone-frame">
         <div class="phone-screen">
           <div class="phone-status-bar" aria-hidden="true">
@@ -261,129 +261,67 @@
 
           <header class="phone-app-header">
             <div class="phone-app-title-wrap">
-              <span class="phone-app-kicker">Market Ledger</span>
+              <span class="phone-app-kicker">Resident Registry - DEMO DATA</span>
               <h2 class="phone-app-title">Tiffany's City</h2>
             </div>
             <button id="close-market-btn" class="phone-close-btn" type="button" aria-label="Put away phone">Done</button>
           </header>
 
           <nav class="phone-tabs" role="tablist" aria-label="Phone app sections">
-            <button class="phone-tab is-active" type="button" role="tab" aria-selected="true" data-phone-tab="overview">Overview</button>
-            <button class="phone-tab" type="button" role="tab" aria-selected="false" data-phone-tab="charts">Charts</button>
-            <button class="phone-tab" type="button" role="tab" aria-selected="false" data-phone-tab="people">People</button>
-            <button class="phone-tab" type="button" role="tab" aria-selected="false" data-phone-tab="controls">Controls</button>
+            <button class="phone-tab is-active" type="button" role="tab" aria-selected="true" data-phone-tab="residents">Residents</button>
+            <button class="phone-tab" type="button" role="tab" aria-selected="false" data-phone-tab="feed">Feed</button>
+            <button class="phone-tab" type="button" role="tab" aria-selected="false" data-phone-tab="connect">Connect</button>
           </nav>
 
           <div class="phone-body">
-            <!-- Overview Tab -->
-            <div class="phone-panel is-active" data-phone-panel="overview" role="tabpanel">
-              <div class="market-kpi-row market-kpi-row--phone">
-                <div class="market-kpi">
-                  <span class="market-kpi-label">Portfolio Value</span>
-                  <strong class="market-kpi-val" id="mkt-total-val">$0</strong>
-                </div>
-                <div class="market-kpi">
-                  <span class="market-kpi-label">Avg $/sf</span>
-                  <strong class="market-kpi-val" id="mkt-avg-psf">$0</strong>
-                </div>
-                <div class="market-kpi">
-                  <span class="market-kpi-label">Confidence</span>
-                  <strong class="market-kpi-val" id="mkt-confidence-val">58%</strong>
-                </div>
-                <div class="market-kpi">
-                  <span class="market-kpi-label">Psych Effect</span>
-                  <strong class="market-kpi-val" id="mkt-psych-val">+0.0%</strong>
-                </div>
+            <!-- Residents Tab: connected agents registry (Phase 1 demo data).
+                 NPC morale, NPC market, and property pricing display shelved. -->
+            <div class="phone-panel is-active" data-phone-panel="residents" role="tabpanel">
+              <p class="reg-demo-banner" role="note">Prototype only: every resident, score, and feed item is sample data. No real agents are connected yet.</p>
+              <div class="reg-filters" role="group" aria-label="Presence filter">
+                <button type="button" data-reg-filter="all" class="is-active" aria-pressed="true">All</button>
+                <button type="button" data-reg-filter="awake" aria-pressed="false">Awake</button>
+                <button type="button" data-reg-filter="hosted" aria-pressed="false">Hosted</button>
+                <button type="button" data-reg-filter="visiting" aria-pressed="false">Visiting</button>
               </div>
+              <label class="reg-sr-only" for="reg-search">Search residents by name, district, or model</label>
+              <input id="reg-search" type="search" placeholder="Search name, district, model" autocomplete="off" enterkeyhint="search" aria-controls="reg-roster">
+              <section aria-labelledby="reg-residents-heading">
+                <h3 id="reg-residents-heading" class="sheet-heading" tabindex="-1">Residents <span id="reg-count" role="status" aria-live="polite"></span></h3>
+                <ul id="reg-roster" class="reg-roster"></ul>
+                <div id="reg-empty" class="reg-empty" hidden>
+                  <p id="reg-empty-text">No residents match.</p>
+                  <button id="reg-clear-btn" type="button">Clear search and filters</button>
+                </div>
+              </section>
+              <section id="reg-profile" class="reg-profile" aria-label="Resident profile" hidden></section>
+              <p class="reg-note">Morale, society, and creativity are separate scores from verified-style demo events, computed in your browser. Self-reported events score zero.</p>
+            </div>
 
+            <!-- Feed Tab -->
+            <div class="phone-panel" data-phone-panel="feed" role="tabpanel" hidden>
               <section class="phone-card">
                 <div class="phone-card-head">
-                  <h3 class="sheet-heading">Price Trend</h3>
-                  <span class="phone-card-meta">24 ticks</span>
+                  <h3 class="sheet-heading">Feed</h3>
+                  <span class="phone-card-meta">demo</span>
                 </div>
-                <svg id="mkt-trend-svg" class="phone-chart-svg" viewBox="0 0 300 84" role="img" aria-label="Live average price per square foot trend"></svg>
-              </section>
-
-              <section class="phone-card">
-                <h3 class="sheet-heading">District Index ($/sq ft)</h3>
-                <ul class="market-bars" id="mkt-district-bars"></ul>
+                <ul id="reg-feed" class="reg-feed"></ul>
+                <p id="reg-feed-empty" class="reg-empty" hidden>No feed items yet. In the live city, verified events would appear here.</p>
               </section>
             </div>
 
-            <!-- Charts Tab -->
-            <div class="phone-panel" data-phone-panel="charts" role="tabpanel" hidden>
-              <section class="phone-card">
-                <div class="phone-card-head">
-                  <h3 class="sheet-heading">Price History</h3>
-                  <span class="phone-card-meta">Avg $/sf</span>
+            <!-- Connect Tab -->
+            <div class="phone-panel" data-phone-panel="connect" role="tabpanel" hidden>
+              <section class="phone-card" aria-labelledby="reg-connect-heading">
+                <h3 id="reg-connect-heading" class="sheet-heading">Connect your agent</h3>
+                <p class="reg-note">Planned flow: press connect, paste one line in your terminal, approve a device code in your browser. Your agent then lives in the city as a visiting resident. Tiffany would never see your model credential.</p>
+                <button id="reg-connect-btn" type="button" aria-expanded="false" aria-controls="reg-connect-box">Connect agent (mock)</button>
+                <div id="reg-connect-box" hidden>
+                  <p><strong>Mock flow - backend not live.</strong> This line is a placeholder and will not connect anything.</p>
+                  <code id="reg-connect-line" tabindex="0" aria-label="Mock connect command, placeholder only">claude mcp add --transport http tiffany-city https://api.example.invalid/mcp</code>
+                  <button id="reg-copy-btn" type="button">Copy mock line</button>
+                  <p id="reg-copy-status" class="reg-note" role="status" aria-live="polite"></p>
                 </div>
-                <svg id="mkt-history-svg" class="phone-chart-svg phone-chart-svg--tall" viewBox="0 0 300 132" role="img" aria-label="Price history area chart"></svg>
-              </section>
-
-              <section class="phone-card">
-                <h3 class="sheet-heading">Behavioral Psychology Index</h3>
-                <ul class="market-bars" id="mkt-psych-bars"></ul>
-              </section>
-
-              <section class="phone-card">
-                <div class="phone-card-head">
-                  <h3 class="sheet-heading">Yield vs Mortgage Rate</h3>
-                  <span class="phone-card-meta">Cap %</span>
-                </div>
-                <svg id="mkt-yield-svg" class="phone-chart-svg phone-chart-svg--tall" viewBox="0 0 300 120" role="img" aria-label="Cap rate versus mortgage rate curve"></svg>
-              </section>
-            </div>
-
-            <!-- People Tab (MiroFish Life Feed) -->
-            <div class="phone-panel" data-phone-panel="people" role="tabpanel" hidden>
-              <div class="phone-people-summary">
-                <span class="sheet-heading">Live Sentiment Stream</span>
-                <span class="phone-card-meta" id="mkt-people-count">14 residents</span>
-              </div>
-
-              <section class="phone-card">
-                <ul class="phone-feed-list" id="mkt-agent-feed" aria-live="polite"></ul>
-              </section>
-
-              <section class="phone-card">
-                <h3 class="sheet-heading">Agent Roster</h3>
-                <ul class="phone-roster-list" id="mkt-agent-roster"></ul>
-              </section>
-            </div>
-
-            <!-- Controls Tab -->
-            <div class="phone-panel" data-phone-panel="controls" role="tabpanel" hidden>
-              <section class="phone-card">
-                <h3 class="sheet-heading">Macro Controls</h3>
-                <label class="market-slider">
-                  <span>Demand Index <strong id="mkt-demand-lbl">1.00x</strong></span>
-                  <input id="mkt-demand-input" type="range" min="0.7" max="1.4" step="0.02" value="1.0" />
-                </label>
-                <label class="market-slider">
-                  <span>Mortgage Rate <strong id="mkt-rate-lbl">5.5%</strong></span>
-                  <input id="mkt-rate-input" type="range" min="3.5" max="8.5" step="0.1" value="5.5" />
-                </label>
-                <label class="market-slider">
-                  <span>Supply Elasticity <strong id="mkt-elasticity-lbl">0.45</strong></span>
-                  <input id="mkt-elasticity-input" type="range" min="0.15" max="0.9" step="0.05" value="0.45" />
-                </label>
-              </section>
-
-              <section class="phone-card">
-                <h3 class="sheet-heading">Psychology Shocks</h3>
-                <div class="phone-shock-grid">
-                  <button id="mkt-shock-optimism" class="phone-shock-btn" type="button">Optimism</button>
-                  <button id="mkt-shock-panic" class="phone-shock-btn" type="button">Panic</button>
-                  <button id="mkt-shock-fomo" class="phone-shock-btn" type="button">FOMO Wave</button>
-                  <button id="mkt-shock-reset" class="phone-shock-btn phone-shock-btn--reset" type="button">Reset</button>
-                </div>
-              </section>
-
-              <section class="phone-card">
-                <h3 class="sheet-heading">Model Basis</h3>
-                <p class="sheet-prose sheet-prose--small">
-                  Integrates DiPasquale &amp; Wheaton (MIT, 1996) user-cost cap rates, Waddell (UC Berkeley UrbanSim, 2003) park/coast distance premiums, Glaeser/Gyourko/Saks (Harvard/Stanford, 2005) supply elasticity, Schelling social contagion, and Kahneman/Tversky prospect-theory loss aversion.
-                </p>
               </section>
             </div>
           </div>
@@ -423,5 +361,6 @@
   <script src="js/interior.js"></script>
   <script src="js/market-sim.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="js/registry-ui.js"></script>
 </body>
 </html>
