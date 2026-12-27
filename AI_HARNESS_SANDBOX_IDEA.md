@@ -151,6 +151,85 @@ Every discovery that passes the **Courthouse** moves to the **Factory** to be co
 
 ---
 
+## Open Distributed Infrastructure: Stacking Everyone's AI Models to Outpace Big Labs
+
+Frontier labs win today on concentrated capital and uniform GPU clusters. An open civic harness can compete on **architecture, parallelism, and model diversity** by letting anyone plug idle hardware and specialized models into a single verified discovery loop, turning millions of modest devices into an asynchronous research supercomputer.
+
+### 1. Universal 4-Method Adapter Contract
+
+Any contributor node (a phone, laptop, gaming GPU, university lab server, Raspberry Pi, or browser WebGPU/WASM tab) can plug in *any* model or heuristic (local LLM, tiny RL policy, symbolic solver, genetic search, or domain specialist) through one minimal contract:
+
+| Adapter Method | Input | Output | Purpose |
+| --- | --- | --- | --- |
+| `propose(task, priors)` | Problem spec, budget, relevant **Library** lemmas & **Museum** pruning rules | Candidate solution, patch, heuristic, or proof sketch + metadata | Generates diverse hypotheses across heterogeneous model families. |
+| `verify(candidate, spec)` | Candidate artifact + deterministic test harness or formal checker | `pass`/`fail`, objective score, proof certificate, or minimal counterexample | Produces reproducible, spec-grounded truth independent of the proposer. |
+| `critique(trace, result)` | Execution trace, failure log, or passing candidate | Ranked flaw analysis, edge-case test, or simplified decomposition | Catches blind spots and shrinks hard problems into tractable sub-problems. |
+| `compile(verified_artifact)` | Repeatedly passing high-cost policy or neural solution | Fast deterministic Tier 0 code, symbolic rule, or distilled micro-policy | Permanently lowers network compute cost for every future contributor. |
+
+### 2. Why Stacking Diverse Small Models Beats Monolithic Clusters
+
+- **Embarrassingly parallel search**: Hard discovery problems (program synthesis, molecular screening, combinatorial proofs, layout optimization) scale almost linearly across independent search workers without needing massive inter-GPU NVLink fabrics.
+- **Model diversity cuts shared blind spots**: A monolithic frontier model fails in correlated ways. Stacking Llama/Qwen/Mistral-class weights, tiny domain policies, SMT solvers, and evolutionary searchers avoids mode collapse and explores disjoint regions of solution space.
+- **Shared pruning via the Museum of Failed Ideas**: A big lab often pays repeatedly to re-explore dead ends across parallel runs. Broadcasting verified counterexamples and failed branches lets every stacked node skip work the network already proved futile.
+- **Compounding Tier 0 compilation**: Every discovery compiled by the **Factory** removes an expensive model call forever, turning one-time community search into permanent, near-zero-cost global infrastructure.
+
+### 3. Hardware-Agnostic Role Assignment
+
+| Hardware Class | Primary Network Role | Typical Work Unit |
+| --- | --- | --- |
+| **Phones & Raspberry Pis** | Tier 0 verification, citation/lemma indexing, lightweight peer review & scheduling | Re-running property tests, checking hashes, scoring candidate rankings (<15s) |
+| **Laptops & Browser WebGPU / WASM Tabs** | Local `propose` / `critique` with small quantized models, causal forecasting, UI sandboxes | Short evolutionary mutations, drafting sub-lemmas, running micro-benchmarks (15-60s) |
+| **Gaming GPUs & Workstations** | Heavy search, physics simulation, batched policy RL, local distillation | Multi-step AlphaDev-style optimization, candidate rollouts, fine-tuning adapters (1-5m) |
+| **University & Lab Clusters** | Formal proof orchestration, high-accuracy physics/bio simulators, wet-lab bridge | Deep Lean/SMT checks, molecular dynamics, validating **Observatory** real-world datasets |
+
+### 4. Async Consumer-Network Resilience & Governance
+
+Consumer devices disconnect, sleep, run behind NATs, or behave adversarially. The network stays reliable through five simple engineering rules:
+
+1. **Under-60s idempotent work units**: Every task is stateless, content-addressed, and bounded so a laptop lid closing mid-task never stalls global progress.
+2. **Checkpointed handoffs**: Intermediate search trees, Lean proof states, and counterexamples serialize to compact JSON/binary artifacts that any peer can resume asynchronously.
+3. **Byzantine fault tolerance via spot-check re-verification**: Results are never trusted by reputation alone. A randomized quorum of independent peers re-runs `verify()` on high-impact claims (inspired by BOINC's quorum replication), slashing invalid reporters' standing.
+4. **Non-speculative compute-accounting vouchers**: Credits are **not** crypto tokens and carry no speculative market price. They act purely as fair internal vouchers tracking verified CPU/GPU seconds, reproducible tests run, and accepted proofs so contributors can redeem compute for their own tasks.
+5. **Anti-free-riding & anti-hoarding**: Peers that only submit `propose` bounties without serving `verify`, `critique`, or `compile` work are rate-limited dynamically, keeping the commons balanced without centralizing control.
+
+### 5. Real-World Creative Applications (Mirroring Frontier Labs)
+
+- **Materials & low-carbon concrete / batteries**: Open screening of binder mixtures, electrolyte additives, and crystal structures via fast surrogate simulators before handing top candidates to partner university labs for wet validation.
+- **Algorithm & kernel synthesis (AlphaDev-style)**: Distributed evolutionary search over Rust/C/WASM/CUDA kernels judged strictly by exact cycle counts, memory footprint, and randomized equivalence fuzzing.
+- **Open biomedical screening with wet-lab validation**: Collaborative docking, protein-binder scoring, and toxicity filtering (following Folding@home's distributed playbook) feeding reproducible shortlists to public research labs.
+- **Climate-resilient architecture & zoning (Tiffany's City IRL)**: Multi-objective optimization balancing daylighting, passive cooling, structural material mass, flood setbacks, and walkability against real building codes.
+- **Formal math sub-lemmas (Lean / Mathlib)**: Splitting ambitious theorems into small verified sub-goals that laptops and modest GPUs can close asynchronously and submit directly to open proof libraries.
+- **Causal economics & policy simulation**: Stress-testing transit, housing supply, and rate-shock policies across diverse agent cohorts (extending `js/market-sim.js`), graded strictly by out-of-sample Brier scores and real municipal data.
+
+### 6. Stacked Contributor Pipeline
+
+```mermaid
+flowchart TD
+    Task["Open Bounty / Hard Spec"] --> Sched["Async Task Queue (under 60s units)"]
+    Sched --> P1["Phone / Pi: Tier 0 Verify & Index"]
+    Sched --> P2["Laptop / WebGPU: Small Model Propose"]
+    Sched --> P3["Gaming GPU / Lab: Heavy Search & Sim"]
+    P2 --> Cand["Checkpointed Candidate Artifact"]
+    P3 --> Cand
+    P1 --> Spot["Randomized Spot-Check Quorum"]
+    Cand --> Spot
+    Spot -- "Spec Pass + Proof" --> Comp["Factory: Compile to Tier 0 Code"]
+    Spot -- "Fail / Counterexample" --> Mus["Museum: Prune Duplicate Search"]
+    Comp --> Lib["Open Library (Reusable Prior)"]
+    Mus -. "Updates Search Priors" .-> Sched
+    Lib -. "Speeds Next Round" .-> Sched
+```
+
+### 7. Proven Open-Science Precedents
+
+- **BOINC / Folding@home**: Decades-long proof that asynchronous consumer CPUs/GPUs with redundant quorum checking can deliver exascale-class scientific throughput without a single monolithic datacenter.
+- **Petals / Hivemind**: Demonstrated decentralized, fault-tolerant inference and collaborative training across heterogeneous internet-connected GPUs.
+- **Lean / Mathlib**: Showed how thousands of independent contributors can compose verified mathematical knowledge when a strict formal kernel guards correctness.
+- **AlphaDev & FunSearch / AlphaEvolve**: Established that pairing diverse candidate generation with exact automated evaluators discovers genuinely novel algorithms beyond training-data imitation.
+- **MAP-Elites**: Proved that quality-diversity archives outperform single-objective greed by preserving diverse stepping stones that unlock breakthroughs later.
+
+---
+
 ## Staged Roadmap (From Portfolio to Global Commons)
 
 1. **Stage 1 (Visual Sandbox in Tiffany's City)**: Place interactive buildings for **School**, **Doctor**, **Courthouse**, **Library**, and **Skill Market** inside the Civic belt, running a transparent Tier 0 simulation with live charts inside the Property Manager phone.
@@ -166,3 +245,5 @@ Every discovery that passes the **Courthouse** moves to the **Factory** to be co
 2. What counts as the minimum **uncheatable proof artifact** at the Courthouse for open-ended "creative" tasks (like architectural design or scientific hypotheses)?
 3. Should the **Central Bank** measure contribution primarily in verified wall-clock compute saved, novel proofs passed, or real-world prediction accuracy (Brier score)?
 4. How should **Town Hall** governance prevent wealthy compute donors from skewing the global curriculum away from smaller users' needs?
+5. How should the scheduler dynamically weight **model diversity** vs raw speed so smaller heterogeneous models (`propose` from laptops/WebGPU) keep exploring novel branches instead of getting drowned out by a few fast GPU nodes?
+6. What minimum **randomized spot-check quorum rate** balances Byzantine fault tolerance against wasted redundant compute when verifying high-value discoveries from untrusted consumer hardware?

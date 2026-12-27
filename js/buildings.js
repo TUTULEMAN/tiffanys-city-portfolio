@@ -18,12 +18,14 @@
 
   const _cache = {
     threeRef: null,
+    matRef: null,
     geo: null,
     mat: null,
+    helpers: null,
   };
 
   function ensureCache(THREE, baseMAT) {
-    if (_cache.threeRef === THREE && _cache.geo) {
+    if (_cache.threeRef === THREE && _cache.matRef === baseMAT && _cache.geo) {
       return _cache;
     }
 
@@ -67,8 +69,10 @@
     shedGeo.computeVertexNormals();
 
     const makeStd = (opts) => new THREE.MeshStandardMaterial(opts);
+    const darkSteelShared = baseMAT.darkSteel || makeStd({ color: 0x26292c, roughness: 0.55, metalness: 0.4 });
 
     _cache.threeRef = THREE;
+    _cache.matRef = baseMAT;
     _cache.geo = {
       boxGeo,
       cylGeo,
@@ -87,14 +91,15 @@
       lotGrass: baseMAT.lotGrass || makeStd({ color: 0x455241, roughness: 0.96, metalness: 0.0 }),
       lineBorder: new THREE.LineBasicMaterial({ color: 0x1f3026, transparent: true, opacity: 0.48 }),
       hitMat: new THREE.MeshBasicMaterial({ visible: false }),
-      cableMat: baseMAT.darkSteel || makeStd({ color: 0x26292c, roughness: 0.56, metalness: 0.4 }),
+      cableMat: darkSteelShared,
       garageMuted: baseMAT.coping || makeStd({ color: 0xcbc5b9, roughness: 0.85 }),
       duneGrass: baseMAT.roofGreen || makeStd({ color: 0x3a473a, roughness: 0.96 }),
       sconceGlow: makeStd({ color: 0xc9b999, emissive: 0x8a6d43, emissiveIntensity: 0.16, roughness: 0.48 }),
       plinthStone: baseMAT.stone || makeStd({ color: 0x8c877d, roughness: 0.88 }),
-      flashing: baseMAT.darkSteel || makeStd({ color: 0x26292c, roughness: 0.54, metalness: 0.4 }),
+      flashing: darkSteelShared,
       spandrel: makeStd({ color: 0x343d44, roughness: 0.56, metalness: 0.28 }),
     };
+    _cache.helpers = makeHelpers(THREE, baseMAT, _cache.geo, _cache.mat);
 
     return _cache;
   }
@@ -483,8 +488,7 @@
 
   function buildPlot(THREE, ctx, plot) {
     const { MAT, TILE, gridToWorld, addRoundedShell, craneBooms, pickables } = ctx;
-    const { geo: G, mat: EM } = ensureCache(THREE, MAT);
-    const H = makeHelpers(THREE, MAT, G, EM);
+    const { geo: G, mat: EM, helpers: H } = ensureCache(THREE, MAT);
 
     const g = new THREE.Group();
     const center = gridToWorld(plot.gx + plot.w * 0.5, plot.gy + plot.h * 0.5);
@@ -584,7 +588,7 @@
     const spanZ = Math.min(pd * 0.24, 1.35);
     for (let ix = -1; ix <= 1; ix++) {
       for (let iz = -1; iz <= 1; iz++) {
-        H.addFastBox(g, 0.13, 2.9, 0.13, ix * spanX - 0.35, 0.48, iz * spanZ - 0.3, MAT.darkSteel, true, true);
+        H.addFastBox(g, 0.13, 2.9, 0.13, ix * spanX - 0.35, 0.48, iz * spanZ - 0.3, MAT.darkSteel, false, true);
       }
     }
     H.addFastBox(g, spanX * 2.25, 0.16, spanZ * 2.25, -0.35, 1.82, -0.3, MAT.whiteConcrete, true, true);
@@ -868,9 +872,9 @@
     // Support piers with steel post bases
     [-2.05, -0.68, 0.68, 2.05].forEach((px) => {
       H.addFastBox(g, 0.24, 0.12, 0.24, px * k, 0, 0.28 * k, EM.plinthStone, false, true);
-      H.addFastBox(g, 0.16, 0.46, 0.16, px * k, 0.1, 0.28 * k, MAT.darkSteel, true, true);
+      H.addFastBox(g, 0.16, 0.46, 0.16, px * k, 0.1, 0.28 * k, MAT.darkSteel, false, true);
       H.addFastBox(g, 0.24, 0.12, 0.24, px * k, 0, 1.15 * k, EM.plinthStone, false, true);
-      H.addFastBox(g, 0.16, 0.46, 0.16, px * k, 0.1, 1.15 * k, MAT.darkSteel, true, true);
+      H.addFastBox(g, 0.16, 0.46, 0.16, px * k, 0.1, 1.15 * k, MAT.darkSteel, false, true);
     });
     H.addFastBox(g, pw * 0.9, 0.18, 1.7 * k, 0, 0.36, 0.55 * k, MAT.teak, true, true);
     H.addCableRailing(g, 0, 0.54, 1.36 * k, pw * 0.88, 0.46, 'z');

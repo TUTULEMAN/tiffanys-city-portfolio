@@ -441,10 +441,8 @@ html, body {
   transform-style: preserve-3d;
   border-radius: 3px 10px 10px 3px;
   box-shadow:
-    -18px 22px 48px rgba(14, 24, 18, 0.28),
-    -4px 0 0 #d5ccb6,
-    -8px 0 0 #e7dfd0,
-    0 2px 0 rgba(0, 0, 0, 0.08);
+    -14px 16px 34px rgba(14, 24, 18, 0.24),
+    -4px 0 0 #d5ccb6;
 }
 
 /* Stitched linen spine on the left edge */
@@ -579,6 +577,7 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 22px;
+  contain: layout paint;
 }
 
 .page-margin-rule {
@@ -843,9 +842,7 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(16, 20, 24, 0.58);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  background: rgba(16, 20, 24, 0.72);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -853,16 +850,14 @@ html, body {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.32s ease, visibility 0s linear 0.32s;
+  transition: opacity 0.28s ease, visibility 0s linear 0.28s;
 }
 
 .blueprint-overlay.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  transition: opacity 0.32s ease, visibility 0s linear 0s;
+  transition: opacity 0.28s ease, visibility 0s linear 0s;
 }
 
 .blueprint-sheet {
@@ -984,10 +979,12 @@ html, body {
 /* Floating Property Guide Prompt (shown beside 3D guide) */
 .guide-prompt {
   position: fixed;
+  left: 0;
+  top: 0;
   z-index: 18;
   display: none;
   pointer-events: auto;
-  transform: translate(-50%, -100%);
+  transform: translate3d(0, 0, 0) translate(-50%, -100%);
   padding: 7px 13px;
   background: var(--paper);
   border: 1px solid var(--ink);
@@ -998,13 +995,14 @@ html, body {
   letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(20, 24, 21, 0.14);
-  transition: opacity 0.2s ease, transform 0.2s var(--ease-out);
+  box-shadow: 0 4px 12px rgba(20, 24, 21, 0.14);
+  transition: opacity 0.2s ease, background-color 0.15s ease;
 }
 
 .guide-prompt.is-visible {
   display: inline-flex;
   align-items: center;
+  will-change: transform;
 }
 
 .guide-prompt::after {
@@ -1182,9 +1180,11 @@ html, body {
 }
 
 .market-bar-fill {
+  width: 100%;
   height: 100%;
   background: var(--accent);
-  transition: width 0.25s ease;
+  transform-origin: left center;
+  transition: transform 0.25s var(--ease-out);
 }
 
 .market-slider {
@@ -1289,9 +1289,8 @@ html, body {
   background: linear-gradient(155deg, #2d3135 0%, #1d2023 48%, #25282c 100%);
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow:
-    0 28px 64px rgba(10, 14, 18, 0.44),
-    0 6px 18px rgba(10, 14, 18, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    0 18px 40px rgba(10, 14, 18, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   display: flex;
 }
 
@@ -1433,6 +1432,7 @@ html, body {
   min-height: 0;
   overflow-y: auto;
   padding: 12px 14px 16px;
+  contain: layout paint;
 }
 
 .phone-panel {

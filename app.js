@@ -352,7 +352,7 @@
     parent.add(g);
   }
 
-  const _umbrellaGeo = new THREE.ConeGeometry(0.75, 0.28, 8);
+  const _umbrellaGeo = new THREE.ConeGeometry(0.75, 0.28, 6);
   function addPatioSet(parent, x, y, z) {
     const g = new THREE.Group();
     g.position.set(x, y, z);
@@ -369,21 +369,27 @@
     parent.add(g);
   }
 
+  const _roundedShellCache = new Map();
   function addRoundedShell(parent, w, h, d, radius, x, y, z, mat) {
     const hw = w * 0.5, hd = d * 0.5;
     const r = Math.min(radius, hw * 0.48, hd * 0.48);
-    const shape = new THREE.Shape();
-    shape.moveTo(-hw + r, -hd);
-    shape.lineTo(hw - r, -hd);
-    shape.quadraticCurveTo(hw, -hd, hw, -hd + r);
-    shape.lineTo(hw, hd - r);
-    shape.quadraticCurveTo(hw, hd, hw - r, hd);
-    shape.lineTo(-hw + r, hd);
-    shape.quadraticCurveTo(-hw, hd, -hw, hd - r);
-    shape.lineTo(-hw, -hd + r);
-    shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
-    const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 2 });
-    geo.rotateX(-Math.PI * 0.5);
+    const key = `${w.toFixed(2)}_${h.toFixed(2)}_${d.toFixed(2)}_${r.toFixed(2)}`;
+    let geo = _roundedShellCache.get(key);
+    if (!geo) {
+      const shape = new THREE.Shape();
+      shape.moveTo(-hw + r, -hd);
+      shape.lineTo(hw - r, -hd);
+      shape.quadraticCurveTo(hw, -hd, hw, -hd + r);
+      shape.lineTo(hw, hd - r);
+      shape.quadraticCurveTo(hw, hd, hw - r, hd);
+      shape.lineTo(-hw + r, hd);
+      shape.quadraticCurveTo(-hw, hd, -hw, hd - r);
+      shape.lineTo(-hw, -hd + r);
+      shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+      geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1 });
+      geo.rotateX(-Math.PI * 0.5);
+      _roundedShellCache.set(key, geo);
+    }
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(x, y, z);
     mesh.castShadow = true;
@@ -392,7 +398,7 @@
     return mesh;
   }
 
-  const _shrubGeo = new THREE.DodecahedronGeometry(1, 1);
+  const _shrubGeo = new THREE.DodecahedronGeometry(1, 0);
   function addSmallShrub(parent, x, y, z, r = 0.32, mat = MAT.oak) {
     const m = new THREE.Mesh(_shrubGeo, mat);
     m.scale.set(r, r * 0.9, r);
@@ -1041,26 +1047,59 @@
       ${xTicks}`;
   }
 
-  function renderMarketLedger(summary) {
+  let activePhoneTab = 'overview';
+  let lastMarketSummary = null;
+
+  function renderMarketLedger(summary, forceAll) {
     if (!summary || !window.CityMarket) return;
+    lastMarketSummary = summary;
+    const phoneOpen = marketSheet && marketSheet.classList.contains('is-open');
+    if (activeDetailPlot) renderDetailMarket(activeDetailPlot);
+    if (!phoneOpen && !forceAll) return;
+
     if (mktClock) {
       const d = new Date();
-      mktClock.textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const clockStr = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+      if (mktClock.textContent !== clockStr) mktClock.textContent = clockStr;
     }
-    if (mktTotalVal) mktTotalVal.textContent = window.CityMarket.fmtUSD(summary.totalMarketValue);
-    if (mktAvgPsf) mktAvgPsf.textContent = `$${summary.avgPricePerSqft.toLocaleString()}`;
 
-    const analytics = typeof window.CityMarket.getAnalytics === 'function' ? window.CityMarket.getAnalytics() : null;
-    if (analytics) {
-      if (mktConfidenceVal) mktConfidenceVal.textContent = `${analytics.psychology.confidence}%`;
-      if (mktPsychVal) {
-        const pPct = analytics.psychology.psychMultiplierPct;
-        mktPsychVal.textContent = `${pPct >= 0 ? '+' : ''}${pPct}%`;
+    const needOverview = forceAll || activePhoneTab === 'overview';
+    const needCharts = forceAll || activePhoneTab === 'charts';
+    const needPeople = forceAll || activePhoneTab === 'people';
+    const analytics = (needOverview || needCharts || needPeople) && typeof window.CityMarket.getAnalytics === 'function'
+      ? window.CityMarket.getAnalytics()
+      : null;
+
+    if (needOverview) {
+      if (mktTotalVal) mktTotalVal.textContent = window.CityMarket.fmtUSD(summary.totalMarketValue);
+      if (mktAvgPsf) mktAvgPsf.textContent = `$${summary.avgPricePerSqft.toLocaleString()}`;
+      if (analytics) {
+        if (mktConfidenceVal) mktConfidenceVal.textContent = `${analytics.psychology.confidence}%`;
+        if (mktPsychVal) {
+          const pPct = analytics.psychology.psychMultiplierPct;
+          mktPsychVal.textContent = `${pPct >= 0 ? '+' : ''}${pPct}%`;
+        }
+        renderAreaChartSVG(mktTrendSvg, analytics.history, false);
       }
-      renderAreaChartSVG(mktTrendSvg, analytics.history, false);
+      if (mktDistrictBars) {
+        const vals = Object.values(summary.districtAvgs);
+        const maxV = Math.max(...vals, 1);
+        const labels = { commercial: 'Commercial Core', civic: 'Civic & Park Belt', residential: 'Residential', beach: 'Beachfront' };
+        mktDistrictBars.innerHTML = ['beach', 'commercial', 'residential', 'civic'].map((k) => {
+          const val = summary.districtAvgs[k] || 0;
+          const frac = (val / maxV).toFixed(3);
+          return `
+            <li class="market-bar-item">
+              <div class="market-bar-top"><span>${labels[k]}</span><span>$${val.toLocaleString()}/sf</span></div>
+              <div class="market-bar-track"><div class="market-bar-fill" style="transform:scaleX(${frac})"></div></div>
+            </li>`;
+        }).join('');
+      }
+    }
+
+    if (needCharts && analytics) {
       renderAreaChartSVG(mktHistorySvg, analytics.history, true);
       renderYieldCurveSVG(mktYieldSvg, analytics.yieldCurve, Number(window.CityMarket.state.interestRate * 100));
-
       if (mktPsychBars) {
         const p = analytics.psychology;
         const rows = [
@@ -1072,60 +1111,45 @@
         mktPsychBars.innerHTML = rows.map(([lbl, val]) => `
           <li class="market-bar-item">
             <div class="market-bar-top"><span>${lbl}</span><span>${val}%</span></div>
-            <div class="market-bar-track"><div class="market-bar-fill" style="width:${clamp(val, 0, 100)}%"></div></div>
+            <div class="market-bar-track"><div class="market-bar-fill" style="transform:scaleX(${(clamp(val, 0, 100) / 100).toFixed(3)})"></div></div>
           </li>`).join('');
       }
-      if (mktPeopleCount) mktPeopleCount.textContent = `${analytics.agentCount} residents`;
     }
 
-    if (mktDistrictBars) {
-      const vals = Object.values(summary.districtAvgs);
-      const maxV = Math.max(...vals, 1);
-      const labels = { commercial: 'Commercial Core', civic: 'Civic & Park Belt', residential: 'Residential', beach: 'Beachfront' };
-      mktDistrictBars.innerHTML = ['beach', 'commercial', 'residential', 'civic'].map((k) => {
-        const val = summary.districtAvgs[k] || 0;
-        const pct = Math.round((val / maxV) * 100);
-        return `
-          <li class="market-bar-item">
-            <div class="market-bar-top"><span>${labels[k]}</span><span>$${val.toLocaleString()}/sf</span></div>
-            <div class="market-bar-track"><div class="market-bar-fill" style="width:${pct}%"></div></div>
-          </li>`;
-      }).join('');
+    if (needPeople) {
+      if (analytics && mktPeopleCount) mktPeopleCount.textContent = `${analytics.agentCount} residents`;
+      if (mktAgentFeed && typeof window.CityMarket.getFeed === 'function') {
+        const feed = window.CityMarket.getFeed();
+        mktAgentFeed.innerHTML = feed.slice(0, 10).map((evt) => `
+          <li class="phone-feed-item">
+            <div class="phone-feed-meta"><span>${evt.agent}</span><span>${evt.time}</span></div>
+            <p class="phone-feed-text">${evt.text}</p>
+          </li>`).join('');
+      }
+      if (mktAgentRoster && typeof window.CityMarket.getAgents === 'function') {
+        const agents = window.CityMarket.getAgents();
+        mktAgentRoster.innerHTML = agents.map((a) => {
+          const moodPct = Math.round(a.mood * 100);
+          const trait = Array.isArray(a.personality) ? a.personality.slice(0, 2).join(', ') : '';
+          return `
+            <li class="phone-roster-item">
+              <div class="phone-roster-top">
+                <strong>${a.name}</strong>
+                <span class="phone-mood-badge">${moodPct}% mood</span>
+              </div>
+              <div class="phone-roster-sub">${a.role} · ${trait}</div>
+              <div class="phone-roster-activity">${a.activity}</div>
+            </li>`;
+        }).join('');
+      }
     }
-
-    if (mktAgentFeed && typeof window.CityMarket.getFeed === 'function') {
-      const feed = window.CityMarket.getFeed();
-      mktAgentFeed.innerHTML = feed.slice(0, 10).map((evt) => `
-        <li class="phone-feed-item">
-          <div class="phone-feed-meta"><span>${evt.agent}</span><span>${evt.time}</span></div>
-          <p class="phone-feed-text">${evt.text}</p>
-        </li>`).join('');
-    }
-
-    if (mktAgentRoster && typeof window.CityMarket.getAgents === 'function') {
-      const agents = window.CityMarket.getAgents();
-      mktAgentRoster.innerHTML = agents.map((a) => {
-        const moodPct = Math.round(a.mood * 100);
-        const trait = Array.isArray(a.personality) ? a.personality.slice(0, 2).join(', ') : '';
-        return `
-          <li class="phone-roster-item">
-            <div class="phone-roster-top">
-              <strong>${a.name}</strong>
-              <span class="phone-mood-badge">${moodPct}% mood</span>
-            </div>
-            <div class="phone-roster-sub">${a.role} · ${trait}</div>
-            <div class="phone-roster-activity">${a.activity}</div>
-          </li>`;
-      }).join('');
-    }
-
-    if (activeDetailPlot) renderDetailMarket(activeDetailPlot);
   }
 
-  // Phone App Tab Switching
+  // Phone App Tab Switching (render newly active tab immediately)
   phoneTabs.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.phoneTab;
+      activePhoneTab = target;
       phoneTabs.forEach((b) => {
         const act = b.dataset.phoneTab === target;
         b.classList.toggle('is-active', act);
@@ -1136,6 +1160,7 @@
         p.classList.toggle('is-active', act);
         p.hidden = !act;
       });
+      if (lastMarketSummary) renderMarketLedger(lastMarketSummary, false);
     });
   });
 
@@ -1154,11 +1179,11 @@
       clearExteriorGuide();
       closeDetailSheet();
       if (open) {
-        if (window.CityMarket) renderMarketLedger(window.CityMarket.recalc());
         marketSheet.classList.add('is-open');
         marketSheet.setAttribute('aria-hidden', 'false');
         marketBtn.setAttribute('aria-expanded', 'true');
         viewport.dataset.drawer = 'open';
+        if (window.CityMarket) renderMarketLedger(window.CityMarket.recalc(), false);
       } else closeMarket();
     });
   }
@@ -1317,6 +1342,7 @@
     };
   }
 
+  let lastGuideX = -9999, lastGuideY = -9999;
   function updateGuidePromptPosition() {
     if (!exteriorGuide || !guidePrompt || phase !== 'focused') {
       hideGuidePrompt();
@@ -1330,11 +1356,13 @@
     }
     const sx = (guideHeadWorld.x * 0.5 + 0.5) * width;
     const sy = (-guideHeadWorld.y * 0.5 + 0.5) * height;
-    const clampedX = clamp(sx, 86, Math.max(120, width - (detailSheet.classList.contains('is-open') && width > 820 ? 520 : 120)));
-    const clampedY = clamp(sy - 16, 68, height - 80);
-    guidePrompt.style.left = `${clampedX.toFixed(1)}px`;
-    guidePrompt.style.top = `${clampedY.toFixed(1)}px`;
-    guidePrompt.classList.add('is-visible');
+    const cx = clamp(sx, 86, Math.max(120, width - (detailSheet.classList.contains('is-open') && width > 820 ? 520 : 120)));
+    const cy = clamp(sy - 16, 68, height - 80);
+    if (Math.abs(cx - lastGuideX) >= 0.5 || Math.abs(cy - lastGuideY) >= 0.5) {
+      lastGuideX = cx; lastGuideY = cy;
+      guidePrompt.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    }
+    if (!guidePrompt.classList.contains('is-visible')) guidePrompt.classList.add('is-visible');
   }
 
   function updateInteriorCameraUI() {
@@ -1387,6 +1415,7 @@
     if (guideInteriorPrompt) guideInteriorPrompt.classList.remove('is-visible');
   }
 
+  let lastIntGuideX = -9999, lastIntGuideY = -9999;
   function updateInteriorGuidePromptPosition() {
     if (!interiorGuide || !guideInteriorPrompt || phase !== 'interior') {
       hideInteriorGuidePrompt();
@@ -1402,9 +1431,13 @@
     const sx = (guideHeadWorld.x * 0.5 + 0.5) * width;
     const sy = (-guideHeadWorld.y * 0.5 + 0.5) * height;
     const rightMargin = (!interiorHandbookHidden && width > 820) ? 540 : 140;
-    guideInteriorPrompt.style.left = `${clamp(sx, 110, Math.max(150, width - rightMargin)).toFixed(1)}px`;
-    guideInteriorPrompt.style.top = `${clamp(sy - 18, 70, height - 100).toFixed(1)}px`;
-    guideInteriorPrompt.classList.add('is-visible');
+    const cx = clamp(sx, 110, Math.max(150, width - rightMargin));
+    const cy = clamp(sy - 18, 70, height - 100);
+    if (Math.abs(cx - lastIntGuideX) >= 0.5 || Math.abs(cy - lastIntGuideY) >= 0.5) {
+      lastIntGuideX = cx; lastIntGuideY = cy;
+      guideInteriorPrompt.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    }
+    if (!guideInteriorPrompt.classList.contains('is-visible')) guideInteriorPrompt.classList.add('is-visible');
   }
 
   function enterInteriorTour(plot) {
@@ -1604,9 +1637,26 @@
   const ASCEND_DURATION = prefersReducedMotion ? 0.7 : 1.6;
   let last = performance.now();
 
+  let lastUserInputTime = performance.now();
+  let lastIdleRender = 0;
+  const markActive = () => { lastUserInputTime = performance.now(); };
+  ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart'].forEach((ev) => {
+    window.addEventListener(ev, markActive, { passive: true });
+  });
+
   function animate(now) {
     requestAnimationFrame(animate);
     if (document.hidden) return;
+    if (blueprintOverlay && blueprintOverlay.classList.contains('is-open')) {
+      last = now;
+      return;
+    }
+    const isTransitioning = phase === 'diving' || phase === 'ascending' || phase === 'spiraling' || !!returnState || fpDragging || fpKeys.size > 0 || !!exteriorGuideAnim;
+    const isRecentlyActive = (now - lastUserInputTime) < 1200;
+    if (!isTransitioning && !isRecentlyActive && (now - lastIdleRender) < 33) {
+      return;
+    }
+    lastIdleRender = now;
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     globalTime += dt;
