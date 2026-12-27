@@ -1,0 +1,1412 @@
+(() => {
+  'use strict';
+
+  // --- DOM References ---
+  const viewport = document.getElementById('viewport');
+  const cityCanvas = document.getElementById('city-canvas');
+  const skyCanvas = document.getElementById('sky-canvas');
+  const skyCtx = skyCanvas.getContext('2d');
+  const cloudVeil = document.getElementById('cloud-veil');
+  const brandBtn = document.getElementById('brand-btn');
+  const enterCta = document.getElementById('enter-cta');
+  const backToSkyBtn = document.getElementById('back-to-sky-btn');
+  const timelineBtn = document.getElementById('timeline-btn');
+  const closeTimelineBtn = document.getElementById('close-timeline-btn');
+  const timelineSheet = document.getElementById('timeline-sheet');
+  const timelineListEl = document.getElementById('timeline-list');
+  const districtBtns = Array.from(document.querySelectorAll('.district-btn'));
+
+  const searchInput = document.getElementById('property-search');
+  const searchResults = document.getElementById('search-results');
+
+  const detailSheet = document.getElementById('detail-sheet');
+  const backToCityBtn = document.getElementById('back-to-city-btn');
+  const detailStatus = document.getElementById('detail-status');
+  const detailKicker = document.getElementById('detail-kicker');
+  const detailTitle = document.getElementById('detail-title');
+  const detailDesc = document.getElementById('detail-desc');
+  const detailImageWrap = document.getElementById('detail-image-wrap');
+  const detailImage = document.getElementById('detail-image');
+  const detailType = document.getElementById('detail-type');
+  const detailSize = document.getElementById('detail-size');
+  const detailSoftwareRow = document.getElementById('detail-software-row');
+  const detailSoftware = document.getElementById('detail-software');
+  const detailDateRow = document.getElementById('detail-date-row');
+  const detailDate = document.getElementById('detail-date');
+  const detailInspirationSec = document.getElementById('detail-inspiration-sec');
+  const detailInspiration = document.getElementById('detail-inspiration');
+  const detailPolaroids = document.getElementById('detail-polaroids');
+  const detailMaterialsSec = document.getElementById('detail-materials-sec');
+  const detailMaterials = document.getElementById('detail-materials');
+  const detailHistorySec = document.getElementById('detail-history-sec');
+  const detailHistory = document.getElementById('detail-history');
+  const detailGitHeading = document.getElementById('detail-git-heading');
+  const detailFilePath = document.getElementById('detail-file-path');
+  const detailSnippet = document.getElementById('detail-snippet');
+  const coverPlotId = document.getElementById('cover-plot-id');
+  const coverTitle = document.getElementById('cover-title');
+  const openBlueprintBtn = document.getElementById('open-blueprint-btn');
+  const closeBlueprintBtn = document.getElementById('close-blueprint-btn');
+  const blueprintOverlay = document.getElementById('blueprint-overlay');
+  const blueprintCanvasWrap = document.getElementById('blueprint-canvas-wrap');
+  const bpKicker = document.getElementById('bp-kicker');
+  const bpTabs = Array.from(document.querySelectorAll('.bp-tab'));
+  const guidePrompt = document.getElementById('guide-prompt');
+  const interiorBar = document.getElementById('interior-bar');
+  const interiorFpBtn = document.getElementById('interior-fp-btn');
+  const interiorTpBtn = document.getElementById('interior-tp-btn');
+  const interiorHandbookBtn = document.getElementById('interior-handbook-btn');
+  const interiorExitBtn = document.getElementById('interior-exit-btn');
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+  const easeInCubic = (t) => t * t * t;
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // --- Viewport Sizing ---
+  let width = window.innerWidth;
+  let height = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+  // --- Stylized 3D Cloud Intro (rendered directly in Three.js, no photorealistic image) ---
+  skyCanvas.style.display = 'none';
+  function renderSky() {}
+
+  // --- Procedural PBR Textures ---
+  function makeWoodTexture(base = '#a87a4a', plank = '#7c552e') {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 16) {
+      g.fillStyle = y % 32 === 0 ? 'rgba(255,244,225,0.08)' : 'rgba(60,40,20,0.08)';
+      g.fillRect(0, y, 256, 15);
+      g.fillStyle = plank; g.fillRect(0, y + 15, 256, 1);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function makeBrickTexture() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#c8bfb2'; g.fillRect(0, 0, 256, 256);
+    const r = mulberry32(42);
+    for (let row = 0; row < 16; row++) {
+      const offset = row % 2 === 0 ? 0 : 16;
+      for (let col = -1; col < 9; col++) {
+        const shade = Math.floor((r() - 0.5) * 26);
+        g.fillStyle = `rgb(${155 + shade}, ${76 + Math.floor(shade * 0.5)}, ${60 + Math.floor(shade * 0.4)})`;
+        g.fillRect(col * 32 + offset + 1, row * 16 + 1, 30, 14);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    return tex;
+  }
+
+  function makeGrassTexture() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#6f8e56'; g.fillRect(0, 0, 256, 256);
+    const r = mulberry32(123);
+    for (let i = 0; i < 3600; i++) {
+      g.fillStyle = r() < 0.5 ? 'rgba(138,170,104,0.22)' : 'rgba(62,84,44,0.2)';
+      g.fillRect(r() * 256, r() * 256, 2, 2);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(18, 18);
+    return tex;
+  }
+
+  function makeStoneTexture(col = '#d2cab9') {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = col; g.fillRect(0, 0, 256, 256);
+    const r = mulberry32(77);
+    for (let i = 0; i < 1400; i++) {
+      g.fillStyle = r() < 0.5 ? 'rgba(255,252,245,0.16)' : 'rgba(90,82,70,0.08)';
+      g.fillRect(r() * 256, r() * 256, 3 + r() * 8, 1 + r() * 3);
+    }
+    g.strokeStyle = 'rgba(110,102,90,0.14)';
+    for (let y = 0; y < 256; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  // --- Three.js Scene Setup ---
+  const renderer = new THREE.WebGLRenderer({ canvas: cityCanvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(dpr, 1.5));
+  renderer.setSize(width, height);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.86;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xa9b4bd);
+  scene.fog = new THREE.FogExp2(0xa9b4bd, 0.0044);
+
+  // camera.near = 1.2 dramatically improves 24-bit depth buffer precision (eliminates Z-fighting)
+  const camera = new THREE.PerspectiveCamera(42, width / height, 1.2, 520);
+  const DEFAULT_CAM_POS = new THREE.Vector3(60, 46, 78);
+  const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 1.5, 0);
+  const SKY_CAM_POS = new THREE.Vector3(0, 56, 72);
+  const SKY_CAM_TARGET = new THREE.Vector3(0, 44, -20);
+  const DIVE_START_POS = new THREE.Vector3(78, 72, 98);
+  camera.position.copy(SKY_CAM_POS);
+  camera.lookAt(SKY_CAM_TARGET);
+
+  const controls = new THREE.OrbitControls(camera, cityCanvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.maxPolarAngle = Math.PI * 0.46;
+  controls.minDistance = 6;
+  controls.maxDistance = 175;
+  controls.enabled = false;
+  controls.target.copy(DEFAULT_CAM_TARGET);
+
+  // Overcast architectural photography lighting (~1.85:1 key/fill ratio)
+  scene.add(new THREE.HemisphereLight(0xbcc8d2, 0x26292c, 0.64));
+  const sun = new THREE.DirectionalLight(0xe6e0d4, 1.18);
+  sun.position.set(66, 58, 40);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 10;
+  sun.shadow.camera.far = 230;
+  sun.shadow.camera.left = -74;
+  sun.shadow.camera.right = 74;
+  sun.shadow.camera.top = 62;
+  sun.shadow.camera.bottom = -62;
+  sun.shadow.bias = -0.0008;
+  scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x8e9eab, 0.24);
+  rim.position.set(-54, 24, -36);
+  scene.add(rim);
+
+  // Shared Grounded PBR Materials (DESLOP_GUIDE.md matte natural roughness values)
+  const MAT = {
+    grass: new THREE.MeshStandardMaterial({ map: makeGrassTexture(), color: 0x4b5946, roughness: 0.96 }),
+    cedar: new THREE.MeshStandardMaterial({ map: makeWoodTexture('#7d6247', '#5c4632'), roughness: 0.88 }),
+    teak: new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6f5841', '#52402f'), roughness: 0.86 }),
+    brick: new THREE.MeshStandardMaterial({ map: makeBrickTexture(), color: 0x8f665a, roughness: 0.92 }),
+    stone: new THREE.MeshStandardMaterial({ map: makeStoneTexture('#bfb9ad'), roughness: 0.86 }),
+    whiteConcrete: new THREE.MeshStandardMaterial({ map: makeStoneTexture('#d4cfc4'), roughness: 0.84 }),
+    coping: new THREE.MeshStandardMaterial({ color: 0xd8d3c9, roughness: 0.84 }),
+    darkSteel: new THREE.MeshStandardMaterial({ color: 0x26292c, roughness: 0.48, metalness: 0.55 }),
+    champagne: new THREE.MeshStandardMaterial({ color: 0x9c8d73, roughness: 0.42, metalness: 0.55 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0x4f6573, roughness: 0.22, metalness: 0.35, transparent: true, opacity: 0.86, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    glassRail: new THREE.MeshStandardMaterial({ color: 0x7c909c, roughness: 0.2, metalness: 0.2, transparent: true, opacity: 0.44 }),
+    warmGlow: new THREE.MeshStandardMaterial({ color: 0xc9b999, emissive: 0xd4a96a, emissiveIntensity: 0.16, roughness: 0.5 }),
+    water: new THREE.MeshStandardMaterial({ color: 0x3f5866, roughness: 0.26, metalness: 0.28, transparent: true, opacity: 0.92 }),
+    ocean: new THREE.MeshStandardMaterial({ color: 0x364a57, roughness: 0.32, metalness: 0.24 }),
+    foam: new THREE.MeshStandardMaterial({ color: 0xc7cfd4, roughness: 0.9, transparent: true, opacity: 0.55 }),
+    sand: new THREE.MeshStandardMaterial({ color: 0xb8ae9c, roughness: 0.97 }),
+    poolWater: new THREE.MeshStandardMaterial({ color: 0x5d7882, roughness: 0.24, metalness: 0.22 }),
+    roofGreen: new THREE.MeshStandardMaterial({ color: 0x3c5238, roughness: 0.96 }),
+    lawnBright: new THREE.MeshStandardMaterial({ color: 0x455241, roughness: 0.96 }),
+    dirt: new THREE.MeshStandardMaterial({ color: 0x786c5a, roughness: 0.97 }),
+    pineDark: new THREE.MeshStandardMaterial({ color: 0x1f3026, roughness: 0.92 }),
+    pineMid: new THREE.MeshStandardMaterial({ color: 0x2b4032, roughness: 0.9 }),
+    oak: new THREE.MeshStandardMaterial({ color: 0x364734, roughness: 0.92 }),
+    trunk: new THREE.MeshStandardMaterial({ color: 0x3d3026, roughness: 0.96 }),
+    crane: new THREE.MeshStandardMaterial({ color: 0x8f6c3e, roughness: 0.68, metalness: 0.35 }),
+    fabric: new THREE.MeshStandardMaterial({ color: 0xd6d0c4, roughness: 0.94 }),
+  };
+
+  // --- Stylized 3D Cloud Deck (matches the architectural maquette / game-y city vibe) ---
+  const cloudDeckGroup = new THREE.Group();
+  scene.add(cloudDeckGroup);
+  const cloudClusters = [];
+  {
+    const cloudMatMain = new THREE.MeshStandardMaterial({ color: 0xe6e9ec, roughness: 0.96, metalness: 0.0 });
+    const cloudMatShade = new THREE.MeshStandardMaterial({ color: 0xd0d7de, roughness: 0.98, metalness: 0.0 });
+    const puffGeo = new THREE.IcosahedronGeometry(1, 1);
+    const cr = mulberry32(404);
+    for (let i = 0; i < 34; i++) {
+      const cluster = new THREE.Group();
+      const puffs = 4 + Math.floor(cr() * 4);
+      for (let j = 0; j < puffs; j++) {
+        const s = 3.2 + cr() * 4.2;
+        const m = new THREE.Mesh(puffGeo, j % 3 === 0 ? cloudMatShade : cloudMatMain);
+        m.scale.set(s * (1.1 + cr() * 0.4), s * (0.48 + cr() * 0.22), s * (0.9 + cr() * 0.35));
+        m.position.set((j - puffs * 0.5) * 3.4 + (cr() - 0.5) * 2.2, (cr() - 0.5) * 1.4, (cr() - 0.5) * 3.6);
+        m.castShadow = false;
+        m.receiveShadow = false;
+        cluster.add(m);
+      }
+      const x = (cr() - 0.5) * 180;
+      const y = 34 + cr() * 18;
+      const z = (cr() - 0.5) * 160;
+      cluster.position.set(x, y, z);
+      cloudDeckGroup.add(cluster);
+      cloudClusters.push({ group: cluster, baseX: x, speed: 0.55 + cr() * 0.75 });
+    }
+  }
+
+  // --- World Constants (36x28 Multi-District City) ---
+  const TILE = 3.2;
+  let COLS = 36;
+  let ROWS = 28;
+  let ROAD_ROWS = new Set([4, 9, 14, 19, 23]);
+  let ROAD_COLS = new Set([4, 10, 16, 22, 28]);
+
+  function gridToWorld(gx, gy) {
+    return new THREE.Vector3((gx - COLS * 0.5) * TILE, 0, (gy - ROWS * 0.5) * TILE);
+  }
+
+  const _boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  function addBox(parent, w, h, d, x, y, z, mat, cast = true, receive = true) {
+    const m = new THREE.Mesh(_boxGeo, mat);
+    m.scale.set(w, h, d);
+    m.position.set(x, y + h * 0.5, z);
+    m.castShadow = cast;
+    m.receiveShadow = receive;
+    parent.add(m);
+    return m;
+  }
+
+  function addMullionWindow(parent, w, h, x, y, z, axis, cols, rows, warm = false, dir = 1) {
+    const paneMat = warm ? MAT.warmGlow : MAT.glass;
+    const isX = axis === 'z';
+    const gz = isX ? z + dir * 0.05 : z;
+    const gx = isX ? x : x + dir * 0.05;
+    addBox(parent, isX ? w : 0.05, h, isX ? 0.05 : w, gx, y, gz, paneMat, false, false);
+    const t = 0.055;
+    const mz = isX ? z + dir * 0.088 : z;
+    const mx = isX ? x : x + dir * 0.088;
+    addBox(parent, isX ? w + t : 0.07, t, isX ? 0.07 : w + t, mx, y, mz, MAT.darkSteel, false);
+    addBox(parent, isX ? w + t : 0.07, t, isX ? 0.07 : w + t, mx, y + h - t, mz, MAT.darkSteel, false);
+    for (let i = 0; i <= cols; i++) {
+      const off = -w * 0.5 + (w * i) / cols;
+      addBox(parent, isX ? t : 0.07, h, isX ? 0.07 : t, isX ? mx + off : mx, y, isX ? mz : mz + off, MAT.darkSteel, false);
+    }
+    for (let j = 1; j < rows; j++) {
+      addBox(parent, isX ? w : 0.07, t, isX ? 0.07 : w, mx, y + (h * j) / rows, mz, MAT.darkSteel, false);
+    }
+  }
+
+  function addLounger(parent, x, y, z, rotY = 0) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.rotation.y = rotY;
+    addBox(g, 0.34, 0.08, 0.72, 0, 0.08, 0, MAT.teak, false);
+    addBox(g, 0.3, 0.05, 0.66, 0, 0.16, 0, MAT.fabric, false);
+    const back = addBox(g, 0.3, 0.05, 0.24, 0, 0.22, -0.24, MAT.fabric, false);
+    back.rotation.x = 0.45;
+    parent.add(g);
+  }
+
+  const _umbrellaGeo = new THREE.ConeGeometry(0.75, 0.28, 8);
+  function addPatioSet(parent, x, y, z) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    addBox(g, 0.56, 0.06, 0.56, 0, 0.32, 0, MAT.teak, false);
+    addBox(g, 0.08, 0.32, 0.08, 0, 0, 0, MAT.darkSteel, false);
+    [[-0.42, 0], [0.42, 0], [0, -0.42], [0, 0.42]].forEach(([cx, cz]) => {
+      addBox(g, 0.22, 0.05, 0.22, cx, 0.18, cz, MAT.darkSteel, false);
+      addBox(g, 0.04, 0.18, 0.04, cx, 0, cz, MAT.darkSteel, false);
+    });
+    addBox(g, 0.04, 1.05, 0.04, 0, 0.34, 0, MAT.darkSteel, false);
+    const canopy = new THREE.Mesh(_umbrellaGeo, MAT.fabric);
+    canopy.position.set(0, 1.42, 0);
+    g.add(canopy);
+    parent.add(g);
+  }
+
+  function addRoundedShell(parent, w, h, d, radius, x, y, z, mat) {
+    const hw = w * 0.5, hd = d * 0.5;
+    const r = Math.min(radius, hw * 0.48, hd * 0.48);
+    const shape = new THREE.Shape();
+    shape.moveTo(-hw + r, -hd);
+    shape.lineTo(hw - r, -hd);
+    shape.quadraticCurveTo(hw, -hd, hw, -hd + r);
+    shape.lineTo(hw, hd - r);
+    shape.quadraticCurveTo(hw, hd, hw - r, hd);
+    shape.lineTo(-hw + r, hd);
+    shape.quadraticCurveTo(-hw, hd, -hw, hd - r);
+    shape.lineTo(-hw, -hd + r);
+    shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+    const geo = new THREE.ExtrudeGeometry(shape, { depth: h, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 2 });
+    geo.rotateX(-Math.PI * 0.5);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  const _shrubGeo = new THREE.DodecahedronGeometry(1, 1);
+  function addSmallShrub(parent, x, y, z, r = 0.32, mat = MAT.oak) {
+    const m = new THREE.Mesh(_shrubGeo, mat);
+    m.scale.set(r, r * 0.9, r);
+    m.position.set(x, y + r * 0.62, z);
+    parent.add(m);
+  }
+
+  // World groups so we can build cleanly once city-plots.json loads
+  const worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+
+  let cityData = { cityName: "Tiffany's City", grid: { cols: 36, rows: 28, roadRows: [4, 9, 14, 19, 23], roadCols: [4, 10, 16, 22, 28] }, plots: [] };
+  const plotGroups = new Map();
+  const pickables = [];
+  const craneBooms = [];
+  const cars = [];
+  let cityBuilt = false;
+
+  // District overview camera presets for 36x28 grid
+  const DISTRICT_VIEWS = {
+    all: { pos: new THREE.Vector3(60, 46, 78), target: new THREE.Vector3(0, 1.5, 0) },
+    commercial: { pos: new THREE.Vector3(-4, 30, 22), target: new THREE.Vector3(-18, 5, -24) },
+    residential: { pos: new THREE.Vector3(-16, 26, 54), target: new THREE.Vector3(-24, 1, 20) },
+    civic: { pos: new THREE.Vector3(28, 26, 22), target: new THREE.Vector3(18, 1.5, -14) },
+    beach: { pos: new THREE.Vector3(76, 24, 24), target: new THREE.Vector3(46, 1, 0) },
+  };
+
+  function buildWorld(data) {
+    if (cityBuilt) return;
+    cityBuilt = true;
+    cityData = data;
+    COLS = (data.grid && data.grid.cols) || 36;
+    ROWS = (data.grid && data.grid.rows) || 28;
+    ROAD_ROWS = new Set((data.grid && data.grid.roadRows) || [4, 9, 14, 19, 23]);
+    ROAD_COLS = new Set((data.grid && data.grid.roadCols) || [4, 10, 16, 22, 28]);
+    const roadMaxCol = Math.max(...ROAD_COLS);
+
+    // Ground plane extending to horizon
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), MAT.grass);
+    ground.rotation.x = -Math.PI * 0.5;
+    ground.receiveShadow = true;
+    worldGroup.add(ground);
+
+    // Coastal sandy beach strip + ocean along eastern edge (cols >= roadMaxCol + 0.8)
+    const sandStartX = (roadMaxCol + 0.8 - COLS * 0.5) * TILE;
+    const sand = new THREE.Mesh(new THREE.PlaneGeometry(28, 340), MAT.sand);
+    sand.rotation.x = -Math.PI * 0.5;
+    sand.position.set(sandStartX + 14, 0.025, 0);
+    sand.receiveShadow = true;
+    worldGroup.add(sand);
+
+    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(260, 440), MAT.ocean);
+    ocean.rotation.x = -Math.PI * 0.5;
+    ocean.position.set(sandStartX + 150, 0.035, 0);
+    ocean.receiveShadow = true;
+    worldGroup.add(ocean);
+
+    const foam = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 320), MAT.foam);
+    foam.rotation.x = -Math.PI * 0.5;
+    foam.position.set(sandStartX + 20.4, 0.045, 0);
+    worldGroup.add(foam);
+
+    // Timber coastal boardwalk running along the beach district
+    addBox(worldGroup, 1.35, 0.16, ROWS * TILE * 0.94, sandStartX + 0.55, 0.06, 0, MAT.teak, false);
+
+    // Distant forested hills along west/north/south (leave east open for the ocean!)
+    const hillRand = mulberry32(303);
+    const hillGeo = new THREE.ConeGeometry(1, 1, 9);
+    const hillMatA = new THREE.MeshStandardMaterial({ color: 0x5c7554, roughness: 0.96 });
+    const hillMatB = new THREE.MeshStandardMaterial({ color: 0x526b4b, roughness: 0.96 });
+    for (let i = 0; i < 18; i++) {
+      const ang = Math.PI * 0.35 + (i / 17) * Math.PI * 1.3;
+      const dist = 96 + hillRand() * 44;
+      const hRad = 22 + hillRand() * 24;
+      const hH = 10 + hillRand() * 18;
+      const hill = new THREE.Mesh(hillGeo, i % 2 === 0 ? hillMatA : hillMatB);
+      hill.scale.set(hRad, hH, hRad);
+      hill.position.set(Math.cos(ang) * dist, hH * 0.4 - 1.5, Math.sin(ang) * dist);
+      worldGroup.add(hill);
+    }
+
+    // Single-draw-call baked Road Network Canvas Texture (stops strictly at roadMaxCol before the beach)
+    const res = 40;
+    const c = document.createElement('canvas');
+    c.width = COLS * res;
+    c.height = ROWS * res;
+    const g = c.getContext('2d');
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x <= roadMaxCol; x++) {
+        const rR = ROAD_ROWS.has(y) && x <= roadMaxCol;
+        const rC = ROAD_COLS.has(x);
+        if (!rR && !rC) continue;
+        const px = x * res, py = y * res;
+        g.fillStyle = '#8b8880';
+        g.fillRect(px, py, res, res);
+        g.fillStyle = '#26292c';
+        const pad = Math.round(res * 0.14);
+        if (rR) g.fillRect(px, py + pad, res, res - pad * 2);
+        if (rC) g.fillRect(px + pad, py, res - pad * 2, res);
+        if (rR && rC) {
+          g.fillRect(px + pad, py + pad, res - pad * 2, res - pad * 2);
+          g.fillStyle = 'rgba(182,184,178,0.68)';
+          for (let s = 8; s <= 28; s += 5) {
+            g.fillRect(px + s, py + 2, 2.5, 5);
+            g.fillRect(px + s, py + res - 7, 2.5, 5);
+            g.fillRect(px + 2, py + s, 5, 2.5);
+            g.fillRect(px + res - 7, py + s, 5, 2.5);
+          }
+        } else if (rR) {
+          g.fillStyle = '#9ea09b';
+          g.fillRect(px + 6, py + res / 2 - 1, res - 12, 2);
+        } else {
+          g.fillStyle = '#9ea09b';
+          g.fillRect(px + res / 2 - 1, py + 6, 2, res - 12);
+        }
+      }
+    }
+    const roadTex = new THREE.CanvasTexture(c);
+    roadTex.anisotropy = 4;
+    const roadPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(COLS * TILE, ROWS * TILE),
+      new THREE.MeshStandardMaterial({ map: roadTex, alphaTest: 0.1, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -1 })
+    );
+    roadPlane.rotation.x = -Math.PI * 0.5;
+    roadPlane.position.y = 0.05;
+    roadPlane.receiveShadow = true;
+    worldGroup.add(roadPlane);
+
+    // Instanced Forest across all non-road, non-plot, non-beach tiles (5 draw calls total!)
+    function isPlotTile(gx, gy) {
+      return cityData.plots.some((p) => gx >= p.gx - 0.15 && gx < p.gx + p.w + 0.15 && gy >= p.gy - 0.15 && gy < p.gy + p.h + 0.15);
+    }
+    const tr = mulberry32(991);
+    const pineData = [];
+    const oakData = [];
+    for (let y = -3; y < ROWS + 3; y++) {
+      for (let x = -3; x < roadMaxCol + 1; x++) {
+        const inGrid = x >= 0 && x < COLS && y >= 0 && y < ROWS;
+        if (inGrid && (ROAD_ROWS.has(y) || ROAD_COLS.has(x))) continue;
+        if (inGrid && isPlotTile(x + 0.5, y + 0.5)) continue;
+        if (x >= roadMaxCol) continue; // keep coastal sand clear
+        const n = inGrid ? (tr() < 0.7 ? 2 : 1) : 1;
+        for (let i = 0; i < n; i++) {
+          const p = gridToWorld(x + 0.2 + tr() * 0.6, y + 0.2 + tr() * 0.6);
+          const s = 0.72 + tr() * 0.54;
+          if (tr() < 0.72) pineData.push({ x: p.x, z: p.z, s });
+          else oakData.push({ x: p.x, z: p.z, s });
+        }
+      }
+    }
+
+    const dummy = new THREE.Object3D();
+    const totalTrees = pineData.length + oakData.length;
+    const trunkIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.11, 0.16, 0.95, 5), MAT.trunk, totalTrees);
+    const pineLowIM = new THREE.InstancedMesh(new THREE.ConeGeometry(0.95, 1.5, 6), MAT.pineDark, pineData.length);
+    const pineMidIM = new THREE.InstancedMesh(new THREE.ConeGeometry(0.72, 1.35, 6), MAT.pineMid, pineData.length);
+    const pineTopIM = new THREE.InstancedMesh(new THREE.ConeGeometry(0.46, 1.15, 6), MAT.pineMid, pineData.length);
+    const oakIM = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.85, 0), MAT.oak, oakData.length);
+
+    pineData.forEach((t, i) => {
+      dummy.position.set(t.x, 0.47 * t.s, t.z); dummy.scale.set(t.s, t.s, t.s); dummy.updateMatrix();
+      trunkIM.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(t.x, 1.2 * t.s, t.z); dummy.updateMatrix(); pineLowIM.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(t.x, 2.0 * t.s, t.z); dummy.updateMatrix(); pineMidIM.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(t.x, 2.75 * t.s, t.z); dummy.updateMatrix(); pineTopIM.setMatrixAt(i, dummy.matrix);
+    });
+    oakData.forEach((t, i) => {
+      dummy.position.set(t.x, 0.47 * t.s, t.z); dummy.scale.set(t.s, t.s, t.s); dummy.updateMatrix();
+      trunkIM.setMatrixAt(pineData.length + i, dummy.matrix);
+      dummy.position.set(t.x, 1.65 * t.s, t.z); dummy.updateMatrix(); oakIM.setMatrixAt(i, dummy.matrix);
+    });
+    [trunkIM, pineLowIM, pineMidIM, pineTopIM, oakIM].forEach((im) => {
+      im.instanceMatrix.needsUpdate = true;
+      worldGroup.add(im);
+    });
+
+    // Build all plots using modular js/buildings.js
+    const buildCtx = {
+      MAT, addBox, addMullionWindow, addLounger, addPatioSet,
+      addRoundedShell, addSmallShrub, gridToWorld, TILE, craneBooms, pickables,
+    };
+    for (const plot of cityData.plots) {
+      const group = window.CityBuildings.buildPlot(THREE, buildCtx, plot);
+      worldGroup.add(group);
+      plotGroups.set(plot.id, group);
+    }
+
+    // Animated cars cruising main avenues (no shadow casting so zero orphan baked shadows)
+    const carColors = [0x3d4347, 0x5c5b57, 0x6e5f52, 0xbcb8ae, 0x45524b];
+    [
+      { axis: 'x', row: 4, pos: 3, dir: 1, speed: 1.7, col: carColors[0] },
+      { axis: 'x', row: 9, pos: 22, dir: -1, speed: 1.5, col: carColors[1] },
+      { axis: 'x', row: 14, pos: 9, dir: 1, speed: 1.6, col: carColors[2] },
+      { axis: 'x', row: 19, pos: 24, dir: -1, speed: 1.4, col: carColors[3] },
+      { axis: 'x', row: 23, pos: 12, dir: 1, speed: 1.5, col: carColors[4] },
+      { axis: 'z', colIdx: 4, pos: 6, dir: 1, speed: 1.35, col: carColors[4] },
+      { axis: 'z', colIdx: 10, pos: 18, dir: -1, speed: 1.3, col: carColors[0] },
+      { axis: 'z', colIdx: 16, pos: 3, dir: 1, speed: 1.35, col: carColors[1] },
+      { axis: 'z', colIdx: 22, pos: 14, dir: -1, speed: 1.25, col: carColors[2] },
+      { axis: 'z', colIdx: 28, pos: 20, dir: 1, speed: 1.2, col: carColors[3] },
+    ].forEach((c) => {
+      const m = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: c.col, roughness: 0.55, metalness: 0.25 });
+      addBox(m, 1.05, 0.36, 0.58, 0, 0.16, 0, mat, false);
+      addBox(m, 0.54, 0.28, 0.48, -0.05, 0.52, 0, MAT.darkSteel, false);
+      if (c.axis === 'z') m.rotation.y = Math.PI * 0.5;
+      worldGroup.add(m);
+      cars.push({ ...c, mesh: m });
+    });
+
+    renderer.shadowMap.needsUpdate = true;
+    renderTimeline();
+  }
+
+  // Load city-plots.json right away
+  fetch('data/city-plots.json')
+    .then((r) => r.json())
+    .then((json) => buildWorld(json))
+    .catch((err) => console.error('Failed to load city-plots.json:', err));
+
+  // --- Surrounding Building Fade / Ghost Helper (keeps focused house 100% unobstructed!) ---
+  const savedMatState = new Map();
+
+  function setSurroundingOpacity(focusedPlotId) {
+    for (const [id, group] of plotGroups.entries()) {
+      const isTarget = !focusedPlotId || id === focusedPlotId;
+      group.traverse((obj) => {
+        if (!obj.isMesh || !obj.material || obj.material.visible === false) return;
+        if (!isTarget) {
+          if (!savedMatState.has(obj)) {
+            const origMat = obj.material;
+            savedMatState.set(obj, origMat);
+            const ghost = origMat.clone();
+            ghost.transparent = true;
+            ghost.opacity = 0.22;
+            ghost.depthWrite = false;
+            obj.material = ghost;
+          }
+        } else if (savedMatState.has(obj)) {
+          obj.material.dispose();
+          obj.material = savedMatState.get(obj);
+          savedMatState.delete(obj);
+        }
+      });
+    }
+  }
+
+  function clearGhostState() {
+    for (const [obj, origMat] of savedMatState.entries()) {
+      obj.material.dispose();
+      obj.material = origMat;
+    }
+    savedMatState.clear();
+  }
+
+  // --- Compute Safe Collision-Free Spiral Clearance around Neighboring Buildings ---
+  function getSafeSpiralParams(plot) {
+    const center = gridToWorld(plot.gx + plot.w * 0.5, plot.gy + plot.h * 0.5);
+    const selfHeight = window.CityBuildings ? window.CityBuildings.getPlotHeight(plot) : 4.5;
+    const baseRadius = plot.style === 'skyscraper' ? 26 : plot.style === 'tower' ? 18 : plot.status === 'empty' ? 13 : 14.5;
+    let maxNeighborH = 0;
+
+    for (const other of cityData.plots) {
+      if (other.id === plot.id || other.status === 'empty') continue;
+      const oc = gridToWorld(other.gx + other.w * 0.5, other.gy + other.h * 0.5);
+      const dist = Math.hypot(oc.x - center.x, oc.z - center.z);
+      if (dist < baseRadius + 10) {
+        const oh = window.CityBuildings ? window.CityBuildings.getPlotHeight(other) : 4.5;
+        if (oh > maxNeighborH) maxNeighborH = oh;
+      }
+    }
+
+    const endHeight = Math.max(selfHeight * 0.92 + 3.2, plot.style === 'skyscraper' ? 16 : 6.8);
+    // Mid-spiral apex lifts cleanly over any taller neighboring building
+    const spiralApexHeight = Math.max(camera.position.y, maxNeighborH + 7, endHeight + 6);
+    return { center, selfHeight, endRadius: baseRadius, endHeight, spiralApexHeight };
+  }
+
+  // --- Phase & Camera State ---
+  let phase = 'sky';
+  let phaseTime = 0;
+  let globalTime = 0;
+  let mouseX = 0, mouseY = 0, smoothMX = 0, smoothMY = 0;
+  let spiralState = null;
+  let returnState = null;
+  let activeViewOffset = 0;
+  let targetViewOffset = 0;
+  let activeDetailPlot = null;
+
+  function setPhase(next) {
+    phase = next;
+    phaseTime = 0;
+    viewport.dataset.phase = next;
+  }
+
+  setTimeout(() => {
+    if (phase === 'sky') setPhase('intro');
+  }, prefersReducedMotion ? 200 : 1100);
+
+  function triggerDive() {
+    if (phase !== 'sky' && phase !== 'intro') return;
+    setPhase('diving');
+  }
+
+  function triggerAscend() {
+    closeDetailSheet();
+    closeTimeline();
+    setPhase('ascending');
+  }
+
+  function flyToDistrict(name) {
+    const view = DISTRICT_VIEWS[name] || DISTRICT_VIEWS.all;
+    districtBtns.forEach((b) => {
+      const active = b.dataset.district === name;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    clearGhostState();
+    detailSheet.classList.remove('is-book-open', 'is-open');
+    detailSheet.setAttribute('aria-hidden', 'true');
+    targetViewOffset = 0;
+    spiralState = null;
+    controls.enabled = false;
+    returnState = {
+      startPos: camera.position.clone(),
+      startTarget: controls.target.clone(),
+      endPos: view.pos.clone(),
+      endTarget: view.target.clone(),
+      elapsed: 0,
+      duration: prefersReducedMotion ? 0.35 : 1.3,
+    };
+    setPhase('city');
+  }
+
+  districtBtns.forEach((btn) => {
+    btn.addEventListener('click', () => flyToDistrict(btn.dataset.district));
+  });
+
+  // --- Collision-Free 360 Spiral Fly-To + Opening Field Notebook ---
+  function focusPlotWithSpiral(plot) {
+    if (phase === 'sky' || phase === 'intro') setPhase('city');
+    closeTimeline();
+    detailSheet.classList.remove('is-open', 'is-book-open');
+    detailSheet.setAttribute('aria-hidden', 'true');
+
+    const { center, selfHeight, endRadius, endHeight, spiralApexHeight } = getSafeSpiralParams(plot);
+    const targetY = plot.status === 'built' ? clamp(selfHeight * 0.38, 1.2, 7.5) : 0.4;
+    const targetPos = new THREE.Vector3(center.x, targetY, center.z);
+
+    const dx = camera.position.x - targetPos.x;
+    const dz = camera.position.z - targetPos.z;
+    const startRadius = Math.max(Math.hypot(dx, dz), endRadius + 6);
+    const startTheta = Math.atan2(dz, dx);
+
+    // Ghost surrounding buildings so the focused house is never blocked!
+    setSurroundingOpacity(plot.id);
+
+    controls.enabled = false;
+    returnState = null;
+    spiralState = {
+      plot,
+      targetPos,
+      startTarget: controls.target.clone(),
+      startRadius,
+      endRadius,
+      startHeight: spiralApexHeight,
+      endHeight,
+      startTheta,
+      elapsed: 0,
+      duration: prefersReducedMotion ? 0.5 : 2.1,
+    };
+    setPhase('spiraling');
+  }
+
+  function populateDetailSheet(plot) {
+    activeDetailPlot = plot;
+    const districtLabel = (plot.district || 'city').toUpperCase();
+    detailKicker.textContent = `PLOT ${plot.id} · ${districtLabel} · ${(plot.buildingType || 'PROPERTY').toUpperCase()}`;
+    detailStatus.textContent = plot.status === 'built' ? 'Built' : plot.status === 'in-progress' ? 'In Progress' : 'Open Lot';
+    detailStatus.className = 'detail-status' + (plot.status === 'in-progress' ? ' detail-status--progress' : plot.status === 'empty' ? ' detail-status--empty' : '');
+
+    detailTitle.textContent = plot.status === 'empty' ? `Available Lot ${plot.id}` : (plot.title || `Project ${plot.id}`);
+    detailDesc.textContent = plot.description || '';
+    detailType.textContent = plot.buildingType || 'Open Lot';
+    detailSize.textContent = `${plot.w} × ${plot.h} tiles`;
+
+    if (plot.image) {
+      detailImage.src = plot.image;
+      detailImage.alt = plot.title || `Plot ${plot.id}`;
+      detailImageWrap.classList.remove('hidden');
+    } else {
+      detailImageWrap.classList.add('hidden');
+    }
+
+    if (plot.software) { detailSoftwareRow.classList.remove('hidden'); detailSoftware.textContent = plot.software; }
+    else detailSoftwareRow.classList.add('hidden');
+
+    if (plot.date) { detailDateRow.classList.remove('hidden'); detailDate.textContent = plot.date; }
+    else detailDateRow.classList.add('hidden');
+
+    if (plot.inspiration || (Array.isArray(plot.inspirations) && plot.inspirations.length > 0)) {
+      detailInspirationSec.classList.remove('hidden');
+      detailInspiration.textContent = plot.inspiration || '';
+      if (detailPolaroids) {
+        if (Array.isArray(plot.inspirations) && plot.inspirations.length > 0) {
+          detailPolaroids.innerHTML = plot.inspirations.map((ins) => {
+            const jpgFallback = ins.image.replace(/\.webp$/i, '.jpg');
+            return `
+            <figure class="polaroid-card">
+              <img class="polaroid-photo" src="${ins.image}" alt="${ins.caption}" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${jpgFallback}';}" />
+              <figcaption class="polaroid-caption">
+                <span>${ins.caption}</span>
+                <a class="polaroid-link-icon" href="${ins.url}" target="_blank" rel="noopener noreferrer" aria-label="Open ${ins.caption} inspiration" title="${ins.label || ins.url}">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </a>
+              </figcaption>
+            </figure>`;
+          }).join('');
+          detailPolaroids.classList.remove('hidden');
+        } else {
+          detailPolaroids.innerHTML = '';
+          detailPolaroids.classList.add('hidden');
+        }
+      }
+    } else {
+      detailInspirationSec.classList.add('hidden');
+    }
+
+    if (Array.isArray(plot.materials) && plot.materials.length > 0) {
+      detailMaterialsSec.classList.remove('hidden');
+      detailMaterials.innerHTML = plot.materials
+        .map((m) => `<li class="material-item"><span class="material-swatch" style="background:${m.swatch}"></span><span>${m.name}</span></li>`)
+        .join('');
+    } else {
+      detailMaterialsSec.classList.add('hidden');
+    }
+
+    if (Array.isArray(plot.history) && plot.history.length > 0) {
+      detailHistorySec.classList.remove('hidden');
+      detailHistory.innerHTML = plot.history
+        .map((h) => `<li class="history-item"><span class="history-date">${h.date}</span>${h.note}</li>`)
+        .join('');
+    } else {
+      detailHistorySec.classList.add('hidden');
+    }
+
+    detailFilePath.textContent = `designs/${plot.id}/render.png`;
+    detailGitHeading.textContent = plot.status === 'empty' ? 'Claim this lot via git push' : 'Update this design via git push';
+    detailSnippet.textContent = JSON.stringify({
+      id: plot.id, district: plot.district, gx: plot.gx, gy: plot.gy, w: plot.w, h: plot.h,
+      status: 'built', style: 'custom', title: 'Your Design',
+      buildingType: 'Residential', software: 'Rhino / Revit / SketchUp',
+      image: `designs/${plot.id}/render.png`,
+    }, null, 2);
+
+    if (coverPlotId) coverPlotId.textContent = `PLOT ${plot.id}`;
+    if (coverTitle) coverTitle.textContent = plot.status === 'empty' ? 'Open Site' : (plot.title || 'Field Notes');
+
+    detailSheet.classList.remove('is-book-open');
+    detailSheet.classList.add('is-open');
+    detailSheet.setAttribute('aria-hidden', 'false');
+    requestAnimationFrame(() => requestAnimationFrame(() => detailSheet.classList.add('is-book-open')));
+    targetViewOffset = width > 820 ? Math.min(width * 0.46, 540) * 0.5 : 0;
+  }
+
+  function closeDetailSheet() {
+    closeBlueprint();
+    clearGhostState();
+    detailSheet.classList.remove('is-book-open', 'is-open');
+    detailSheet.setAttribute('aria-hidden', 'true');
+    targetViewOffset = 0;
+    if (phase === 'focused' || phase === 'spiraling') {
+      spiralState = null;
+      controls.enabled = false;
+      returnState = {
+        startPos: camera.position.clone(),
+        startTarget: controls.target.clone(),
+        endPos: DEFAULT_CAM_POS.clone(),
+        endTarget: DEFAULT_CAM_TARGET.clone(),
+        elapsed: 0,
+        duration: prefersReducedMotion ? 0.35 : 1.35,
+      };
+      setPhase('city');
+    }
+  }
+
+  function openBlueprint(view = 'plan') {
+    if (!activeDetailPlot || !blueprintOverlay) return;
+    bpKicker.textContent = `PLOT ${activeDetailPlot.id} · ${(activeDetailPlot.title || 'TECHNICAL DRAWINGS').toUpperCase()}`;
+    bpTabs.forEach((btn) => {
+      const isActive = btn.dataset.bpView === view;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+    if (typeof window.renderBlueprintSVG === 'function') {
+      blueprintCanvasWrap.innerHTML = window.renderBlueprintSVG(activeDetailPlot, view);
+    }
+    blueprintOverlay.classList.add('is-open');
+    blueprintOverlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeBlueprint() {
+    if (!blueprintOverlay) return;
+    blueprintOverlay.classList.remove('is-open');
+    blueprintOverlay.setAttribute('aria-hidden', 'true');
+  }
+
+  if (openBlueprintBtn) openBlueprintBtn.addEventListener('click', () => openBlueprint('plan'));
+  if (closeBlueprintBtn) closeBlueprintBtn.addEventListener('click', closeBlueprint);
+  if (blueprintOverlay) {
+    blueprintOverlay.addEventListener('click', (e) => { if (e.target === blueprintOverlay) closeBlueprint(); });
+  }
+  bpTabs.forEach((btn) => btn.addEventListener('click', () => openBlueprint(btn.dataset.bpView)));
+
+  function renderTimeline() {
+    const active = cityData.plots
+      .filter((p) => p.status !== 'empty')
+      .slice()
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    timelineListEl.innerHTML = '';
+    for (const p of active) {
+      const li = document.createElement('li');
+      li.className = 'timeline-item';
+      li.innerHTML = `
+        <div class="timeline-top">
+          <span>PLOT ${p.id} · ${(p.district || '').toUpperCase()}</span>
+          <span>${p.date || 'TBD'}</span>
+        </div>
+        <div class="timeline-title">${p.title || 'Untitled Design'}</div>
+        <div class="timeline-sub">${p.buildingType || 'Architecture'}</div>
+      `;
+      li.addEventListener('click', () => { closeTimeline(); focusPlotWithSpiral(p); });
+      timelineListEl.appendChild(li);
+    }
+  }
+
+  function closeTimeline() {
+    timelineSheet.classList.remove('is-open');
+    timelineSheet.setAttribute('aria-hidden', 'true');
+    timelineBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  // --- Search / Type-to-Jump ---
+  function updateSearchResults(query) {
+    const q = query.trim().toLowerCase();
+    const matches = cityData.plots.filter((p) => {
+      if (!q) return p.status !== 'empty';
+      return (
+        p.id.toLowerCase().includes(q) ||
+        (p.title && p.title.toLowerCase().includes(q)) ||
+        (p.district && p.district.toLowerCase().includes(q)) ||
+        (p.buildingType && p.buildingType.toLowerCase().includes(q))
+      );
+    }).slice(0, 8);
+
+    searchResults.innerHTML = '';
+    if (matches.length === 0) {
+      searchResults.classList.remove('is-open');
+      searchInput.setAttribute('aria-expanded', 'false');
+      return;
+    }
+    for (const p of matches) {
+      const li = document.createElement('li');
+      li.className = 'search-result-item';
+      li.role = 'option';
+      li.innerHTML = `
+        <span class="search-result-title">${p.status === 'empty' ? `Open Lot ${p.id}` : p.title}</span>
+        <span class="search-result-meta">${p.id}</span>
+      `;
+      li.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        searchInput.value = '';
+        searchResults.classList.remove('is-open');
+        searchInput.setAttribute('aria-expanded', 'false');
+        focusPlotWithSpiral(p);
+      });
+      searchResults.appendChild(li);
+    }
+    searchResults.classList.add('is-open');
+    searchInput.setAttribute('aria-expanded', 'true');
+  }
+
+  searchInput.addEventListener('focus', () => updateSearchResults(searchInput.value));
+  searchInput.addEventListener('input', () => updateSearchResults(searchInput.value));
+  searchInput.addEventListener('blur', () => setTimeout(() => searchResults.classList.remove('is-open'), 150));
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) return;
+      const match = cityData.plots.find((p) =>
+        p.id.toLowerCase() === q ||
+        (p.title && p.title.toLowerCase().includes(q)) ||
+        (p.district && p.district.toLowerCase().includes(q)) ||
+        (p.buildingType && p.buildingType.toLowerCase().includes(q))
+      );
+      if (match) {
+        searchInput.value = '';
+        searchInput.blur();
+        searchResults.classList.remove('is-open');
+        focusPlotWithSpiral(match);
+      }
+    }
+  });
+
+  // --- Property Guide (steps out of front door) & Interactive 3D Interior Tour ---
+  let exteriorGuide = null;
+  let exteriorGuideAnim = null;
+  let interiorScene = null;
+  let interiorCamera = new THREE.PerspectiveCamera(56, width / height, 0.12, 80);
+  let interiorControls = new THREE.OrbitControls(interiorCamera, cityCanvas);
+  interiorControls.enableDamping = true;
+  interiorControls.dampingFactor = 0.08;
+  interiorControls.minDistance = 4;
+  interiorControls.maxDistance = 22;
+  interiorControls.maxPolarAngle = Math.PI * 0.48;
+  interiorControls.enabled = false;
+
+  let interiorMode = 'first'; // 'first' | 'third'
+  let interiorHandbookHidden = false;
+  let savedExteriorCamPos = null;
+  let savedExteriorTarget = null;
+  let fpYaw = -0.35;
+  let fpPitch = -0.04;
+  let fpDragging = false;
+  let fpLastX = 0, fpLastY = 0;
+  const fpKeys = new Set();
+  const guideHeadWorld = new THREE.Vector3();
+
+  function hideGuidePrompt() {
+    if (guidePrompt) guidePrompt.classList.remove('is-visible');
+  }
+
+  function clearExteriorGuide() {
+    if (exteriorGuide) {
+      scene.remove(exteriorGuide);
+      exteriorGuide = null;
+    }
+    exteriorGuideAnim = null;
+    hideGuidePrompt();
+  }
+
+  function spawnExteriorGuide(plot) {
+    clearExteriorGuide();
+    if (!plot || plot.status !== 'built' || !window.CityInterior) return;
+    const center = gridToWorld(plot.gx + plot.w * 0.5, plot.gy + plot.h * 0.5);
+    const doorZ = center.z + plot.h * TILE * 0.28;
+    const standZ = center.z + plot.h * TILE * 0.44;
+    const guide = window.CityInterior.createGuideFigure(THREE);
+    guide.position.set(center.x, 0.08, doorZ);
+    guide.userData.isGuide = true;
+    guide.traverse((ch) => { if (ch.isMesh) ch.userData.isGuide = true; });
+    scene.add(guide);
+    exteriorGuide = guide;
+    exteriorGuideAnim = {
+      startZ: doorZ,
+      endZ: standZ,
+      elapsed: 0,
+      duration: prefersReducedMotion ? 0.2 : 0.9,
+    };
+  }
+
+  function updateGuidePromptPosition() {
+    if (!exteriorGuide || !guidePrompt || phase !== 'focused') {
+      hideGuidePrompt();
+      return;
+    }
+    guideHeadWorld.set(exteriorGuide.position.x, exteriorGuide.position.y + 2.15, exteriorGuide.position.z);
+    guideHeadWorld.project(camera);
+    if (guideHeadWorld.z > 1 || guideHeadWorld.z < -1) {
+      hideGuidePrompt();
+      return;
+    }
+    const sx = (guideHeadWorld.x * 0.5 + 0.5) * width;
+    const sy = (-guideHeadWorld.y * 0.5 + 0.5) * height;
+    const clampedX = clamp(sx, 86, Math.max(120, width - (detailSheet.classList.contains('is-open') && width > 820 ? 520 : 120)));
+    const clampedY = clamp(sy - 16, 68, height - 80);
+    guidePrompt.style.left = `${clampedX.toFixed(1)}px`;
+    guidePrompt.style.top = `${clampedY.toFixed(1)}px`;
+    guidePrompt.classList.add('is-visible');
+  }
+
+  function updateInteriorCameraUI() {
+    if (interiorFpBtn) {
+      const isFp = interiorMode === 'first';
+      interiorFpBtn.classList.toggle('is-active', isFp);
+      interiorFpBtn.setAttribute('aria-pressed', String(isFp));
+    }
+    if (interiorTpBtn) {
+      const isTp = interiorMode === 'third';
+      interiorTpBtn.classList.toggle('is-active', isTp);
+      interiorTpBtn.setAttribute('aria-pressed', String(isTp));
+    }
+    if (interiorHandbookBtn) {
+      interiorHandbookBtn.textContent = interiorHandbookHidden ? 'Show Handbook' : 'Hide Handbook';
+      interiorHandbookBtn.setAttribute('aria-pressed', String(!interiorHandbookHidden));
+    }
+  }
+
+  function setInteriorMode(mode) {
+    interiorMode = mode === 'third' ? 'third' : 'first';
+    if (interiorMode === 'first') {
+      interiorControls.enabled = false;
+      interiorCamera.position.set(-2.6, 1.65, 3.6);
+      fpYaw = -0.35;
+      fpPitch = -0.05;
+      interiorCamera.rotation.order = 'YXZ';
+      interiorCamera.rotation.y = fpYaw;
+      interiorCamera.rotation.x = fpPitch;
+    } else {
+      interiorControls.enabled = true;
+      interiorCamera.position.set(10.5, 8.2, 11.2);
+      interiorControls.target.set(0, 1.2, 0);
+      interiorControls.update();
+    }
+    updateInteriorCameraUI();
+  }
+
+  function enterInteriorTour(plot) {
+    const targetPlot = plot || activeDetailPlot;
+    if (!targetPlot || !window.CityInterior) return;
+    hideGuidePrompt();
+    savedExteriorCamPos = camera.position.clone();
+    savedExteriorTarget = controls.target.clone();
+    controls.enabled = false;
+    camera.clearViewOffset();
+
+    const built = window.CityInterior.buildInteriorScene(THREE, targetPlot);
+    interiorScene = built.scene;
+    interiorHandbookHidden = false;
+    interiorCamera.aspect = width / height;
+    interiorCamera.updateProjectionMatrix();
+    setPhase('interior');
+    setInteriorMode('first');
+    if (width > 820) {
+      const off = Math.min(width * 0.46, 540) * 0.42;
+      interiorCamera.setViewOffset(width, height, off, 0, width, height);
+    } else {
+      interiorCamera.clearViewOffset();
+    }
+    updateInteriorCameraUI();
+  }
+
+  function exitInteriorTour() {
+    if (phase !== 'interior') return;
+    interiorControls.enabled = false;
+    interiorScene = null;
+    interiorCamera.clearViewOffset();
+    interiorHandbookHidden = false;
+    if (activeDetailPlot && !detailSheet.classList.contains('is-open')) {
+      detailSheet.classList.add('is-open');
+      detailSheet.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => detailSheet.classList.add('is-book-open'));
+    }
+    if (savedExteriorCamPos && savedExteriorTarget) {
+      camera.position.copy(savedExteriorCamPos);
+      controls.target.copy(savedExteriorTarget);
+    }
+    controls.enabled = true;
+    targetViewOffset = width > 820 ? Math.min(width * 0.46, 540) * 0.5 : 0;
+    setPhase('focused');
+    updateGuidePromptPosition();
+  }
+
+  function toggleInteriorHandbook() {
+    interiorHandbookHidden = !interiorHandbookHidden;
+    if (interiorHandbookHidden) {
+      detailSheet.classList.remove('is-book-open', 'is-open');
+      detailSheet.setAttribute('aria-hidden', 'true');
+      interiorCamera.clearViewOffset();
+    } else {
+      detailSheet.classList.add('is-open');
+      detailSheet.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => detailSheet.classList.add('is-book-open'));
+      if (width > 820) {
+        const off = Math.min(width * 0.46, 540) * 0.42;
+        interiorCamera.setViewOffset(width, height, off, 0, width, height);
+      }
+    }
+    updateInteriorCameraUI();
+  }
+
+  if (guidePrompt) guidePrompt.addEventListener('click', (e) => { e.stopPropagation(); enterInteriorTour(activeDetailPlot); });
+  if (interiorFpBtn) interiorFpBtn.addEventListener('click', () => setInteriorMode('first'));
+  if (interiorTpBtn) interiorTpBtn.addEventListener('click', () => setInteriorMode('third'));
+  if (interiorHandbookBtn) interiorHandbookBtn.addEventListener('click', toggleInteriorHandbook);
+  if (interiorExitBtn) interiorExitBtn.addEventListener('click', exitInteriorTour);
+
+  // --- Click 3D Property / Guide Raycast & 1st-Person Interior Look ---
+  const raycaster = new THREE.Raycaster();
+  const ptr = new THREE.Vector2();
+  let downX = 0, downY = 0;
+  cityCanvas.addEventListener('pointerdown', (e) => {
+    downX = e.clientX; downY = e.clientY;
+    if (phase === 'interior' && interiorMode === 'first') {
+      fpDragging = true; fpLastX = e.clientX; fpLastY = e.clientY;
+    }
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!fpDragging || phase !== 'interior' || interiorMode !== 'first') return;
+    const dx = e.clientX - fpLastX;
+    const dy = e.clientY - fpLastY;
+    fpLastX = e.clientX; fpLastY = e.clientY;
+    fpYaw -= dx * 0.0045;
+    fpPitch = clamp(fpPitch - dy * 0.0038, -0.55, 0.55);
+    interiorCamera.rotation.order = 'YXZ';
+    interiorCamera.rotation.y = fpYaw;
+    interiorCamera.rotation.x = fpPitch;
+  });
+  window.addEventListener('pointerup', () => { fpDragging = false; });
+
+  cityCanvas.addEventListener('pointerup', (e) => {
+    if (phase !== 'city' && phase !== 'focused') return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+    ptr.x = (e.clientX / width) * 2 - 1;
+    ptr.y = -(e.clientY / height) * 2 + 1;
+    raycaster.setFromCamera(ptr, camera);
+
+    if (exteriorGuide && phase === 'focused') {
+      const gHits = raycaster.intersectObject(exteriorGuide, true);
+      if (gHits.length > 0) {
+        enterInteriorTour(activeDetailPlot);
+        return;
+      }
+    }
+
+    const hits = raycaster.intersectObjects(pickables, false);
+    if (hits.length > 0) {
+      const plot = cityData.plots.find((p) => p.id === hits[0].object.userData.plotId);
+      if (plot) focusPlotWithSpiral(plot);
+    }
+  });
+
+  enterCta.addEventListener('click', (e) => { e.stopPropagation(); triggerDive(); });
+  if (brandBtn) {
+    brandBtn.addEventListener('click', () => {
+      if (phase === 'focused' || phase === 'spiraling') closeDetailSheet();
+      else if (phase === 'city') flyToDistrict('all');
+    });
+  }
+  backToSkyBtn.addEventListener('click', () => { clearExteriorGuide(); triggerAscend(); });
+  backToCityBtn.addEventListener('click', () => {
+    if (phase === 'interior') exitInteriorTour();
+    else { clearExteriorGuide(); closeDetailSheet(); }
+  });
+  timelineBtn.addEventListener('click', () => {
+    const open = !timelineSheet.classList.contains('is-open');
+    clearExteriorGuide();
+    closeDetailSheet();
+    if (open) {
+      timelineSheet.classList.add('is-open');
+      timelineSheet.setAttribute('aria-hidden', 'false');
+      timelineBtn.setAttribute('aria-expanded', 'true');
+    } else closeTimeline();
+  });
+  closeTimelineBtn.addEventListener('click', closeTimeline);
+
+  viewport.addEventListener('click', (e) => {
+    if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.notebook-stage') || e.target.closest('.blueprint-overlay') || e.target.closest('#interior-bar')) return;
+    if (phase === 'sky' || phase === 'intro') triggerDive();
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / width) * 2 - 1;
+    mouseY = (e.clientY / height) * 2 - 1;
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    fpKeys.add(e.key.toLowerCase());
+    if ((e.key === 'Enter' || e.key === ' ') && (phase === 'sky' || phase === 'intro')) {
+      e.preventDefault(); triggerDive();
+    } else if (e.key === 'Escape') {
+      if (blueprintOverlay && blueprintOverlay.classList.contains('is-open')) closeBlueprint();
+      else if (phase === 'interior') exitInteriorTour();
+      else if (detailSheet.classList.contains('is-open') || phase === 'spiraling') { clearExteriorGuide(); closeDetailSheet(); }
+      else if (timelineSheet.classList.contains('is-open')) closeTimeline();
+    }
+  });
+  window.addEventListener('keyup', (e) => fpKeys.delete(e.key.toLowerCase()));
+
+  function resize() {
+    width = window.innerWidth;
+    height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(width, height);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    interiorCamera.aspect = width / height;
+    interiorCamera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // --- Main Render Loop ---
+  const DIVE_DURATION = prefersReducedMotion ? 0.8 : 2.1;
+  const ASCEND_DURATION = prefersReducedMotion ? 0.7 : 1.6;
+  let last = performance.now();
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    if (document.hidden) return;
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    globalTime += dt;
+    phaseTime += dt;
+    smoothMX = lerp(smoothMX, mouseX, clamp(dt * 3, 0, 1));
+    smoothMY = lerp(smoothMY, mouseY, clamp(dt * 3, 0, 1));
+
+    // Handle isolated 3D Interior Tour mode
+    if (phase === 'interior' && interiorScene) {
+      if (interiorMode === 'first') {
+        const speed = 4.2 * dt;
+        const forwardX = -Math.sin(fpYaw), forwardZ = -Math.cos(fpYaw);
+        const rightX = Math.cos(fpYaw), rightZ = -Math.sin(fpYaw);
+        let mx = 0, mz = 0;
+        if (fpKeys.has('w') || fpKeys.has('arrowup')) { mx += forwardX; mz += forwardZ; }
+        if (fpKeys.has('s') || fpKeys.has('arrowdown')) { mx -= forwardX; mz -= forwardZ; }
+        if (fpKeys.has('d') || fpKeys.has('arrowright')) { mx += rightX; mz += rightZ; }
+        if (fpKeys.has('a') || fpKeys.has('arrowleft')) { mx -= rightX; mz -= rightZ; }
+        const len = Math.hypot(mx, mz);
+        if (len > 0) {
+          interiorCamera.position.x = clamp(interiorCamera.position.x + (mx / len) * speed, -5.2, 5.2);
+          interiorCamera.position.z = clamp(interiorCamera.position.z + (mz / len) * speed, -4.2, 4.4);
+        }
+      } else {
+        interiorControls.update();
+      }
+      renderer.render(interiorScene, interiorCamera);
+      return;
+    }
+
+    // Drift stylized 3D clouds when visible (sky, intro, diving, ascending)
+    const showClouds = phase === 'sky' || phase === 'intro' || phase === 'diving' || phase === 'ascending';
+    cloudDeckGroup.visible = showClouds;
+    if (showClouds) {
+      for (const cl of cloudClusters) {
+        cl.group.position.x = cl.baseX + Math.sin(globalTime * 0.18 * cl.speed) * 6;
+      }
+    }
+
+    // Ambient city motion
+    craneBooms.forEach((b, i) => { b.rotation.y = Math.sin(globalTime * 0.25 + i) * 0.45; });
+    const roadMaxCol = Math.max(...ROAD_COLS);
+    for (const c of cars) {
+      c.pos += c.dir * c.speed * dt;
+      const limit = c.axis === 'x' ? roadMaxCol + 0.6 : ROWS;
+      if (c.pos > limit - 0.3) c.pos = 0.3;
+      if (c.pos < 0.3) c.pos = limit - 0.3;
+      const gx = c.axis === 'x' ? c.pos : c.colIdx + 0.5 + (c.dir > 0 ? -0.16 : 0.16);
+      const gy = c.axis === 'x' ? c.row + 0.5 + (c.dir > 0 ? 0.16 : -0.16) : c.pos;
+      c.mesh.position.set((gx - COLS * 0.5) * TILE, 0, (gy - ROWS * 0.5) * TILE);
+    }
+
+    const prevOffset = activeViewOffset;
+    activeViewOffset = lerp(activeViewOffset, targetViewOffset, clamp(dt * 5.2, 0, 1));
+    if (Math.abs(activeViewOffset - prevOffset) > 0.12 || (targetViewOffset === 0 && Math.abs(activeViewOffset) > 0.4)) {
+      if (Math.abs(activeViewOffset) > 0.4) camera.setViewOffset(width, height, activeViewOffset, 0, width, height);
+      else { camera.clearViewOffset(); activeViewOffset = 0; }
+    }
+
+    if (exteriorGuideAnim && exteriorGuide) {
+      exteriorGuideAnim.elapsed += dt;
+      const gt = easeOutQuart(clamp(exteriorGuideAnim.elapsed / exteriorGuideAnim.duration, 0, 1));
+      exteriorGuide.position.z = lerp(exteriorGuideAnim.startZ, exteriorGuideAnim.endZ, gt);
+      if (gt >= 1) exteriorGuideAnim = null;
+    }
+
+    if (phase === 'spiraling' && spiralState) {
+      hideGuidePrompt();
+      spiralState.elapsed += dt;
+      const rawT = clamp(spiralState.elapsed / spiralState.duration, 0, 1);
+      const t = easeInOutCubic(rawT);
+      const theta = spiralState.startTheta + Math.PI * 2 * t;
+      const radius = lerp(spiralState.startRadius, spiralState.endRadius, easeOutQuart(rawT));
+      const y = lerp(spiralState.startHeight, spiralState.endHeight, t);
+
+      controls.target.lerpVectors(spiralState.startTarget, spiralState.targetPos, easeOutQuart(rawT));
+      camera.position.set(
+        controls.target.x + Math.cos(theta) * radius,
+        controls.target.y + y,
+        controls.target.z + Math.sin(theta) * radius
+      );
+      camera.lookAt(controls.target);
+
+      if (rawT > 0.7 && !detailSheet.classList.contains('is-open')) {
+        populateDetailSheet(spiralState.plot);
+      }
+      if (rawT >= 1) {
+        controls.enabled = true;
+        setPhase('focused');
+        spawnExteriorGuide(spiralState.plot);
+      }
+    } else if (returnState) {
+      hideGuidePrompt();
+      returnState.elapsed += dt;
+      const rt = clamp(returnState.elapsed / returnState.duration, 0, 1);
+      const ease = easeInOutCubic(rt);
+      camera.position.lerpVectors(returnState.startPos, returnState.endPos, ease);
+      controls.target.lerpVectors(returnState.startTarget, returnState.endTarget, ease);
+      camera.lookAt(controls.target);
+      if (rt >= 1) {
+        returnState = null;
+        controls.enabled = true;
+      }
+    } else if (phase === 'city' || phase === 'focused') {
+      controls.update();
+      if (phase === 'focused') updateGuidePromptPosition();
+      else hideGuidePrompt();
+    }
+
+    if (phase === 'sky' || phase === 'intro') {
+      hideGuidePrompt();
+      camera.position.set(SKY_CAM_POS.x + smoothMX * 6, SKY_CAM_POS.y + Math.sin(globalTime * 0.25) * 1.4 - smoothMY * 3, SKY_CAM_POS.z);
+      camera.lookAt(SKY_CAM_TARGET);
+      cloudVeil.style.opacity = '0';
+    } else if (phase === 'diving') {
+      const p = clamp(phaseTime / DIVE_DURATION, 0, 1);
+      const ease = easeInOutCubic(p);
+      camera.position.lerpVectors(SKY_CAM_POS, DEFAULT_CAM_POS, ease);
+      const look = new THREE.Vector3().lerpVectors(SKY_CAM_TARGET, DEFAULT_CAM_TARGET, ease);
+      camera.lookAt(look);
+      const veil = Math.exp(-Math.pow((p - 0.45) / 0.14, 2));
+      cloudVeil.style.opacity = String(clamp(veil * 0.72, 0, 0.72));
+      if (p >= 1) {
+        cloudVeil.style.opacity = '0';
+        controls.target.copy(DEFAULT_CAM_TARGET);
+        camera.position.copy(DEFAULT_CAM_POS);
+        controls.enabled = true;
+        setPhase('city');
+      }
+    } else if (phase === 'ascending') {
+      const p = clamp(phaseTime / ASCEND_DURATION, 0, 1);
+      const ease = easeInOutCubic(p);
+      camera.position.lerpVectors(DEFAULT_CAM_POS, SKY_CAM_POS, ease);
+      const look = new THREE.Vector3().lerpVectors(DEFAULT_CAM_TARGET, SKY_CAM_TARGET, ease);
+      camera.lookAt(look);
+      const veil = Math.exp(-Math.pow((p - 0.52) / 0.15, 2));
+      cloudVeil.style.opacity = String(clamp(veil * 0.7, 0, 0.7));
+      if (p >= 1) {
+        cloudVeil.style.opacity = '0';
+        setPhase('intro');
+      }
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  requestAnimationFrame(animate);
+})();

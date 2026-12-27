@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiffany's City, Architecture Portfolio</title>
+  <meta name="description" content="An interactive 3D architecture portfolio for Tiffany's City with a tactile field notebook and CAD drawings for every building." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233a464f'/%3E%3Cpolygon points='16,7 25,16 16,25 7,16' fill='none' stroke='%23ece8df' stroke-width='2.2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="viewport" class="viewport" data-phase="sky" aria-label="Interactive 3D architecture portfolio">
+    <canvas id="city-canvas" class="city-canvas"></canvas>
+    <canvas id="sky-canvas" class="sky-canvas"></canvas>
+    <div id="cloud-veil" class="cloud-veil" aria-hidden="true"></div>
+    <div id="focus-blur-ring" class="focus-blur-ring" aria-hidden="true"></div>
+
+    <!-- Minimal Top Bar -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <button id="brand-btn" class="brand-link" type="button" hidden tabindex="-1" aria-hidden="true">Tiffany's City</button>
+
+        <nav id="social-links" class="social-links" aria-label="Profile links">
+          <a class="social-link" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"></path>
+              <rect x="2" y="9" width="4" height="12"></rect>
+              <circle cx="4" cy="4" r="2"></circle>
+            </svg>
+          </a>
+          <a class="social-link" href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+            </svg>
+          </a>
+          <a class="social-link" href="mailto:tiffany@example.com" aria-label="Email" title="Email">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </a>
+          <a class="social-link" href="#resume" aria-label="Resume" title="Resume / CV">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="13" y2="17"></line>
+            </svg>
+          </a>
+        </nav>
+      </div>
+
+      <nav id="district-nav" class="district-nav" aria-label="Jump to district">
+        <button class="district-btn is-active" data-district="all" type="button" aria-pressed="true">All</button>
+        <button class="district-btn" data-district="commercial" type="button" aria-pressed="false">Commercial</button>
+        <button class="district-btn" data-district="residential" type="button" aria-pressed="false">Residential</button>
+        <button class="district-btn" data-district="civic" type="button" aria-pressed="false">Civic</button>
+        <button class="district-btn" data-district="beach" type="button" aria-pressed="false">Beach</button>
+      </nav>
+
+      <nav class="topbar-nav" id="city-nav" aria-label="City navigation">
+        <div class="search-wrap" id="search-wrap">
+          <input
+            id="property-search"
+            class="search-input"
+            type="text"
+            placeholder="Find a plot or building..."
+            autocomplete="off"
+            aria-label="Search property or plot ID"
+            aria-expanded="false"
+            aria-controls="search-results"
+          />
+          <ul id="search-results" class="search-results" role="listbox" aria-label="Matching properties"></ul>
+        </div>
+        <button id="timeline-btn" class="nav-link" type="button" aria-expanded="false">Timeline</button>
+        <button id="back-to-sky-btn" class="nav-link" type="button">Sky</button>
+      </nav>
+    </header>
+
+    <!-- Sky Intro Typography -->
+    <section id="sky-overlay" class="sky-overlay" aria-label="Introduction">
+      <div class="intro-copy">
+        <p class="intro-eyebrow">Architecture Portfolio</p>
+        <h1 class="intro-title">Welcome to <em>Tiffany's</em> city.</h1>
+        <p class="intro-subtitle">
+          Every building here is a study in design. Open lots wait for what comes next.
+        </p>
+      </div>
+
+      <button id="enter-cta" class="enter-cta" type="button" aria-label="Enter Tiffany's city">
+        <span>Enter the city</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <polyline points="19 12 12 19 5 12"></polyline>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Right-Hand Architect's Field Notebook (Slides out then flips open!) -->
+    <aside id="detail-sheet" class="notebook-stage" aria-label="Selected property field notebook" aria-hidden="true">
+      <div class="notebook-book" id="notebook-book">
+        <!-- Spine & Cloth Binding -->
+        <div class="notebook-spine" aria-hidden="true"></div>
+        <div class="notebook-ribbon" aria-hidden="true"></div>
+
+        <!-- Front Cover that swings open to the left in 3D -->
+        <div class="notebook-cover" id="notebook-cover" aria-hidden="true">
+          <div class="cover-texture"></div>
+          <div class="cover-emboss">
+            <span class="cover-tag" id="cover-plot-id">PLOT A1</span>
+            <p class="cover-title" id="cover-title">Field Notes</p>
+            <span class="cover-sub">ARCHITECTURE ARCHIVE</span>
+          </div>
+          <div class="cover-band"></div>
+        </div>
+
+        <!-- Inside Cotton-Rag Dot-Grid Sketchbook Page (scrollable) -->
+        <div class="notebook-page">
+          <div class="page-top">
+            <button id="back-to-city-btn" class="back-link" type="button">&larr; Back to city</button>
+            <span id="detail-status" class="detail-status">Built</span>
+          </div>
+
+          <div class="page-scroll">
+            <div class="page-margin-rule" aria-hidden="true"></div>
+
+            <p id="detail-kicker" class="detail-kicker">PLOT A1 &middot; WATERFRONT RESIDENCE</p>
+            <h2 id="detail-title" class="detail-title">Cedar Lakehouse Study</h2>
+            <p id="detail-desc" class="detail-desc"></p>
+
+            <div id="detail-image-wrap" class="detail-image-wrap hidden">
+              <img id="detail-image" alt="" />
+            </div>
+
+            <dl class="spec-grid">
+              <div class="spec-row">
+                <dt>Building Type</dt>
+                <dd id="detail-type">Waterfront Residence</dd>
+              </div>
+              <div class="spec-row">
+                <dt>Lot Size</dt>
+                <dd id="detail-size">2 &times; 2 tiles</dd>
+              </div>
+              <div class="spec-row" id="detail-software-row">
+                <dt>Software</dt>
+                <dd id="detail-software">SketchUp and Enscape</dd>
+              </div>
+              <div class="spec-row" id="detail-date-row">
+                <dt>Updated</dt>
+                <dd id="detail-date">2026-09</dd>
+              </div>
+            </dl>
+
+            <!-- Dedicated Layout & Drawings Blueprint Button -->
+            <section class="sheet-section blueprint-cta-box">
+              <h3 class="sheet-heading">Layout &amp; Technical Drawings</h3>
+              <p class="sheet-prose sheet-prose--small">
+                Inspect scaled floor plan, elevation, and section drawings with full dimensions and annotations.
+              </p>
+              <button id="open-blueprint-btn" class="blueprint-btn" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="1"></rect>
+                  <line x1="3" y1="9" x2="21" y2="9"></line>
+                  <line x1="9" y1="21" x2="9" y2="9"></line>
+                </svg>
+                <span>Open Architectural Blueprint</span>
+              </button>
+            </section>
+
+            <section id="detail-inspiration-sec" class="sheet-section">
+              <h3 class="sheet-heading">Inspiration</h3>
+              <p id="detail-inspiration" class="sheet-prose"></p>
+              <div id="detail-polaroids" class="polaroid-grid hidden" aria-label="Inspiration photographs"></div>
+            </section>
+
+            <section id="detail-materials-sec" class="sheet-section">
+              <h3 class="sheet-heading">Material Palette</h3>
+              <ul id="detail-materials" class="materials-list"></ul>
+            </section>
+
+            <section id="detail-history-sec" class="sheet-section">
+              <h3 class="sheet-heading">Revision Log</h3>
+              <ul id="detail-history" class="history-list"></ul>
+            </section>
+
+            <section id="detail-git-sec" class="sheet-section">
+              <h3 id="detail-git-heading" class="sheet-heading">Add a design via git push</h3>
+              <p class="sheet-prose sheet-prose--small">
+                Export a render to <code id="detail-file-path">designs/A3/render.png</code>, update
+                <code>data/city-plots.json</code>, and push.
+              </p>
+              <pre id="detail-snippet" class="code-snippet"></pre>
+            </section>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Crisp White Modern CAD Drafting Sheet -->
+    <section id="blueprint-overlay" class="blueprint-overlay" aria-label="Architectural blueprint drawings" aria-hidden="true">
+      <div class="blueprint-sheet">
+        <header class="blueprint-header">
+          <div class="blueprint-header-left">
+            <span class="bp-header-kicker" id="bp-kicker">PLOT A1 &middot; TECHNICAL DRAWINGS</span>
+            <div class="bp-tabs" role="tablist" aria-label="Drawing views">
+              <button class="bp-tab is-active" data-bp-view="plan" type="button" role="tab" aria-selected="true">Floor Plan</button>
+              <button class="bp-tab" data-bp-view="elevation" type="button" role="tab" aria-selected="false">Elevation</button>
+              <button class="bp-tab" data-bp-view="section" type="button" role="tab" aria-selected="false">Section</button>
+            </div>
+          </div>
+          <button id="close-blueprint-btn" class="bp-close-btn" type="button" aria-label="Close blueprint sheet">Close Blueprint &times;</button>
+        </header>
+        <div id="blueprint-canvas-wrap" class="blueprint-canvas-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Quiet Chronological Timeline Sheet -->
+    <aside id="timeline-sheet" class="timeline-sheet" aria-label="Property timeline" aria-hidden="true">
+      <div class="page-top">
+        <span class="detail-kicker">Chronology</span>
+        <button id="close-timeline-btn" class="back-link" type="button">Close</button>
+      </div>
+      <div class="page-scroll">
+        <h2 class="detail-title">Progress Log</h2>
+        <p class="detail-desc">Every built study and active site across Tiffany's City. Select any entry to fly straight there.</p>
+        <ul id="timeline-list" class="timeline-list"></ul>
+      </div>
+    </aside>
+
+    <!-- Floating Property Guide Prompt -->
+    <button id="guide-prompt" class="guide-prompt" type="button" aria-label="Enter building interior tour">
+      Want to come inside?
+    </button>
+
+    <!-- Minimal Bottom-Left Interior Tour Bar -->
+    <nav id="interior-bar" class="interior-bar" aria-label="Interior tour controls">
+      <button id="interior-fp-btn" class="interior-btn is-active" type="button" data-interior-mode="first" aria-pressed="true">1st Person</button>
+      <button id="interior-tp-btn" class="interior-btn" type="button" data-interior-mode="third" aria-pressed="false">3rd Person</button>
+      <span class="interior-sep" aria-hidden="true"></span>
+      <button id="interior-handbook-btn" class="interior-btn" type="button" aria-pressed="true">Hide Handbook</button>
+      <button id="interior-exit-btn" class="interior-btn interior-btn--exit" type="button">Exit to City</button>
+    </nav>
+  </main>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script src="blueprints.js"></script>
+  <script src="js/buildings.js"></script>
+  <script src="js/interior.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

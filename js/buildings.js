@@ -1,0 +1,1125 @@
+/* Realistic, GPU-friendly procedural 3D architectural buildings for Tiffany's City.
+ * Exports window.CityBuildings = { buildPlot(THREE, ctx, plot), getPlotHeight(plot) }
+ *
+ * Performance & shadow discipline:
+ * - Shared unit geometries (Box, Cylinder, Cone, Dodecahedron, Edges, Gable, Shed)
+ *   are allocated once and reused across every plot and loop.
+ * - Zero MeshPhysicalMaterial or clearcoat passes; reuses ctx.MAT + cached
+ *   muted MeshStandardMaterial fallbacks aligned to grounded architectural tones.
+ * - Anti-z-fighting discipline: every window backing, glazing pane, mullion,
+ *   louver, spandrel panel, siding band, door groove, and flashing edge is offset
+ *   outward along the face normal (dir = +1/-1) with zero coplanar boxes.
+ * - castShadow = false on all tiny trim (mullions, railings, steps, louvers, fins,
+ *   sills, lintels, sconces, vents, siding bands, post bases, chairs, stepping stones,
+ *   roof ribs, cables, hedges, garage panel grooves).
+ */
+(() => {
+  'use strict';
+
+  const _cache = {
+    threeRef: null,
+    geo: null,
+    mat: null,
+  };
+
+  function ensureCache(THREE, baseMAT) {
+    if (_cache.threeRef === THREE && _cache.geo) {
+      return _cache;
+    }
+
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 10);
+    const coneGeo = new THREE.ConeGeometry(1, 1, 8);
+    const shrubGeo = new THREE.DodecahedronGeometry(1, 1);
+    const edgesGeo = new THREE.EdgesGeometry(boxGeo);
+
+    // Normalized unit gabled roof prism: X in [-0.5, 0.5], Y in [0, 1], Z in [-0.5, 0.5]
+    // Ridge runs along X axis by default (rotateY PI/2 for ridge along Z).
+    const gableShape = new THREE.Shape();
+    gableShape.moveTo(-0.5, 0);
+    gableShape.lineTo(0.5, 0);
+    gableShape.lineTo(0, 1);
+    gableShape.closePath();
+    const gableGeo = new THREE.ExtrudeGeometry(gableShape, {
+      depth: 1,
+      bevelEnabled: false,
+      steps: 1,
+    });
+    gableGeo.translate(0, 0, -0.5);
+    gableGeo.rotateY(Math.PI * 0.5);
+    gableGeo.computeVertexNormals();
+
+    // Normalized unit sloped shed roof wedge: X in [-0.5, 0.5], Y in [0, 1], Z in [-0.5, 0.5]
+    // High edge at -Z, low edge at +Z (facing front/ocean).
+    const shedShape = new THREE.Shape();
+    shedShape.moveTo(-0.5, 0);
+    shedShape.lineTo(0.5, 0);
+    shedShape.lineTo(0.5, 1);
+    shedShape.lineTo(-0.5, 0.14);
+    shedShape.closePath();
+    const shedGeo = new THREE.ExtrudeGeometry(shedShape, {
+      depth: 1,
+      bevelEnabled: false,
+      steps: 1,
+    });
+    shedGeo.translate(0, 0, -0.5);
+    shedGeo.rotateY(Math.PI * 0.5);
+    shedGeo.computeVertexNormals();
+
+    const makeStd = (opts) => new THREE.MeshStandardMaterial(opts);
+
+    _cache.threeRef = THREE;
+    _cache.geo = {
+      boxGeo,
+      cylGeo,
+      coneGeo,
+      shrubGeo,
+      edgesGeo,
+      gableGeo,
+      shedGeo,
+    };
+    // Muted grounded Nordic architectural photography palette (aligned with DESLOP_GUIDE)
+    _cache.mat = {
+      roofSlate: baseMAT.roofSlate || makeStd({ color: 0x2b3136, roughness: 0.72, metalness: 0.28 }),
+      sand: baseMAT.sand || makeStd({ color: 0xb8ae9c, roughness: 0.97, metalness: 0.0 }),
+      driftwood: baseMAT.driftwood || makeStd({ color: 0x6b6054, roughness: 0.94, metalness: 0.0 }),
+      driveway: baseMAT.driveway || makeStd({ color: 0x4c4e4f, roughness: 0.9, metalness: 0.02 }),
+      lotGrass: baseMAT.lotGrass || makeStd({ color: 0x455241, roughness: 0.96, metalness: 0.0 }),
+      lineBorder: new THREE.LineBasicMaterial({ color: 0x1f3026, transparent: true, opacity: 0.48 }),
+      hitMat: new THREE.MeshBasicMaterial({ visible: false }),
+      cableMat: baseMAT.darkSteel || makeStd({ color: 0x26292c, roughness: 0.56, metalness: 0.4 }),
+      garageMuted: baseMAT.coping || makeStd({ color: 0xcbc5b9, roughness: 0.85 }),
+      duneGrass: baseMAT.roofGreen || makeStd({ color: 0x3a473a, roughness: 0.96 }),
+      sconceGlow: makeStd({ color: 0xc9b999, emissive: 0x8a6d43, emissiveIntensity: 0.16, roughness: 0.48 }),
+      plinthStone: baseMAT.stone || makeStd({ color: 0x8c877d, roughness: 0.88 }),
+      flashing: baseMAT.darkSteel || makeStd({ color: 0x26292c, roughness: 0.54, metalness: 0.4 }),
+      spandrel: makeStd({ color: 0x343d44, roughness: 0.56, metalness: 0.28 }),
+    };
+
+    return _cache;
+  }
+
+  function makeHelpers(THREE, MAT, G, EM) {
+    function addFastBox(parent, w, h, d, x, y, z, mat, cast = true, receive = true) {
+      const m = new THREE.Mesh(G.boxGeo, mat);
+      m.scale.set(w, h, d);
+      m.position.set(x, y + h * 0.5, z);
+      m.castShadow = cast;
+      m.receiveShadow = receive;
+      parent.add(m);
+      return m;
+    }
+
+    function addCyl(parent, r, h, x, y, z, mat, cast = false, receive = true) {
+      const m = new THREE.Mesh(G.cylGeo, mat);
+      m.scale.set(r, h, r);
+      m.position.set(x, y + h * 0.5, z);
+      m.castShadow = cast;
+      m.receiveShadow = receive;
+      parent.add(m);
+      return m;
+    }
+
+    function addCone(parent, r, h, x, y, z, mat, cast = false, receive = false) {
+      const m = new THREE.Mesh(G.coneGeo, mat);
+      m.scale.set(r, h, r);
+      m.position.set(x, y + h * 0.5, z);
+      m.castShadow = cast;
+      m.receiveShadow = receive;
+      parent.add(m);
+      return m;
+    }
+
+    function addGable(parent, w, h, d, x, y, z, mat, rotY = 0, cast = true, receive = true) {
+      const m = new THREE.Mesh(G.gableGeo, mat);
+      m.scale.set(w, h, d);
+      m.position.set(x, y, z);
+      if (rotY) m.rotation.y = rotY;
+      m.castShadow = cast;
+      m.receiveShadow = receive;
+      parent.add(m);
+      return m;
+    }
+
+    function addShed(parent, w, h, d, x, y, z, mat, rotY = 0, cast = true, receive = true) {
+      const m = new THREE.Mesh(G.shedGeo, mat);
+      m.scale.set(w, h, d);
+      m.position.set(x, y, z);
+      if (rotY) m.rotation.y = rotY;
+      m.castShadow = cast;
+      m.receiveShadow = receive;
+      parent.add(m);
+      return m;
+    }
+
+    function addShrub(parent, x, y, z, r = 0.3, mat = MAT.oak, cast = false) {
+      const m = new THREE.Mesh(G.shrubGeo, mat);
+      m.scale.set(r, r * 0.85, r);
+      m.position.set(x, y + r * 0.52, z);
+      m.castShadow = cast;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    }
+
+    function addHedgeRow(parent, x1, z1, x2, z2, y, count, r, mat) {
+      const matUse = mat || MAT.pineMid;
+      for (let i = 0; i < count; i++) {
+        const t = count === 1 ? 0.5 : i / (count - 1);
+        const hx = x1 + (x2 - x1) * t;
+        const hz = z1 + (z2 - z1) * t;
+        const scaleR = r * (i % 2 === 0 ? 1.0 : 0.88);
+        addShrub(parent, hx, y, hz, scaleR, matUse, false);
+      }
+    }
+
+    // Anti-z-fighting architectural window assembly.
+    // axis: 'z' faces +/-Z (width along X), 'x' faces +/-X (width along Z).
+    // dir: +1 for +Z/+X outer face, -1 for -Z/-X outer face.
+    // Wall face sits at (x, z); backing reveal clears wall by 0.02, glass sits at 0.085,
+    // mullions project +0.035 beyond glass (at 0.12), sill & drip-cap lintel project to 0.16.
+    function addRecessedWindow(parent, w, h, x, y, z, axis, cols, rows, warm = false, dir = 1) {
+      const isZ = axis === 'z';
+      const paneMat = warm ? EM.sconceGlow : MAT.glass;
+      const frameT = 0.055;
+
+      const backOff = dir * 0.05; // depth 0.06 -> spans [0.02, 0.08]
+      const glassOff = dir * 0.095; // depth 0.03 -> spans [0.08, 0.11]
+      const mullOff = dir * 0.132; // depth 0.035 -> spans [0.115, 0.15]
+      const trimOff = dir * 0.11; // depth 0.14 -> spans [0.04, 0.18]
+
+      // Dark backing frame (clear of wall face)
+      addFastBox(
+        parent,
+        isZ ? w + 0.1 : 0.06,
+        h + 0.08,
+        isZ ? 0.06 : w + 0.1,
+        isZ ? x : x + backOff,
+        y - 0.03,
+        isZ ? z + backOff : z,
+        MAT.darkSteel,
+        false,
+        false
+      );
+      // Glazing pane clearly proud of backing
+      addFastBox(
+        parent,
+        isZ ? w : 0.03,
+        h,
+        isZ ? 0.03 : w,
+        isZ ? x : x + glassOff,
+        y,
+        isZ ? z + glassOff : z,
+        paneMat,
+        false,
+        false
+      );
+      // Projecting stone sill
+      addFastBox(
+        parent,
+        isZ ? w + 0.18 : 0.14,
+        0.065,
+        isZ ? 0.14 : w + 0.18,
+        isZ ? x : x + trimOff,
+        y - 0.07,
+        isZ ? z + trimOff : z,
+        MAT.coping,
+        false,
+        true
+      );
+      // Drip-cap lintel above header
+      addFastBox(
+        parent,
+        isZ ? w + 0.18 : 0.15,
+        0.06,
+        isZ ? 0.15 : w + 0.18,
+        isZ ? x : x + trimOff,
+        y + h + 0.025,
+        isZ ? z + trimOff : z,
+        MAT.coping,
+        false,
+        false
+      );
+      // Thin metal drip flashing edge
+      addFastBox(
+        parent,
+        isZ ? w + 0.2 : 0.16,
+        0.025,
+        isZ ? 0.16 : w + 0.2,
+        isZ ? x : x + trimOff,
+        y + h + 0.085,
+        isZ ? z + trimOff : z,
+        EM.flashing,
+        false,
+        false
+      );
+      // Vertical mullions clearly +0.035 in front of glass
+      for (let i = 0; i <= cols; i++) {
+        const off = -w * 0.5 + (w * i) / cols;
+        addFastBox(
+          parent,
+          isZ ? frameT : 0.036,
+          h,
+          isZ ? 0.036 : frameT,
+          isZ ? x + off : x + mullOff,
+          y,
+          isZ ? z + mullOff : z + off,
+          MAT.darkSteel,
+          false,
+          false
+        );
+      }
+      // Horizontal mullions clearly +0.035 in front of glass
+      for (let j = 1; j < rows; j++) {
+        const oy = y + (h * j) / rows;
+        addFastBox(
+          parent,
+          isZ ? w : 0.036,
+          frameT,
+          isZ ? 0.036 : w,
+          isZ ? x : x + mullOff,
+          oy,
+          isZ ? z + mullOff : z,
+          MAT.darkSteel,
+          false,
+          false
+        );
+      }
+    }
+
+    // Exterior warm architectural sconce mounted cleanly proud of wall face
+    function addWallSconce(parent, x, y, z, axis = 'z', dir = 1) {
+      const isZ = axis === 'z';
+      const plateOff = dir * 0.095;
+      const bulbOff = dir * 0.128;
+      addFastBox(
+        parent,
+        isZ ? 0.065 : 0.04,
+        0.16,
+        isZ ? 0.04 : 0.065,
+        isZ ? x : x + plateOff,
+        y,
+        isZ ? z + plateOff : z,
+        MAT.darkSteel,
+        false,
+        false
+      );
+      addFastBox(
+        parent,
+        isZ ? 0.048 : 0.036,
+        0.095,
+        isZ ? 0.036 : 0.048,
+        isZ ? x : x + bulbOff,
+        y + 0.032,
+        isZ ? z + bulbOff : z,
+        EM.sconceGlow,
+        false,
+        false
+      );
+    }
+
+    // Foundation plinth water-table band around massing base
+    function addWaterTable(parent, w, d, x, y, z, h = 0.28) {
+      addFastBox(parent, w + 0.12, h, d + 0.12, x, y, z, EM.plinthStone, true, true);
+      addFastBox(parent, w + 0.18, 0.045, d + 0.18, x, y + h, z, MAT.coping, false, true);
+    }
+
+    // Parapet cap flashing overhanging wall top cleanly
+    function addParapetCap(parent, w, d, x, y, z, h = 0.16) {
+      addFastBox(parent, w + 0.18, h, d + 0.18, x, y, z, EM.flashing, true, true);
+      addFastBox(parent, w + 0.24, 0.04, d + 0.24, x, y + h, z, MAT.coping, false, true);
+    }
+
+    // Horizontal timber siding accent strips offset cleanly from wall face
+    function addSidingBands(parent, w, x, yStart, count, gap, zFace, dir = 1) {
+      const zOff = zFace + dir * 0.045;
+      for (let i = 0; i < count; i++) {
+        addFastBox(parent, w, 0.035, 0.03, x, yStart + i * gap, zOff, MAT.teak, false, false);
+      }
+    }
+
+    function addSteps(parent, x, y, z, width, count, stepH, stepD, dirZ, mat) {
+      for (let i = 0; i < count; i++) {
+        const sz = z + (count - 1 - i) * stepD * dirZ;
+        addFastBox(parent, width, stepH * (i + 1), stepD, x, y, sz, mat, false, true);
+      }
+    }
+
+    function addColumn(parent, x, y, z, h, r, mat, capMat) {
+      const mUse = mat || MAT.coping;
+      const cUse = capMat || MAT.coping;
+      // Steel/stone post base shoe
+      addFastBox(parent, r * 3.0, 0.075, r * 3.0, x, y, z, EM.flashing, false, true);
+      addFastBox(parent, r * 2.6, 0.065, r * 2.6, x, y + 0.075, z, cUse, false, true);
+      addCyl(parent, r, Math.max(0.2, h - 0.21), x, y + 0.14, z, mUse, true, true);
+      addFastBox(parent, r * 2.5, 0.07, r * 2.5, x, y + h - 0.07, z, cUse, false, false);
+    }
+
+    function addCableRailing(parent, x, y, z, length, height, axis) {
+      const isZ = axis === 'z';
+      const posts = Math.max(2, Math.round(length / 1.15) + 1);
+      addFastBox(parent, isZ ? length : 0.055, 0.045, isZ ? 0.055 : length, x, y + height - 0.045, z, MAT.darkSteel, false, false);
+      for (let i = 0; i < posts; i++) {
+        const off = -length * 0.5 + (length * i) / (posts - 1);
+        addFastBox(parent, 0.045, height, 0.045, isZ ? x + off : x, y, isZ ? z : z + off, MAT.darkSteel, false, false);
+      }
+      addFastBox(parent, isZ ? length - 0.08 : 0.022, height - 0.12, isZ ? 0.022 : length - 0.08, x, y + 0.06, z, MAT.glassRail, false, false);
+      for (let c = 1; c <= 2; c++) {
+        const cy = y + (height * c) / 3;
+        addFastBox(parent, isZ ? length : 0.02, 0.014, isZ ? 0.02 : length, x, cy, z, EM.cableMat, false, false);
+      }
+    }
+
+    function addChimney(parent, x, y, z, w, h, d, mat) {
+      addFastBox(parent, w, h, d, x, y, z, mat || MAT.brick, true, true);
+      addFastBox(parent, w + 0.12, 0.09, d + 0.12, x, y + h, z, MAT.coping, false, true);
+      addCyl(parent, 0.065, 0.22, x - w * 0.18, y + h + 0.09, z, MAT.darkSteel, false, false);
+      if (w >= 0.42) {
+        addCyl(parent, 0.065, 0.18, x + w * 0.18, y + h + 0.09, z, MAT.darkSteel, false, false);
+      }
+    }
+
+    function addRoofVent(parent, x, y, z) {
+      addFastBox(parent, 0.24, 0.06, 0.24, x, y, z, EM.flashing, false, false); // curb
+      addFastBox(parent, 0.18, 0.18, 0.18, x, y + 0.06, z, MAT.darkSteel, false, false);
+      addFastBox(parent, 0.26, 0.045, 0.26, x, y + 0.24, z, MAT.champagne, false, false);
+    }
+
+    function addSkylightCurb(parent, w, d, x, y, z) {
+      addFastBox(parent, w + 0.14, 0.12, d + 0.14, x, y, z, EM.flashing, false, true);
+      addFastBox(parent, w, 0.18, d, x, y + 0.12, z, MAT.glass, false, false);
+      addFastBox(parent, w + 0.08, 0.035, 0.045, x, y + 0.3, z, MAT.darkSteel, false, false);
+    }
+
+    function addLoungerLite(parent, x, y, z, rotY = 0) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = rotY;
+      addFastBox(g, 0.34, 0.07, 0.72, 0, 0.07, 0, MAT.teak, false, true);
+      addFastBox(g, 0.3, 0.05, 0.64, 0, 0.14, 0, MAT.fabric, false, false);
+      const back = addFastBox(g, 0.3, 0.05, 0.24, 0, 0.21, -0.23, MAT.fabric, false, false);
+      back.rotation.x = 0.45;
+      parent.add(g);
+    }
+
+    function addUmbrellaLite(parent, x, y, z, rad = 0.72, canopyMat = MAT.fabric) {
+      addCyl(parent, 0.025, 1.25, x, y, z, MAT.darkSteel, false, false);
+      addCone(parent, rad, 0.26, x, y + 1.18, z, canopyMat, true, false);
+    }
+
+    function addPatioSetLite(parent, x, y, z) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      addFastBox(g, 0.54, 0.055, 0.54, 0, 0.3, 0, MAT.teak, false, true);
+      addFastBox(g, 0.07, 0.3, 0.07, 0, 0, 0, MAT.darkSteel, false, false);
+      [[-0.4, 0], [0.4, 0], [0, -0.4], [0, 0.4]].forEach(([cx, cz]) => {
+        addFastBox(g, 0.2, 0.045, 0.2, cx, 0.17, cz, MAT.darkSteel, false, false);
+        addFastBox(g, 0.035, 0.17, 0.035, cx, 0, cz, MAT.darkSteel, false, false);
+      });
+      addUmbrellaLite(g, 0, 0.34, 0, 0.72, MAT.fabric);
+      parent.add(g);
+    }
+
+    function addSteppingStones(parent, x, y, zStart, count, stepGap, w = 0.56, d = 0.32) {
+      for (let i = 0; i < count; i++) {
+        addFastBox(parent, w, 0.045, d, x, y, zStart + i * stepGap, MAT.coping, false, true);
+      }
+    }
+
+    return {
+      addFastBox,
+      addCyl,
+      addCone,
+      addGable,
+      addShed,
+      addShrub,
+      addHedgeRow,
+      addRecessedWindow,
+      addWallSconce,
+      addWaterTable,
+      addParapetCap,
+      addSidingBands,
+      addSteps,
+      addColumn,
+      addCableRailing,
+      addChimney,
+      addRoofVent,
+      addSkylightCurb,
+      addLoungerLite,
+      addUmbrellaLite,
+      addPatioSetLite,
+      addSteppingStones,
+    };
+  }
+
+  // Accurate peak heights for collision-free 360 spiral camera
+  function getPlotHeight(plot) {
+    if (!plot) return 4.0;
+    if (plot.status === 'empty') return 0.9;
+    if (plot.status === 'in-progress') return 6.4;
+
+    const minDim = Math.min(plot.w || 2, plot.h || 2);
+    switch (plot.style) {
+      case 'skyscraper':
+        return minDim >= 3 ? 20.6 : 16.6;
+      case 'tower':
+        return 11.6;
+      case 'beach':
+        return 6.0;
+      case 'house':
+        return 5.5;
+      case 'modern':
+        return 6.4;
+      case 'courtyard':
+        return 5.2;
+      case 'cabin':
+        return 4.2;
+      case 'pavilion':
+        return 4.3;
+      default:
+        return 5.0;
+    }
+  }
+
+  function buildPlot(THREE, ctx, plot) {
+    const { MAT, TILE, gridToWorld, addRoundedShell, craneBooms, pickables } = ctx;
+    const { geo: G, mat: EM } = ensureCache(THREE, MAT);
+    const H = makeHelpers(THREE, MAT, G, EM);
+
+    const g = new THREE.Group();
+    const center = gridToWorld(plot.gx + plot.w * 0.5, plot.gy + plot.h * 0.5);
+    const pw = plot.w * TILE - 0.28;
+    const pd = plot.h * TILE - 0.28;
+    const s = Math.min(pw, pd) / 6.12;
+    g.position.set(center.x, 0, center.z);
+    g.userData.plotId = plot.id;
+
+    // Hitbox scaled to actual building height so clicking skyscrapers works anywhere
+    const hitH = plot.status === 'built' ? Math.max(4.5, getPlotHeight(plot) * 0.92) : plot.status === 'in-progress' ? 5.2 : 0.9;
+    const hit = new THREE.Mesh(G.boxGeo, EM.hitMat);
+    hit.scale.set(pw, hitH, pd);
+    hit.position.y = hitH * 0.5;
+    hit.userData.plotId = plot.id;
+    hit.userData.plotGroupId = plot.id;
+    g.add(hit);
+    if (Array.isArray(pickables)) pickables.push(hit);
+
+    if (plot.status === 'empty') {
+      buildEmptyLot(H, MAT, EM, G, g, pw, pd, plot);
+    } else if (plot.status === 'in-progress') {
+      buildInProgress(THREE, H, MAT, g, pw, pd, craneBooms);
+    } else {
+      switch (plot.style) {
+        case 'house':
+          buildHouse(H, MAT, EM, g, pw, pd, s);
+          break;
+        case 'beach':
+          buildBeachHouse(H, MAT, EM, g, pw, pd, s);
+          break;
+        case 'skyscraper':
+          buildSkyscraper(H, MAT, EM, g, pw, pd, s);
+          break;
+        case 'cabin':
+          buildCabin(H, MAT, EM, g, pw, pd, s);
+          break;
+        case 'courtyard':
+          buildCourtyard(H, MAT, EM, g, pw, pd, s);
+          break;
+        case 'pavilion':
+          buildPavilion(H, MAT, EM, addRoundedShell, g, pw, pd, s);
+          break;
+        case 'tower':
+          buildTower(H, MAT, EM, g, pw, pd, s);
+          break;
+        case 'modern':
+        default:
+          buildModernVilla(H, MAT, EM, g, pw, pd, s);
+          break;
+      }
+    }
+
+    // Tag every mesh inside the plot group so app.js can fade/ghost neighbors during focus
+    g.traverse((obj) => {
+      if (obj.isMesh || obj.isLineSegments) {
+        obj.userData.plotGroupId = plot.id;
+      }
+    });
+
+    return g;
+  }
+
+  // --- Empty lot (district-aware ground surface) ---
+  function buildEmptyLot(H, MAT, EM, G, g, pw, pd, plot) {
+    const isBeach = plot.district === 'beach';
+    const isComm = plot.district === 'commercial';
+    const baseMat = isBeach ? EM.sand : isComm ? MAT.stone : EM.lotGrass;
+    H.addFastBox(g, pw, 0.08, pd, 0, 0, 0, baseMat, false, true);
+
+    const border = new THREE.LineSegments(G.edgesGeo, EM.lineBorder);
+    border.scale.set(pw * 0.88, 0.04, pd * 0.88);
+    border.position.y = 0.14;
+    g.add(border);
+
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => {
+      H.addFastBox(g, 0.075, 0.52, 0.075, sx * pw * 0.43, 0.08, sz * pd * 0.43, MAT.trunk, false, false);
+      H.addFastBox(g, 0.2, 0.11, 0.03, sx * pw * 0.43 + 0.08, 0.48, sz * pd * 0.43, MAT.crane, false, false);
+    });
+    if (isBeach) {
+      H.addShrub(g, -pw * 0.28, 0.08, -pd * 0.24, 0.26, EM.duneGrass, false);
+      H.addShrub(g, pw * 0.26, 0.08, pd * 0.22, 0.22, EM.duneGrass, false);
+    }
+  }
+
+  // --- Active construction site with rotating tower crane ---
+  function buildInProgress(THREE, H, MAT, g, pw, pd, craneBooms) {
+    H.addFastBox(g, pw, 0.1, pd, 0, 0, 0, MAT.dirt, false, true);
+    H.addFastBox(g, pw * 0.84, 0.4, pd * 0.84, 0, 0.08, 0, MAT.stone, true, true);
+
+    for (let i = -2; i <= 2; i++) {
+      H.addFastBox(g, 0.06, 0.45, 0.06, i * pw * 0.2, 0.1, pd * 0.46, MAT.crane, false, false);
+    }
+    H.addFastBox(g, pw * 0.82, 0.045, 0.045, 0, 0.48, pd * 0.46, MAT.crane, false, false);
+
+    const spanX = Math.min(pw * 0.24, 1.35);
+    const spanZ = Math.min(pd * 0.24, 1.35);
+    for (let ix = -1; ix <= 1; ix++) {
+      for (let iz = -1; iz <= 1; iz++) {
+        H.addFastBox(g, 0.13, 2.9, 0.13, ix * spanX - 0.35, 0.48, iz * spanZ - 0.3, MAT.darkSteel, true, true);
+      }
+    }
+    H.addFastBox(g, spanX * 2.25, 0.16, spanZ * 2.25, -0.35, 1.82, -0.3, MAT.whiteConcrete, true, true);
+    H.addFastBox(g, spanX * 2.25, 0.14, spanZ * 2.25, -0.35, 3.22, -0.3, MAT.stone, true, true);
+
+    H.addFastBox(g, 1.05, 0.24, 0.54, pw * 0.24, 0.12, pd * 0.22, MAT.cedar, false, true);
+    H.addFastBox(g, 0.88, 0.22, 0.48, pw * 0.22, 0.36, pd * 0.24, MAT.teak, false, true);
+
+    const craneX = pw * 0.32;
+    const craneZ = -pd * 0.26;
+    H.addFastBox(g, 0.32, 5.4, 0.32, craneX, 0.1, craneZ, MAT.crane, true, true);
+    const boomPivot = new THREE.Group();
+    boomPivot.position.set(craneX, 5.4, craneZ);
+    H.addFastBox(boomPivot, 0.52, 0.48, 0.48, 0, 0, 0, MAT.darkSteel, true, true);
+    H.addFastBox(boomPivot, 4.2, 0.2, 0.22, -1.1, 0.2, 0, MAT.crane, true, false);
+    H.addFastBox(boomPivot, 0.68, 0.42, 0.4, 0.95, 0.08, 0, MAT.stone, false, false);
+    H.addFastBox(boomPivot, 0.035, 1.75, 0.035, -2.65, -1.55, 0, MAT.darkSteel, false, false);
+    g.add(boomPivot);
+    if (Array.isArray(craneBooms)) craneBooms.push(boomPivot);
+  }
+
+  // --- Residential Gabled Family House ("house") ---
+  function buildHouse(H, MAT, EM, g, pw, pd, s) {
+    const k = Math.min(s, 1.18);
+    H.addFastBox(g, pw, 0.12, pd, 0, 0, 0, MAT.lawnBright, false, true);
+
+    const garX = 1.68 * k;
+    const driveD = Math.max(1.5, pd * 0.42);
+    H.addFastBox(g, 1.95 * k, 0.05, driveD, garX, 0.1, pd * 0.5 - driveD * 0.5, EM.driveway, false, true);
+    H.addSteppingStones(g, -0.78 * k, 0.11, 1.25 * k, 4, 0.44 * k, 0.68 * k, 0.28 * k);
+
+    const mainW = 3.25 * k;
+    const mainD = 2.75 * k;
+    const mainX = -0.82 * k;
+    const mainZ = -0.78 * k;
+    const frontFace = mainZ + (mainD - 0.06) * 0.5;
+    const leftFace = mainX - (mainW - 0.06) * 0.5;
+
+    // Foundation plinth water-table band
+    H.addWaterTable(g, mainW - 0.06, mainD - 0.06, mainX, 0.1, mainZ, 0.28);
+    H.addFastBox(g, mainW - 0.06, 2.08, mainD - 0.06, mainX, 0.38, mainZ, MAT.whiteConcrete, true, true);
+
+    // Pitched standing-seam roof with overhanging eaves & fascia gutter
+    const roofH = 1.55 * k;
+    H.addGable(g, mainW + 0.56 * k, roofH, mainD + 0.62 * k, mainX, 2.46, mainZ, EM.roofSlate, 0, true, true);
+    H.addFastBox(g, mainW + 0.6 * k, 0.07, 0.08, mainX, 2.43, mainZ + (mainD + 0.62 * k) * 0.5, EM.flashing, false, false);
+    H.addFastBox(g, mainW + 0.6 * k, 0.07, 0.08, mainX, 2.43, mainZ - (mainD + 0.62 * k) * 0.5, EM.flashing, false, false);
+    // Standing-seam ribs offset cleanly above slope
+    const slopeAng = Math.atan2(roofH, (mainD + 0.62 * k) * 0.5);
+    for (let rx = -1.35; rx <= 1.35; rx += 0.45) {
+      H.addFastBox(g, 0.03, 0.045, (mainD + 0.52 * k) * 0.54, mainX + rx * k, 3.12, mainZ + mainD * 0.27, MAT.darkSteel, false, false).rotation.x = slopeAng;
+      H.addFastBox(g, 0.03, 0.045, (mainD + 0.52 * k) * 0.54, mainX + rx * k, 3.12, mainZ - mainD * 0.27, MAT.darkSteel, false, false).rotation.x = -slopeAng;
+    }
+    H.addChimney(g, mainX - 0.92 * k, 2.52, mainZ - 0.42 * k, 0.48 * k, 1.85 * k, 0.48 * k, MAT.brick);
+    H.addRoofVent(g, mainX + 1.05 * k, 2.95, mainZ - 0.55 * k);
+
+    // Front gable dormer accent
+    const dormZ = mainZ + mainD * 0.24;
+    H.addFastBox(g, 0.92 * k, 0.58 * k, 0.65 * k, mainX, 2.68, dormZ, MAT.whiteConcrete, false, true);
+    H.addGable(g, 1.14 * k, 0.42 * k, 0.8 * k, mainX, 2.68 + 0.58 * k, dormZ, EM.roofSlate, Math.PI * 0.5, false, true);
+    H.addRecessedWindow(g, 0.52 * k, 0.42 * k, mainX, 2.78, dormZ + 0.325 * k, 'z', 2, 1, true, 1);
+
+    // Front porch deck, shed roof, columns with base shoes & steps
+    const porchD = 1.05 * k;
+    const porchZ = mainZ + mainD * 0.5 + porchD * 0.5;
+    H.addFastBox(g, mainW, 0.28, porchD, mainX, 0.1, porchZ, MAT.teak, true, true);
+    H.addShed(g, mainW + 0.3 * k, 0.42 * k, porchD + 0.24 * k, mainX, 1.62 * k, porchZ + 0.04, EM.roofSlate, 0, true, true);
+    for (let i = 0; i < 4; i++) {
+      const cx = mainX - mainW * 0.44 + (mainW * 0.88 * i) / 3;
+      H.addColumn(g, cx, 0.38, porchZ + porchD * 0.39, 1.28 * k, 0.065 * k, MAT.coping, MAT.coping);
+    }
+    H.addSteps(g, mainX, 0.1, porchZ + porchD * 0.5 + 0.16, 1.2 * k, 2, 0.14, 0.2, 1, MAT.stone);
+
+    // Recessed front door + warm flanking sconces
+    H.addFastBox(g, 0.68 * k, 1.24 * k, 0.06, mainX, 0.38, frontFace + 0.04, MAT.darkSteel, false, false);
+    H.addFastBox(g, 0.58 * k, 1.16 * k, 0.05, mainX, 0.38, frontFace + 0.085, MAT.cedar, false, true);
+    H.addFastBox(g, 0.24 * k, 0.3 * k, 0.03, mainX, 1.02 * k, frontFace + 0.12, EM.sconceGlow, false, false);
+    H.addWallSconce(g, mainX - 0.45 * k, 1.06, frontFace, 'z', 1);
+    H.addWallSconce(g, mainX + 0.45 * k, 1.06, frontFace, 'z', 1);
+
+    // Outward-offset recessed windows (zero Z-fighting)
+    H.addRecessedWindow(g, 0.72 * k, 0.88 * k, mainX - 0.92 * k, 0.72, frontFace, 'z', 2, 2, true, 1);
+    H.addRecessedWindow(g, 0.72 * k, 0.88 * k, mainX + 0.92 * k, 0.72, frontFace, 'z', 2, 2, false, 1);
+    H.addRecessedWindow(g, 0.8 * k, 0.66 * k, mainX - 0.92 * k, 1.66, frontFace, 'z', 2, 1, false, 1);
+    H.addRecessedWindow(g, 0.8 * k, 0.66 * k, mainX + 0.92 * k, 1.66, frontFace, 'z', 2, 1, true, 1);
+    H.addRecessedWindow(g, 1.15 * k, 0.92 * k, leftFace, 0.82, mainZ, 'x', 2, 1, false, -1);
+
+    // Attached garage with recessed paneled grooves & sconces
+    const garW = 2.02 * k;
+    const garD = 2.28 * k;
+    const garZ = -0.35 * k;
+    const garFront = garZ + (garD - 0.05) * 0.5;
+    H.addWaterTable(g, garW - 0.05, garD - 0.05, garX, 0.1, garZ, 0.24);
+    H.addFastBox(g, garW - 0.05, 1.48 * k, garD - 0.05, garX, 0.34, garZ, MAT.whiteConcrete, true, true);
+    H.addGable(g, garW + 0.36 * k, 0.78 * k, garD + 0.38 * k, garX, 0.34 + 1.48 * k, garZ, EM.roofSlate, 0, true, true);
+
+    // Dark recessed garage opening + door leaf + horizontal & vertical panel grooves
+    H.addFastBox(g, 1.56 * k, 1.2 * k, 0.05, garX, 0.34, garFront + 0.03, MAT.darkSteel, false, false);
+    H.addFastBox(g, 1.46 * k, 1.14 * k, 0.05, garX, 0.34, garFront + 0.08, EM.garageMuted, false, true);
+    for (let r = 1; r <= 3; r++) {
+      H.addFastBox(g, 1.42 * k, 0.025, 0.025, garX, 0.34 + r * 0.28 * k, garFront + 0.115, MAT.stone, false, false);
+    }
+    for (let ci = -1; ci <= 1; ci += 2) {
+      H.addFastBox(g, 0.025, 1.08 * k, 0.025, garX + ci * 0.36 * k, 0.37, garFront + 0.115, MAT.stone, false, false);
+    }
+    H.addWallSconce(g, garX - 0.88 * k, 1.05 * k, garFront, 'z', 1);
+    H.addWallSconce(g, garX + 0.88 * k, 1.05 * k, garFront, 'z', 1);
+
+    // Landscaped front hedges & layered corner shrubs
+    H.addHedgeRow(g, -2.35 * k, 1.32 * k, -1.2 * k, 1.32 * k, 0.12, 4, 0.26 * k, MAT.pineMid);
+    H.addHedgeRow(g, -0.35 * k, 1.32 * k, 0.48 * k, 1.32 * k, 0.12, 3, 0.24 * k, MAT.pineMid);
+    H.addShrub(g, -2.35 * k, 0.12, -1.95 * k, 0.42 * k, MAT.oak, false);
+    H.addShrub(g, 2.38 * k, 0.12, -1.78 * k, 0.36 * k, MAT.pineDark, false);
+  }
+
+  // --- Coastal Stilted Beach House ("beach") ---
+  function buildBeachHouse(H, MAT, EM, g, pw, pd, s) {
+    const k = Math.min(s, 1.18);
+    H.addFastBox(g, pw, 0.14, pd, 0, 0, 0, EM.sand, false, true);
+    H.addShrub(g, -pw * 0.28, -0.25, -pd * 0.2, 1.25 * k, EM.sand, false);
+    H.addShrub(g, pw * 0.24, -0.3, -pd * 0.16, 1.05 * k, EM.sand, false);
+    H.addShrub(g, -pw * 0.34, 0.12, pd * 0.28, 0.36 * k, EM.duneGrass, false);
+    H.addShrub(g, -pw * 0.22, 0.12, pd * 0.34, 0.28 * k, EM.duneGrass, false);
+    H.addShrub(g, pw * 0.32, 0.12, -pd * 0.28, 0.32 * k, EM.duneGrass, false);
+
+    // Weathered timber pilings with concrete footing collars
+    const deckY = 1.48 * k;
+    const deckW = pw * 0.86;
+    const deckD = pd * 0.78;
+    const pileXs = [-deckW * 0.42, -deckW * 0.14, deckW * 0.14, deckW * 0.42];
+    const pileZs = [-deckD * 0.38, 0, deckD * 0.38];
+    pileXs.forEach((px) => {
+      pileZs.forEach((pz) => {
+        H.addFastBox(g, 0.3 * k, 0.14, 0.3 * k, px, 0.08, pz, EM.plinthStone, false, true);
+        H.addCyl(g, 0.115 * k, deckY, px, 0.16, pz, EM.driftwood, true, true);
+      });
+    });
+    H.addFastBox(g, deckW - 0.18, 0.14, 0.16, 0, deckY - 0.16, -deckD * 0.38, EM.driftwood, false, true);
+    H.addFastBox(g, deckW - 0.18, 0.14, 0.16, 0, deckY - 0.16, deckD * 0.38, EM.driftwood, false, true);
+
+    H.addFastBox(g, deckW, 0.16, deckD, 0, deckY, 0, MAT.teak, true, true);
+    H.addFastBox(g, deckW + 0.08, 0.045, deckD + 0.08, 0, deckY + 0.13, 0, EM.flashing, false, false);
+
+    H.addCableRailing(g, 0, deckY + 0.16, deckD * 0.5 - 0.05, deckW - 0.06, 0.52, 'z');
+    H.addCableRailing(g, -deckW * 0.5 + 0.05, deckY + 0.16, 0, deckD - 0.06, 0.52, 'x');
+    H.addCableRailing(g, deckW * 0.5 - 0.05, deckY + 0.16, 0, deckD - 0.06, 0.52, 'x');
+
+    // Wooden beach staircase
+    const stairX = -deckW * 0.24;
+    const stepCount = 6;
+    for (let i = 0; i < stepCount; i++) {
+      const t = i / (stepCount - 1);
+      const sy = 0.16 + t * (deckY - 0.16);
+      const sz = deckD * 0.5 + 0.85 * k * (1 - t);
+      H.addFastBox(g, 0.92 * k, 0.06, 0.24 * k, stairX, sy, sz, MAT.cedar, false, true);
+    }
+    const railLen = Math.hypot(deckY, 0.9 * k);
+    const railAng = Math.atan2(deckY, 0.9 * k);
+    [-0.46 * k, 0.46 * k].forEach((ox) => {
+      const sr = H.addFastBox(g, 0.05, 0.05, railLen, stairX + ox, deckY * 0.5 + 0.42, deckD * 0.5 + 0.44 * k, EM.driftwood, false, false);
+      sr.rotation.x = railAng;
+    });
+
+    // Coastal cabin body with horizontal timber siding accent bands
+    const bodyW = deckW * 0.8;
+    const bodyD = deckD * 0.56;
+    const bodyZ = -deckD * 0.14;
+    const bodyH = 2.05 * k;
+    H.addFastBox(g, bodyW, bodyH, bodyD, 0, deckY + 0.16, bodyZ, MAT.cedar, true, true);
+    // Horizontal siding accent bands on front and rear walls
+    H.addSidingBands(g, bodyW - 0.06, 0, deckY + 0.42, 4, 0.42 * k, bodyZ - bodyD * 0.5, -1);
+    [-1, 1].forEach((sx) => {
+      H.addFastBox(g, 0.13, bodyH, bodyD + 0.08, sx * (bodyW * 0.5 - 0.02), deckY + 0.16, bodyZ, MAT.coping, false, false);
+    });
+
+    // Wide oceanfront sliding glass wall + side clerestory windows (correct outward dir)
+    H.addRecessedWindow(g, bodyW * 0.82, bodyH * 0.76, 0, deckY + 0.3, bodyZ + bodyD * 0.5, 'z', 4, 1, true, 1);
+    H.addRecessedWindow(g, bodyD * 0.64, bodyH * 0.6, bodyW * 0.5, deckY + 0.46, bodyZ, 'x', 2, 1, false, 1);
+    H.addRecessedWindow(g, bodyD * 0.64, bodyH * 0.6, -bodyW * 0.5, deckY + 0.46, bodyZ, 'x', 2, 1, true, -1);
+    H.addWallSconce(g, -bodyW * 0.46, deckY + 1.15, bodyZ + bodyD * 0.5, 'z', 1);
+    H.addWallSconce(g, bodyW * 0.46, deckY + 1.15, bodyZ + bodyD * 0.5, 'z', 1);
+
+    // Sloped coastal shed roof with overhanging fascia & steel stove flue
+    const roofW = deckW * 0.96;
+    const roofD = deckD * 0.92;
+    H.addShed(g, roofW, 0.95 * k, roofD, 0, deckY + 0.16 + bodyH, bodyZ + 0.45 * k, EM.roofSlate, 0, true, true);
+    H.addFastBox(g, roofW + 0.06, 0.07, 0.08, 0, deckY + 0.14 + bodyH, bodyZ + 0.45 * k + roofD * 0.5, EM.flashing, false, false);
+    H.addFastBox(g, bodyW * 0.8, 0.035, 0.16, 0, deckY + 0.12 + bodyH, bodyZ + bodyD * 0.5 + 0.3, EM.sconceGlow, false, false);
+    H.addCyl(g, 0.075, 0.85, bodyW * 0.32, deckY + 0.16 + bodyH + 0.55, bodyZ - bodyD * 0.22, MAT.darkSteel, false, false);
+
+    H.addLoungerLite(g, 1.35 * k, deckY + 0.16, deckD * 0.28, -0.18);
+    H.addLoungerLite(g, 0.72 * k, deckY + 0.16, deckD * 0.28, -0.12);
+    H.addUmbrellaLite(g, 1.05 * k, deckY + 0.16, deckD * 0.2, 0.78 * k, MAT.fabric);
+    H.addLoungerLite(g, -1.25 * k, deckY + 0.16, deckD * 0.26, 0.18);
+  }
+
+  // --- Commercial Landmark Skyscraper ("skyscraper") ---
+  function buildSkyscraper(H, MAT, EM, g, pw, pd, s) {
+    const k = Math.min(s, 1.35);
+    H.addFastBox(g, pw * 0.98, 0.2, pd * 0.98, 0, 0, 0, EM.plinthStone, false, true);
+    const podW = pw * 0.9;
+    const podD = pd * 0.88;
+    const podH = 2.05 * k;
+    H.addWaterTable(g, podW, podD, 0, 0.2, 0, 0.28);
+    H.addFastBox(g, podW, podH, podD, 0, 0.2, 0, MAT.stone, true, true);
+    H.addParapetCap(g, podW, podD, 0, 0.2 + podH, 0, 0.14);
+
+    // Double-height glass arcade & cantilevered canopy
+    H.addRecessedWindow(g, podW * 0.72, podH * 0.74, 0, 0.38, podD * 0.5, 'z', 6, 2, true, 1);
+    H.addRecessedWindow(g, podD * 0.62, podH * 0.72, podW * 0.5, 0.38, 0, 'x', 4, 2, false, 1);
+    H.addFastBox(g, podW * 0.56, 0.11, 1.05, 0, 1.55 * k, podD * 0.5 + 0.54, EM.flashing, true, false);
+    [-1, 1].forEach((sx) => {
+      H.addColumn(g, sx * podW * 0.24, 0.2, podD * 0.5 + 0.88, 1.35 * k, 0.08, MAT.champagne, MAT.darkSteel);
+    });
+
+    const y1 = 0.2 + podH + 0.18;
+    H.addFastBox(g, podW * 0.88, 0.12, podD * 0.86, 0, y1, 0, MAT.roofGreen, false, true);
+    H.addCableRailing(g, 0, y1 + 0.12, podD * 0.42, podW * 0.86, 0.32, 'z');
+    H.addShrub(g, -podW * 0.34, y1 + 0.12, podD * 0.32, 0.32, MAT.oak, false);
+    H.addShrub(g, podW * 0.34, y1 + 0.12, podD * 0.32, 0.28, MAT.pineMid, false);
+
+    // Tier 1: Lower curtain-wall shaft with clearly offset spandrel panels & champagne fins
+    const t1W = pw * 0.68;
+    const t1D = pd * 0.66;
+    const t1H = 5.4 * k;
+    H.addFastBox(g, t1W, t1H, t1D, 0, y1 + 0.1, -0.1, MAT.glass, true, true);
+    const floors1 = 6;
+    for (let i = 1; i <= floors1; i++) {
+      const fy = y1 + 0.1 + (t1H * i) / floors1;
+      // Spandrel panel clears glass by +0.08 on every side
+      H.addFastBox(g, t1W + 0.16, 0.18, t1D + 0.16, 0, fy - 0.09, -0.1, EM.spandrel, false, false);
+      H.addFastBox(g, t1W + 0.22, 0.05, t1D + 0.22, 0, fy + 0.09, -0.1, MAT.coping, false, false);
+    }
+    for (let fi = -2; fi <= 2; fi++) {
+      const fx = (fi / 2) * (t1W * 0.42);
+      // Vertical champagne fins sit +0.13 clear of glass
+      H.addFastBox(g, 0.075, t1H, 0.1, fx, y1 + 0.1, -0.1 + t1D * 0.5 + 0.13, MAT.champagne, false, false);
+      H.addFastBox(g, 0.075, t1H, 0.1, fx, y1 + 0.1, -0.1 - t1D * 0.5 - 0.13, MAT.champagne, false, false);
+    }
+
+    // Tier 2: Tapered setback shaft
+    const y2 = y1 + 0.1 + t1H;
+    H.addFastBox(g, t1W * 0.94, 0.12, t1D * 0.94, 0, y2, -0.1, MAT.lawnBright, false, true);
+    H.addShrub(g, -t1W * 0.38, y2 + 0.12, t1D * 0.34, 0.24, MAT.pineMid, false);
+    H.addShrub(g, t1W * 0.38, y2 + 0.12, t1D * 0.34, 0.24, MAT.oak, false);
+
+    const t2W = t1W * 0.78;
+    const t2D = t1D * 0.78;
+    const t2H = 3.8 * k;
+    H.addFastBox(g, t2W, t2H, t2D, 0, y2 + 0.1, -0.1, MAT.glass, true, true);
+    for (let i = 1; i <= 4; i++) {
+      const fy = y2 + 0.1 + (t2H * i) / 4;
+      H.addFastBox(g, t2W + 0.15, 0.16, t2D + 0.15, 0, fy - 0.08, -0.1, EM.spandrel, false, false);
+      H.addFastBox(g, t2W + 0.2, 0.045, t2D + 0.2, 0, fy + 0.08, -0.1, MAT.coping, false, false);
+    }
+    for (let fi = -1; fi <= 1; fi++) {
+      const fx = fi * (t2W * 0.34);
+      H.addFastBox(g, 0.07, t2H, 0.09, fx, y2 + 0.1, -0.1 + t2D * 0.5 + 0.12, MAT.champagne, false, false);
+      H.addFastBox(g, 0.07, t2H, 0.09, fx, y2 + 0.1, -0.1 - t2D * 0.5 - 0.12, MAT.champagne, false, false);
+    }
+
+    // Mechanical crown with parapet cap, warm band, vents & spire
+    const y3 = y2 + 0.1 + t2H;
+    const crownW = t2W * 0.76;
+    const crownD = t2D * 0.76;
+    H.addFastBox(g, crownW, 0.72 * k, crownD, 0, y3, -0.1, MAT.darkSteel, true, true);
+    H.addFastBox(g, crownW + 0.12, 0.16 * k, crownD + 0.12, 0, y3 + 0.42 * k, -0.1, EM.sconceGlow, false, false);
+    H.addParapetCap(g, crownW, crownD, 0, y3 + 0.72 * k, -0.1, 0.08);
+    const spireBaseY = y3 + 0.72 * k + 0.12;
+    H.addCone(g, 0.18, 2.35 * k, 0, spireBaseY, -0.1, MAT.champagne, false, false);
+    H.addFastBox(g, 0.07, 0.07, 0.07, 0, spireBaseY + 2.3 * k, -0.1, EM.sconceGlow, false, false);
+  }
+
+  // --- Upgraded Cabin ("cabin") ---
+  function buildCabin(H, MAT, EM, g, pw, pd, s) {
+    const k = Math.min(s, 1.15);
+    H.addFastBox(g, pw, 0.14, pd, 0, 0, 0, MAT.stone, false, true);
+    H.addFastBox(g, pw * 0.92, 0.18, pd * 0.46, 0, 0.06, pd * 0.24, MAT.water, false, true);
+    H.addFastBox(g, 1.6 * k, 0.1, 0.45 * k, 0, 0.1, pd * 0.06, MAT.coping, false, true);
+
+    // Support piers with steel post bases
+    [-2.05, -0.68, 0.68, 2.05].forEach((px) => {
+      H.addFastBox(g, 0.24, 0.12, 0.24, px * k, 0, 0.28 * k, EM.plinthStone, false, true);
+      H.addFastBox(g, 0.16, 0.46, 0.16, px * k, 0.1, 0.28 * k, MAT.darkSteel, true, true);
+      H.addFastBox(g, 0.24, 0.12, 0.24, px * k, 0, 1.15 * k, EM.plinthStone, false, true);
+      H.addFastBox(g, 0.16, 0.46, 0.16, px * k, 0.1, 1.15 * k, MAT.darkSteel, true, true);
+    });
+    H.addFastBox(g, pw * 0.9, 0.18, 1.7 * k, 0, 0.36, 0.55 * k, MAT.teak, true, true);
+    H.addCableRailing(g, 0, 0.54, 1.36 * k, pw * 0.88, 0.46, 'z');
+    H.addLoungerLite(g, -1.72 * k, 0.54, 0.84 * k, 0.2);
+    H.addLoungerLite(g, -1.16 * k, 0.54, 0.84 * k, 0.12);
+    H.addPatioSetLite(g, 1.3 * k, 0.54, 0.86 * k);
+    H.addSteppingStones(g, -0.05, 0.14, -2.55 * k, 3, 0.52 * k, 0.55 * k, 0.32 * k);
+
+    // Left cedar volume + siding bands + parapet flashing + green roof + chimney
+    const lW = 2.45 * k;
+    const lD = 2.2 * k;
+    const lX = -1.35 * k;
+    const lZ = -1.15 * k;
+    H.addWaterTable(g, lW, lD, lX, 0.36, lZ, 0.22);
+    H.addFastBox(g, lW, 1.75 * k, lD, lX, 0.46, lZ, MAT.cedar, true, true);
+    H.addSidingBands(g, lW - 0.08, lX, 0.72, 3, 0.46 * k, lZ - lD * 0.5, -1);
+    H.addParapetCap(g, lW + 0.12, lD + 0.12, lX, 0.46 + 1.75 * k, lZ, 0.18);
+    H.addFastBox(g, 2.25 * k, 0.12, 2.0 * k, lX, 0.68 + 1.75 * k, lZ, MAT.roofGreen, false, true);
+    H.addChimney(g, -2.05 * k, 0.8 + 1.75 * k, -1.55 * k, 0.36 * k, 0.72 * k, 0.36 * k, MAT.darkSteel);
+    H.addRecessedWindow(g, 1.88 * k, 1.24 * k, lX, 0.74, lZ + lD * 0.5, 'z', 3, 1, false, 1);
+
+    // Right taller cedar volume + skylight curb + warm soffit glow + sconce + louvers
+    const rW = 2.55 * k;
+    const rD = 2.35 * k;
+    const rX = 1.32 * k;
+    const rZ = -1.08 * k;
+    H.addWaterTable(g, rW, rD, rX, 0.36, rZ, 0.22);
+    H.addFastBox(g, rW, 2.52 * k, rD, rX, 0.46, rZ, MAT.cedar, true, true);
+    H.addParapetCap(g, rW + 0.14, rD + 0.14, rX, 0.46 + 2.52 * k, rZ, 0.2);
+    H.addFastBox(g, 2.35 * k, 0.12, 2.15 * k, rX, 0.7 + 2.52 * k, rZ, MAT.lawnBright, false, true);
+    H.addSkylightCurb(g, 0.8 * k, 0.8 * k, rX - 0.35 * k, 0.8 + 2.52 * k, rZ - 0.25 * k);
+    H.addFastBox(g, 2.3 * k, 0.035, 0.16, rX, 0.44 + 2.52 * k, rZ + rD * 0.5 + 0.16, EM.sconceGlow, false, false);
+    H.addColumn(g, 2.56 * k, 0.54, rZ + rD * 0.5 + 0.14, 2.42 * k, 0.055, MAT.darkSteel, MAT.darkSteel);
+    H.addRecessedWindow(g, 1.98 * k, 1.82 * k, rX, 0.74, rZ + rD * 0.5, 'z', 3, 2, true, 1);
+    H.addWallSconce(g, rX - 1.12 * k, 1.15, rZ + rD * 0.5, 'z', 1);
+    for (let lx = 0.3; lx <= 2.35; lx += 0.3) {
+      H.addFastBox(g, 0.05, 0.88 * k, 0.11, lx * k, 2.08 * k, rZ + rD * 0.5 + 0.19, MAT.teak, false, false);
+    }
+
+    H.addHedgeRow(g, -2.5 * k, -2.25 * k, -1.1 * k, -2.25 * k, 0.14, 3, 0.28 * k, MAT.pineMid);
+    H.addShrub(g, 2.48 * k, 0.14, -2.28 * k, 0.34 * k, MAT.oak, false);
+  }
+
+  // --- Upgraded Courtyard Residence ("courtyard") ---
+  function buildCourtyard(H, MAT, EM, g, pw, pd, s) {
+    const k = Math.min(s, 1.15);
+    H.addFastBox(g, pw, 0.14, pd, 0, 0, 0, MAT.stone, false, true);
+    H.addFastBox(g, pw * 0.86, 0.12, pd * 0.84, 0, 0.1, 0, MAT.teak, false, true);
+    H.addFastBox(g, 1.6 * k, 0.04, 1.2 * k, 1.9 * k, 0.12, 2.35 * k, EM.driveway, false, true);
+    H.addSteppingStones(g, -0.35 * k, 0.16, 1.85 * k, 3, 0.42 * k, 0.56 * k, 0.28 * k);
+
+    H.addFastBox(g, 2.9 * k, 0.18, 1.46 * k, 0.65 * k, 0.1, 1.32 * k, MAT.coping, false, true);
+    H.addFastBox(g, 2.6 * k, 0.19, 1.16 * k, 0.65 * k, 0.1, 1.32 * k, MAT.poolWater, false, true);
+    H.addLoungerLite(g, 1.42 * k, 0.22, 0.22 * k, -0.3);
+    H.addLoungerLite(g, 0.84 * k, 0.22, 0.22 * k, -0.3);
+    H.addPatioSetLite(g, -0.05, 0.22, 0.06);
+
+    // Main brick wing + water table + parapet cap + chimney
+    const mW = 5.0 * k;
+    const mD = 1.72 * k;
+    const mZ = -1.52 * k;
+    H.addWaterTable(g, mW, mD, 0, 0.1, mZ, 0.24);
+    H.addFastBox(g, mW, 2.3 * k, mD, 0, 0.2, mZ, MAT.brick, true, true);
+    H.addParapetCap(g, mW, mD, 0, 0.2 + 2.3 * k, mZ, 0.16);
+    H.addFastBox(g, 4.68 * k, 0.12, 1.42 * k, 0, 0.4 + 2.3 * k, mZ, MAT.roofGreen, false, true);
+    H.addChimney(g, 1.9 * k, 0.48 + 2.3 * k, -1.68 * k, 0.4 * k, 0.9 * k, 0.4 * k, MAT.brick);
+
+    // Upper cantilevered timber loft + vent
+    const uX = -1.18 * k;
+    const uZ = -1.48 * k;
+    H.addFastBox(g, 2.2 * k, 1.38 * k, 1.5 * k, uX, 0.4 + 2.3 * k, uZ, MAT.cedar, true, true);
+    H.addParapetCap(g, 2.2 * k, 1.5 * k, uX, 0.4 + 3.68 * k, uZ, 0.12);
+    H.addRecessedWindow(g, 1.66 * k, 0.92 * k, uX, 0.6 + 2.3 * k, uZ + 0.75 * k, 'z', 2, 1, true, 1);
+    H.addRoofVent(g, -0.35 * k, 0.56 + 3.68 * k, -1.62 * k);
+
+    // West brick wing + water table + parapet cap
+    const wX = -1.7 * k;
+    const wW = 1.65 * k;
+    const wD = 3.0 * k;
+    const wZ = 0.72 * k;
+    H.addWaterTable(g, wW, wD, wX, 0.1, wZ, 0.24);
+    H.addFastBox(g, wW, 1.9 * k, wD, wX, 0.2, wZ, MAT.brick, true, true);
+    H.addParapetCap(g, wW, wD, wX, 0.2 + 1.9 * k, wZ, 0.14);
+
+    // Stepped teak pergola & steel columns
+    for (let pz = -0.32; pz <= 0.46; pz += 0.26) {
+      H.addFastBox(g, 2.05 * k, 0.08, 0.075, -0.05, 1.94 * k, pz * k, MAT.teak, false, false);
+    }
+    H.addColumn(g, 0.94 * k, 0.22, -0.3 * k, 1.74 * k, 0.055, MAT.darkSteel, MAT.darkSteel);
+    H.addColumn(g, 0.94 * k, 0.22, 0.44 * k, 1.74 * k, 0.055, MAT.darkSteel, MAT.darkSteel);
+
+    // Recessed mullion glazing offset cleanly off brick faces
+    H.addRecessedWindow(g, 3.65 * k, 1.46 * k, 0.28 * k, 0.48, mZ + mD * 0.5, 'z', 4, 1, false, 1);
+    H.addRecessedWindow(g, 2.0 * k, 1.24 * k, wX + wW * 0.5, 0.46, wZ, 'x', 2, 1, true, 1);
+    H.addWallSconce(g, 2.22 * k, 1.12, mZ + mD * 0.5, 'z', 1);
+
+    H.addHedgeRow(g, 1.55 * k, -0.52 * k, 2.45 * k, -0.52 * k, 0.22, 3, 0.26 * k, MAT.oak);
+    H.addShrub(g, -2.2 * k, 0.22, 2.3 * k, 0.34 * k, MAT.pineMid, false);
+  }
+
+  // --- Upgraded Curved Glass Pavilion ("pavilion") ---
+  function buildPavilion(H, MAT, EM, addRoundedShell, g, pw, pd, s) {
+    const k = Math.min(s, 1.15);
+    H.addFastBox(g, pw, 0.14, pd, 0, 0, 0, MAT.roofGreen, false, true);
+    H.addFastBox(g, pw * 0.56, 0.16, pd * 0.34, 0, 0.08, pd * 0.31, MAT.coping, false, true);
+    H.addSteppingStones(g, 0, 0.14, pd * 0.44, 2, 0.32, 0.72 * k, 0.28 * k);
+
+    const shell = (w, h, d, r, x, y, z, mat) => {
+      if (typeof addRoundedShell === 'function') {
+        addRoundedShell(g, w, h, d, r, x, y, z, mat);
+      } else {
+        H.addFastBox(g, w, h, d, x, y, z, mat, true, true);
+      }
+    };
+
+    shell(2.45 * k, 2.15 * k, 4.1 * k, 0.62 * k, -1.26 * k, 0.14, -0.35 * k, MAT.whiteConcrete);
+    shell(2.62 * k, 0.18, 4.28 * k, 0.66 * k, -1.26 * k, 0.14 + 2.15 * k, -0.35 * k, MAT.coping);
+    shell(1.96 * k, 0.14, 3.55 * k, 0.5 * k, -1.26 * k, 0.32 + 2.15 * k, -0.35 * k, MAT.lawnBright);
+
+    H.addSkylightCurb(g, 0.88 * k, 1.72 * k, -1.26 * k, 0.46 + 2.15 * k, -0.35 * k);
+    H.addRoofVent(g, -1.85 * k, 0.46 + 2.15 * k, -1.45 * k);
+    H.addRecessedWindow(g, 2.85 * k, 1.54 * k, -0.02 * k, 0.42, -0.35 * k, 'x', 4, 2, true, 1);
+
+    shell(2.3 * k, 3.1 * k, 3.3 * k, 0.62 * k, 1.36 * k, 0.14, -0.68 * k, MAT.whiteConcrete);
+    shell(2.46 * k, 0.18, 3.48 * k, 0.66 * k, 1.36 * k, 0.14 + 3.1 * k, -0.68 * k, MAT.coping);
+    H.addRecessedWindow(g, 1.68 * k, 2.28 * k, 1.36 * k, 0.48, 0.98 * k, 'z', 3, 2, false, 1);
+
+    // Vertical oak louvers clearly proud of shell glazing
+    for (let lx = -0.78; lx <= 0.78; lx += 0.26) {
+      H.addFastBox(g, 0.055, 2.32 * k, 0.14, 1.36 * k + lx * k, 0.48, 1.2 * k, MAT.cedar, false, false);
+    }
+
+    // Entry porch canopy, columns & warm sconce
+    H.addFastBox(g, 1.68 * k, 0.1, 0.88 * k, 0, 1.85 * k, 1.38 * k, EM.flashing, true, false);
+    H.addColumn(g, -0.72 * k, 0.24, 1.7 * k, 1.62 * k, 0.05, MAT.champagne, MAT.darkSteel);
+    H.addColumn(g, 0.72 * k, 0.24, 1.7 * k, 1.62 * k, 0.05, MAT.champagne, MAT.darkSteel);
+    H.addWallSconce(g, -0.85 * k, 1.05, 1.02 * k, 'z', 1);
+
+    H.addHedgeRow(g, -2.5 * k, 1.85 * k, -1.65 * k, 1.85 * k, 0.14, 3, 0.26 * k, MAT.pineMid);
+    H.addHedgeRow(g, 1.65 * k, 1.85 * k, 2.5 * k, 1.85 * k, 0.14, 3, 0.28 * k, MAT.oak);
+  }
+
+  // --- Upgraded Atrium Commons Tower ("tower") ---
+  function buildTower(H, MAT, EM, g, pw, pd, s) {
+    H.addWaterTable(g, pw * 0.96, pd * 0.92, 0, 0, 0, 0.28);
+    H.addFastBox(g, pw * 0.96, 1.35, pd * 0.92, 0, 0, 0, MAT.stone, true, true);
+    H.addParapetCap(g, pw * 0.96, pd * 0.92, 0, 1.35, 0, 0.12);
+    H.addFastBox(g, pw * 0.88, 0.14, pd * 0.84, 0, 1.35, 0, MAT.roofGreen, false, true);
+
+    H.addRecessedWindow(g, pw * 0.62, 1.02, 0, 0.22, pd * 0.46, 'z', 5, 1, true, 1);
+    H.addFastBox(g, pw * 0.48, 0.1, 0.95, 0, 1.08, pd * 0.58, EM.flashing, true, false);
+    H.addColumn(g, -pw * 0.21, 0.04, pd * 0.58 + 0.34, 1.05, 0.065, MAT.champagne, MAT.darkSteel);
+    H.addColumn(g, pw * 0.21, 0.04, pd * 0.58 + 0.34, 1.05, 0.065, MAT.champagne, MAT.darkSteel);
+
+    const tw = pw * 0.64;
+    const td = pd * 0.64;
+    H.addFastBox(g, tw, 6.6, td, 0, 1.35, -0.2, MAT.glass, true, true);
+
+    // Offset spandrel slabs & balcony rails (zero coplanar overlap)
+    for (let fy = 2.15; fy <= 7.8; fy += 1.1) {
+      H.addFastBox(g, tw + 0.48, 0.18, td + 0.48, 0, fy, -0.2, MAT.coping, false, true);
+      H.addFastBox(g, tw + 0.42, 0.28, 0.04, 0, fy + 0.18, -0.2 + td * 0.5 + 0.22, MAT.glassRail, false, false);
+      H.addFastBox(g, 0.04, 0.28, td + 0.42, tw * 0.5 + 0.22, fy + 0.18, -0.2, MAT.glassRail, false, false);
+    }
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => {
+      H.addFastBox(g, 0.34, 6.75, 0.34, sx * tw * 0.5, 1.35, -0.2 + sz * td * 0.5, MAT.stone, true, true);
+    });
+    // Vertical champagne fins clearly +0.12 beyond glass
+    for (let fx = -1.2; fx <= 1.2; fx += 0.8) {
+      H.addFastBox(g, 0.075, 6.55, 0.1, fx * Math.min(s, 1.25), 1.4, -0.2 + td * 0.5 + 0.12, MAT.champagne, false, false);
+    }
+
+    // Setback penthouse + parapet cap + rooftop shrubs + mechanical crown
+    const pW = tw * 0.7;
+    const pD = td * 0.7;
+    H.addFastBox(g, pW, 1.3, pD, 0, 7.95, -0.2, MAT.whiteConcrete, true, true);
+    H.addParapetCap(g, pW, pD, 0, 9.25, -0.2, 0.12);
+    H.addRecessedWindow(g, tw * 0.56, 0.9, 0, 8.12, -0.2 + pD * 0.5, 'z', 3, 1, true, 1);
+    H.addFastBox(g, tw * 0.62, 0.12, td * 0.62, 0, 9.3, -0.2, MAT.roofGreen, false, true);
+    H.addFastBox(g, tw * 0.34, 0.65, td * 0.34, -0.2, 9.42, -0.35, MAT.darkSteel, true, true);
+    H.addRoofVent(g, 0.45, 9.42, -0.35);
+    H.addCyl(g, 0.035, 1.4, 0.6, 9.42, -0.35, MAT.darkSteel, false, false);
+
+    H.addShrub(g, -tw * 0.58, 1.49, td * 0.42, 0.34, MAT.oak, false);
+    H.addShrub(g, tw * 0.58, 1.49, td * 0.42, 0.32, MAT.pineMid, false);
+  }
+
+  // --- Upgraded Terraced Stone Villa ("modern") ---
+  function buildModernVilla(H, MAT, EM, g, pw, pd, s) {
+    const k = Math.min(s, 1.15);
+    H.addFastBox(g, pw, 0.14, pd, 0, 0, 0, MAT.stone, false, true);
+    H.addFastBox(g, 1.55 * k, 0.04, 1.15 * k, 1.95 * k, 0.12, -pd * 0.38, EM.driveway, false, true);
+    H.addSteppingStones(g, -0.2, 0.16, 0.95 * k, 3, 0.44 * k, 0.64 * k, 0.28 * k);
+
+    H.addFastBox(g, pw * 0.9, 0.2, pd * 0.27, 0, 0.08, pd * 0.33, MAT.coping, false, true);
+    H.addFastBox(g, pw * 0.84, 0.21, pd * 0.22, 0, 0.08, pd * 0.34, MAT.poolWater, false, true);
+    H.addLoungerLite(g, 1.48 * k, 0.16, 1.55 * k, 0);
+    H.addLoungerLite(g, 0.92 * k, 0.16, 1.55 * k, 0);
+    H.addUmbrellaLite(g, 1.2 * k, 0.16, 1.15 * k, 0.68 * k, MAT.fabric);
+
+    // Lower terraced stone volume + water table + parapet cap + green roof
+    const bW = 5.0 * k;
+    const bD = 3.65 * k;
+    const bZ = -1.58 * k;
+    H.addWaterTable(g, bW, bD, 0, 0.08, bZ, 0.24);
+    H.addFastBox(g, bW, 2.25 * k, bD, 0, 0.14, bZ, MAT.stone, true, true);
+    H.addParapetCap(g, bW, bD, 0, 0.14 + 2.25 * k, bZ, 0.14);
+    H.addFastBox(g, 4.65 * k, 0.12, 3.25 * k, 0, 0.3 + 2.25 * k, bZ, MAT.roofGreen, false, true);
+
+    // Upper offset white concrete pavilion + parapet cap + skylight curb + vent + chimney
+    const uX = -0.68 * k;
+    const uW = 3.25 * k;
+    const uD = 2.8 * k;
+    const uZ = -1.85 * k;
+    H.addFastBox(g, uW, 1.72 * k, uD, uX, 0.3 + 2.25 * k, uZ, MAT.whiteConcrete, true, true);
+    H.addParapetCap(g, uW, uD, uX, 0.3 + 3.97 * k, uZ, 0.15);
+    H.addFastBox(g, 2.95 * k, 0.12, 2.5 * k, uX, 0.48 + 3.97 * k, uZ, MAT.lawnBright, false, true);
+    H.addSkylightCurb(g, 0.9 * k, 0.72 * k, uX - 0.3 * k, 0.58 + 3.97 * k, uZ - 0.2 * k);
+    H.addRoofVent(g, -1.75 * k, 0.58 + 3.97 * k, -2.5 * k);
+    H.addChimney(g, 0.52 * k, 0.48 + 3.97 * k, -2.25 * k, 0.34 * k, 0.58 * k, 0.34 * k, MAT.stone);
+
+    // Forward guest suite wing + water table + porch column
+    const gX = -1.25 * k;
+    const gW = 2.35 * k;
+    const gD = 2.1 * k;
+    const gZ = 1.02 * k;
+    H.addWaterTable(g, gW, gD, gX, 0.08, gZ, 0.22);
+    H.addFastBox(g, gW, 1.52 * k, gD, gX, 0.14, gZ, MAT.stone, true, true);
+    H.addParapetCap(g, gW, gD, gX, 0.14 + 1.52 * k, gZ, 0.12);
+    H.addColumn(g, 0.1 * k, 0.16, 1.75 * k, 2.22 * k, 0.06, MAT.darkSteel, MAT.darkSteel);
+
+    H.addCableRailing(g, 0, 0.3 + 2.25 * k, 0.12 * k, 4.75 * k, 0.4, 'z');
+
+    // Vertical cedar privacy screen
+    for (let sz = 0.0; sz <= 1.9; sz += 0.26) {
+      H.addFastBox(g, 0.075, 1.82 * k, 0.13, 0.9 * k, 0.16, sz * k, MAT.cedar, false, false);
+    }
+
+    // Recessed windows cleanly offset outward from exact parent wall faces
+    H.addRecessedWindow(g, 3.0 * k, 1.4 * k, 0.38 * k, 0.46, bZ + bD * 0.5, 'z', 4, 1, false, 1);
+    H.addRecessedWindow(g, 2.25 * k, 1.12 * k, uX, 0.58 + 2.25 * k, uZ + uD * 0.5, 'z', 3, 1, true, 1);
+    H.addWallSconce(g, -0.02 * k, 1.12, gZ + gD * 0.5, 'z', 1);
+
+    H.addHedgeRow(g, 1.75 * k, 0.45 * k, 2.55 * k, 0.45 * k, 0.16, 3, 0.28 * k, MAT.oak);
+    H.addShrub(g, -2.25 * k, 0.16, 2.55 * k, 0.34 * k, MAT.pineMid, false);
+  }
+
+  window.CityBuildings = {
+    buildPlot,
+    getPlotHeight,
+  };
+})();

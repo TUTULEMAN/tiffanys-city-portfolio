@@ -1,0 +1,1163 @@
+{
+  "cityName": "Tiffany's City",
+  "architect": "Aspiring Architect",
+  "grid": {
+    "cols": 36,
+    "rows": 28,
+    "roadRows": [
+      4,
+      9,
+      14,
+      19,
+      23
+    ],
+    "roadCols": [
+      4,
+      10,
+      16,
+      22,
+      28
+    ]
+  },
+  "districts": [
+    {
+      "id": "commercial",
+      "label": "Downtown Core",
+      "bounds": {
+        "x1": 5,
+        "y1": 1,
+        "x2": 15,
+        "y2": 13
+      }
+    },
+    {
+      "id": "residential",
+      "label": "Garden District",
+      "bounds": {
+        "x1": 1,
+        "y1": 15,
+        "x2": 15,
+        "y2": 26
+      }
+    },
+    {
+      "id": "civic",
+      "label": "Waterfront Park",
+      "bounds": {
+        "x1": 17,
+        "y1": 1,
+        "x2": 27,
+        "y2": 18
+      }
+    },
+    {
+      "id": "beach",
+      "label": "Coastal Shore",
+      "bounds": {
+        "x1": 29,
+        "y1": 1,
+        "x2": 34,
+        "y2": 26
+      }
+    }
+  ],
+  "plots": [
+    {
+      "id": "M2",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 1,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Skyscraper Lot",
+      "description": "North downtown corner parcel zoned for a slender mixed-use tower with ground-floor retail."
+    },
+    {
+      "id": "M3",
+      "district": "commercial",
+      "gx": 8,
+      "gy": 1,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Commercial Lot",
+      "description": "Prime avenue frontage ready for a boutique studio office or design showroom."
+    },
+    {
+      "id": "M4",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 1,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Commercial Lot",
+      "description": "Central plaza-facing parcel well suited for a sunlit gallery or creative workspace."
+    },
+    {
+      "id": "M5",
+      "district": "commercial",
+      "gx": 13,
+      "gy": 1,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Tower Lot",
+      "description": "Generous northeast downtown parcel overlooking the civic parkland edge."
+    },
+    {
+      "id": "B4",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 5,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "tower",
+      "title": "Atrium Commons Tower",
+      "buildingType": "Civic Mid-Rise",
+      "date": "2026-11",
+      "software": "Revit and Twinmotion",
+      "description": "A limestone and glass corner tower anchored by a landscaped podium, recessed balcony slabs, and a planted rooftop terrace.",
+      "inspiration": "Early modernist setback towers reinterpreted with daylight atriums and breathable green edges.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_tower.webp",
+          "caption": "Limestone Setback Tower",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/atrium-tower"
+        },
+        {
+          "image": "assets/inspo/inspo_pavilion.webp",
+          "caption": "Daylight Podium Study",
+          "url": "https://www.dezeen.com",
+          "label": "dezeen.com/daylight-podium"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Honed Limestone",
+          "swatch": "#dcd6c9"
+        },
+        {
+          "name": "Solar-Control Curtain Glass",
+          "swatch": "#6f9ab0"
+        },
+        {
+          "name": "Brushed Champagne Metal",
+          "swatch": "#b6a58d"
+        },
+        {
+          "name": "Granite Podium Paving",
+          "swatch": "#8c8982"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Urban setback and podium circulation concept"
+        },
+        {
+          "date": "2026-11",
+          "note": "Completed facade modulation and rooftop crown"
+        }
+      ]
+    },
+    {
+      "id": "M6",
+      "district": "commercial",
+      "gx": 8,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Commercial Lot",
+      "description": "Mid-block downtown parcel suited for a stepped office annex or cafe arcade."
+    },
+    {
+      "id": "B3",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "in-progress",
+      "style": "tower",
+      "title": "Mid-Rise Timber Studio",
+      "buildingType": "Mixed Use Housing",
+      "date": "2026-12",
+      "software": "Blender and AutoCAD",
+      "description": "Currently in massing and structural framing, exploring cross-laminated timber for warm, low-carbon urban living.",
+      "inspiration": "Contemporary mass-timber housing prototypes that bring cabin warmth into dense city blocks.",
+      "materials": [
+        {
+          "name": "Cross-Laminated Timber",
+          "swatch": "#c49f72"
+        },
+        {
+          "name": "Recycled Steel Core",
+          "swatch": "#697074"
+        },
+        {
+          "name": "Cast Concrete Podium",
+          "swatch": "#b9b3a7"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-12",
+          "note": "Site excavation and structural core framing underway"
+        }
+      ]
+    },
+    {
+      "id": "M7",
+      "district": "commercial",
+      "gx": 8,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Retail Lot",
+      "description": "Corner retail lot along the central transit crossing."
+    },
+    {
+      "id": "M1",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 5,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "skyscraper",
+      "title": "Glass Horizon Skyscraper",
+      "buildingType": "High-Rise Tower",
+      "date": "2026-12",
+      "software": "Rhino, Grasshopper and Revit",
+      "description": "A tapering crystalline tower wrapped in triple-glazed curtain walls, sky-garden notches every six floors, and a public lantern crown.",
+      "inspiration": "Biophilic supertalls that weave vertical pocket parks into sleek structural steel diagrids.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_tower.webp",
+          "caption": "Sky Garden Curtain Wall",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/glass-horizon"
+        },
+        {
+          "image": "assets/inspo/inspo_pavilion.webp",
+          "caption": "Lantern Atrium Roof",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/lantern-atrium"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Low-Iron Blue Curtain Glass",
+          "swatch": "#7fa8bd"
+        },
+        {
+          "name": "Anodized Silver Aluminum",
+          "swatch": "#c4c9cc"
+        },
+        {
+          "name": "Structural Diagrid Steel",
+          "swatch": "#4e565c"
+        },
+        {
+          "name": "Sky-Garden Planter Soil",
+          "swatch": "#6f9157"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Wind-tunnel massing taper and core efficiency study"
+        },
+        {
+          "date": "2026-11",
+          "note": "Curtain-wall mullion rhythm and sky-garden terraces"
+        },
+        {
+          "date": "2026-12",
+          "note": "Completed high-rise facade and beacon crown"
+        }
+      ]
+    },
+    {
+      "id": "M8",
+      "district": "commercial",
+      "gx": 14,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Office Lot",
+      "description": "High-visibility tower parcel framing the east edge of the downtown skyline."
+    },
+    {
+      "id": "M9",
+      "district": "commercial",
+      "gx": 14,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Plaza Lot",
+      "description": "Sunlit corner site adjacent to the civic park promenade."
+    },
+    {
+      "id": "M10",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 10,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Skyscraper Lot",
+      "description": "South downtown parcel overlooking the residential tree canopy."
+    },
+    {
+      "id": "M11",
+      "district": "commercial",
+      "gx": 8,
+      "gy": 10,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Commercial Lot",
+      "description": "Corner block suited for a timber coworking hall or corner cafe."
+    },
+    {
+      "id": "M12",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 10,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Tower Lot",
+      "description": "Large flagship commercial parcel bridging downtown and the garden district."
+    },
+    {
+      "id": "M13",
+      "district": "commercial",
+      "gx": 14,
+      "gy": 10,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Studio Lot",
+      "description": "Compact mid-rise parcel steps from the civic parkway."
+    },
+    {
+      "id": "R1",
+      "district": "residential",
+      "gx": 1,
+      "gy": 15,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "house",
+      "title": "Gables Family House",
+      "buildingType": "Single-Family Home",
+      "date": "2026-11",
+      "software": "SketchUp and LayOut",
+      "description": "A warm pitched-roof family home pairing pale limewashed brick, deep cedar porches, and bright gable dormers overlooking a garden lane.",
+      "inspiration": "Contemporary Nordic cottages that balance steep traditional silhouettes with wide garden glazing.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_villa.webp",
+          "caption": "Gabled Garden Cottage",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/gables-house"
+        },
+        {
+          "image": "assets/inspo/inspo_courtyard.webp",
+          "caption": "Porch Timber Detail",
+          "url": "https://www.dezeen.com",
+          "label": "dezeen.com/timber-porch"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Limewashed Brick",
+          "swatch": "#e4ded3"
+        },
+        {
+          "name": "Standing-Seam Slate Roof",
+          "swatch": "#4d555c"
+        },
+        {
+          "name": "Natural White Oak Porch",
+          "swatch": "#c4a379"
+        },
+        {
+          "name": "Garden Lawn",
+          "swatch": "#749c5b"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Gable roofline proportions and porch sun study"
+        },
+        {
+          "date": "2026-11",
+          "note": "Completed framing drawings and garden landscaping"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "district": "residential",
+      "gx": 1,
+      "gy": 17,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Residential Lot",
+      "description": "Quiet west-side home lot bordered by mature oak street trees."
+    },
+    {
+      "id": "A2",
+      "district": "residential",
+      "gx": 5,
+      "gy": 15,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "title": "Brick Courtyard Residence",
+      "buildingType": "Courtyard House",
+      "date": "2026-10",
+      "software": "Revit",
+      "description": "A multi-level terracotta brick home organized around a sheltered timber deck and lap pool that brings daylight deep into every room.",
+      "inspiration": "Mid-century brick courtyard houses that turn inward for calm microclimates and layered greenery.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_courtyard.webp",
+          "caption": "Brick Courtyard Sanctuary",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/brick-courtyard"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Hand-Molded Terracotta Brick",
+          "swatch": "#9d4b3c"
+        },
+        {
+          "name": "Teak Decking",
+          "swatch": "#b88a62"
+        },
+        {
+          "name": "Black Anodized Aluminum",
+          "swatch": "#2f3234"
+        },
+        {
+          "name": "Native Courtyard Grass",
+          "swatch": "#6d9656"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-09",
+          "note": "Floor plan and courtyard solar orientation"
+        },
+        {
+          "date": "2026-10",
+          "note": "Facade brick bond study and completed model"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "district": "residential",
+      "gx": 8,
+      "gy": 15,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Home Lot",
+      "description": "Tree-lined residential parcel ideal for a garden townhouse or ADU compound."
+    },
+    {
+      "id": "R4",
+      "district": "residential",
+      "gx": 5,
+      "gy": 17,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Townhouse Lot",
+      "description": "Sunny mid-block parcel ready for paired rowhouses."
+    },
+    {
+      "id": "R5",
+      "district": "residential",
+      "gx": 8,
+      "gy": 17,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Courtyard Lot",
+      "description": "Sheltered corner lot suited for an L-shaped courtyard home."
+    },
+    {
+      "id": "C2",
+      "district": "residential",
+      "gx": 11,
+      "gy": 15,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "modern",
+      "title": "Terraced Stone Villa",
+      "buildingType": "Private Villa",
+      "date": "2026-12",
+      "software": "Rhino and V-Ray",
+      "description": "Stacked travertine limestone volumes stepping down toward a quiet infinity reflecting pool, shaded by vertical cedar screens.",
+      "inspiration": "Mediterranean hillside villas shaped by thick thermal stone walls, deep overhangs, and still water.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_villa.webp",
+          "caption": "Travertine Hillside Villa",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/stone-villa"
+        },
+        {
+          "image": "assets/inspo/inspo_courtyard.webp",
+          "caption": "Reflecting Pool Court",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/pool-court"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Travertine Limestone",
+          "swatch": "#dfd7c6"
+        },
+        {
+          "name": "Vertical Cedar Screen",
+          "swatch": "#a8825b"
+        },
+        {
+          "name": "Turquoise Mosaic Pool",
+          "swatch": "#559eb5"
+        },
+        {
+          "name": "Limestone Coping",
+          "swatch": "#ece6d9"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-11",
+          "note": "Section drawings and afternoon daylight study"
+        },
+        {
+          "date": "2026-12",
+          "note": "Completed terraced massing and reflecting pool"
+        }
+      ]
+    },
+    {
+      "id": "R6",
+      "district": "residential",
+      "gx": 14,
+      "gy": 15,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Villa Lot",
+      "description": "Corner parcel facing the botanical parkway."
+    },
+    {
+      "id": "R7",
+      "district": "residential",
+      "gx": 14,
+      "gy": 17,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Studio Lot",
+      "description": "Compact residential lot suited for a backyard architect studio."
+    },
+    {
+      "id": "R8",
+      "district": "residential",
+      "gx": 1,
+      "gy": 20,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Cul-de-Sac Lot",
+      "description": "Generous southwest corner parcel framed by flowering street trees."
+    },
+    {
+      "id": "R9",
+      "district": "residential",
+      "gx": 5,
+      "gy": 20,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Residential Lot",
+      "description": "Deep lot on Maple Lane ready for a two-story garden house."
+    },
+    {
+      "id": "R10",
+      "district": "residential",
+      "gx": 8,
+      "gy": 20,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Residential Lot",
+      "description": "Sunlit central neighborhood lot with room for a rear orchard."
+    },
+    {
+      "id": "R11",
+      "district": "residential",
+      "gx": 11,
+      "gy": 20,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Parkside Lot",
+      "description": "Peaceful residential site steps away from the waterfront greenbelt."
+    },
+    {
+      "id": "R12",
+      "district": "residential",
+      "gx": 13,
+      "gy": 20,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Estate Lot",
+      "description": "Spacious corner parcel reserved for a future signature residence."
+    },
+    {
+      "id": "R13",
+      "district": "residential",
+      "gx": 1,
+      "gy": 24,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Terrace Lot",
+      "description": "Southern boulevard lot with wide southern solar exposure."
+    },
+    {
+      "id": "R14",
+      "district": "residential",
+      "gx": 5,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Meadow Lot",
+      "description": "Quiet edge parcel overlooking the southern meadow trail."
+    },
+    {
+      "id": "R15",
+      "district": "residential",
+      "gx": 8,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Grove Lot",
+      "description": "Relaxed south-district lot bordered by evergreen pines."
+    },
+    {
+      "id": "R16",
+      "district": "residential",
+      "gx": 11,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Villa Lot",
+      "description": "South garden lot suited for a low-slung courtyard house."
+    },
+    {
+      "id": "R17",
+      "district": "residential",
+      "gx": 13,
+      "gy": 24,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Garden Lot",
+      "description": "Corner parcel along the south edge promenade."
+    },
+    {
+      "id": "A1",
+      "district": "civic",
+      "gx": 17,
+      "gy": 1,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "cabin",
+      "title": "Cedar Lakehouse Study",
+      "buildingType": "Waterfront Residence",
+      "date": "2026-09",
+      "software": "SketchUp and Enscape",
+      "description": "Cantilevered timber volumes resting on dark piers above still water, designed to frame horizon light and maintain quiet privacy.",
+      "inspiration": "Nordic lakeside boathouses and Japanese engawa verandas where architecture hovers lightly over nature.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_cabin.webp",
+          "caption": "Nordic Lakehouse",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/nordic-lakehouse"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Western Red Cedar",
+          "swatch": "#b99164"
+        },
+        {
+          "name": "Darkened Steel Fascia",
+          "swatch": "#383532"
+        },
+        {
+          "name": "Sedum Green Roof",
+          "swatch": "#6f9157"
+        },
+        {
+          "name": "Low-Iron Glazing",
+          "swatch": "#8cb3c4"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-08",
+          "note": "Initial hand sketch and waterfront massing study"
+        },
+        {
+          "date": "2026-09",
+          "note": "Completed cantilevered cedar model and roof planting"
+        }
+      ]
+    },
+    {
+      "id": "K1",
+      "district": "civic",
+      "gx": 20,
+      "gy": 1,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Cultural Lot",
+      "description": "Waterfront lookout lot overlooking the north park lawn."
+    },
+    {
+      "id": "K4",
+      "district": "civic",
+      "gx": 23,
+      "gy": 1,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Campus Lot",
+      "description": "North civic parcel framed by pine groves and walking paths."
+    },
+    {
+      "id": "K5",
+      "district": "civic",
+      "gx": 25,
+      "gy": 1,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Museum Lot",
+      "description": "Coastal-facing civic site ideal for a daylight gallery wing."
+    },
+    {
+      "id": "B2",
+      "district": "civic",
+      "gx": 17,
+      "gy": 5,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "pavilion",
+      "title": "Curved Glass Pavilion",
+      "buildingType": "Cultural Pavilion",
+      "date": "2026-11",
+      "software": "Rhino and Grasshopper",
+      "description": "Soft organic twin volumes wrapped in smooth white precast shells, deep daylight glazing, and walkable planted roof terraces.",
+      "inspiration": "Fluid topography and botanical conservatories where built form dissolves into sculpted lawns.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_pavilion.webp",
+          "caption": "Sculpted Park Pavilion",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/glass-pavilion"
+        }
+      ],
+      "materials": [
+        {
+          "name": "White Precast Concrete",
+          "swatch": "#ece8e0"
+        },
+        {
+          "name": "Curved Low-Iron Glass",
+          "swatch": "#91b9cc"
+        },
+        {
+          "name": "Vertical Oak Louvers",
+          "swatch": "#b8966f"
+        },
+        {
+          "name": "Lawn Roof Substrate",
+          "swatch": "#789e60"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Parametric shell form-finding in Grasshopper"
+        },
+        {
+          "date": "2026-11",
+          "note": "Structural glazing and roof terrace detailing"
+        }
+      ]
+    },
+    {
+      "id": "K2",
+      "district": "civic",
+      "gx": 20,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Cultural Lot",
+      "description": "Sculpture court parcel linking the pavilion to the east lawn."
+    },
+    {
+      "id": "K6",
+      "district": "civic",
+      "gx": 23,
+      "gy": 5,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Library Lot",
+      "description": "Central park corner suited for an auditorium or studio hall."
+    },
+    {
+      "id": "K7",
+      "district": "civic",
+      "gx": 26,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Pavilion Lot",
+      "description": "Small clearing facing the coastal avenue boardwalk."
+    },
+    {
+      "id": "B6",
+      "district": "civic",
+      "gx": 17,
+      "gy": 10,
+      "w": 3,
+      "h": 3,
+      "status": "in-progress",
+      "style": "pavilion",
+      "title": "Botanical Reading Hall",
+      "buildingType": "Public Library",
+      "date": "2026-12",
+      "software": "Archicad",
+      "description": "A quiet daylight-filled community reading room framed by curving timber ribs, with foundations laid.",
+      "inspiration": "Quiet forest libraries where soft zenithal light falls onto natural timber reading tables.",
+      "materials": [
+        {
+          "name": "Glulam White Oak",
+          "swatch": "#c4a379"
+        },
+        {
+          "name": "Board-Formed Concrete",
+          "swatch": "#b6b0a5"
+        },
+        {
+          "name": "Frosted Clerestory Glass",
+          "swatch": "#b8ced6"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-12",
+          "note": "Foundation pad and site plan submitted"
+        }
+      ]
+    },
+    {
+      "id": "K3",
+      "district": "civic",
+      "gx": 20,
+      "gy": 10,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Cultural Lot",
+      "description": "Reserved parkland site for a future greenhouse or amphitheater."
+    },
+    {
+      "id": "K8",
+      "district": "civic",
+      "gx": 23,
+      "gy": 10,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Campus Lot",
+      "description": "Broad east-parkland lot connecting civic lawns to the shore."
+    },
+    {
+      "id": "K9",
+      "district": "civic",
+      "gx": 26,
+      "gy": 10,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Conservatory Lot",
+      "description": "Sunny parcel sheltered from sea breezes by coastal pines."
+    },
+    {
+      "id": "K10",
+      "district": "civic",
+      "gx": 17,
+      "gy": 15,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Park Lot",
+      "description": "South civic lawn bordering the garden district avenue."
+    },
+    {
+      "id": "K11",
+      "district": "civic",
+      "gx": 20,
+      "gy": 15,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Workshop Lot",
+      "description": "Makerspace or pottery studio parcel along the south walkway."
+    },
+    {
+      "id": "K12",
+      "district": "civic",
+      "gx": 23,
+      "gy": 15,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Commons Lot",
+      "description": "Shaded plaza site ready for a community market hall."
+    },
+    {
+      "id": "K13",
+      "district": "civic",
+      "gx": 26,
+      "gy": 15,
+      "w": 2,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Garden Lot",
+      "description": "Quiet civic edge parcel overlooking the beach dunes."
+    },
+    {
+      "id": "S3",
+      "district": "beach",
+      "gx": 29,
+      "gy": 1,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Beachfront Lot",
+      "description": "North dune parcel facing the sunrise shoreline and sea grasses."
+    },
+    {
+      "id": "S1",
+      "district": "beach",
+      "gx": 29,
+      "gy": 5,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "beach",
+      "title": "Driftwood Beach House",
+      "buildingType": "Coastal Residence",
+      "date": "2026-11",
+      "software": "SketchUp and Enscape",
+      "description": "An elevated weathered-cedar beach house on timber pilings with breezy wrap-around verandas, sliding shutter screens, and ocean sightlines.",
+      "inspiration": "Classic coastal stilt houses paired with minimalist Japanese sliding screens for salt-air durability.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_beach.webp",
+          "caption": "Driftwood Stilt House",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/driftwood-house"
+        },
+        {
+          "image": "assets/inspo/inspo_cabin.webp",
+          "caption": "Weathered Cedar Deck",
+          "url": "https://www.dezeen.com",
+          "label": "dezeen.com/cedar-deck"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Weathered Driftwood Cedar",
+          "swatch": "#b8ab98"
+        },
+        {
+          "name": "Whitewashed Deck Boards",
+          "swatch": "#e5dfd4"
+        },
+        {
+          "name": "Marine-Grade Glass Rail",
+          "swatch": "#94bcc9"
+        },
+        {
+          "name": "Natural Coastal Sand",
+          "swatch": "#e6d8bc"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Elevated piling layout and prevailing breeze study"
+        },
+        {
+          "date": "2026-11",
+          "note": "Completed veranda canopy and cedar louver detailing"
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "district": "beach",
+      "gx": 29,
+      "gy": 10,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "beach",
+      "title": "Dune Overlook Villa",
+      "buildingType": "Oceanfront Villa",
+      "date": "2026-12",
+      "software": "Rhino and Lumion",
+      "description": "Low-slung white stucco pavilions nestled behind sculpted dunes, opening onto a timber boardwalk and sheltered plunge pool.",
+      "inspiration": "Cycladic coastal retreats and Hamptons dune villas where crisp planes glow in sea light.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_beach.webp",
+          "caption": "Coastal Dune Retreat",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/dune-villa"
+        },
+        {
+          "image": "assets/inspo/inspo_villa.webp",
+          "caption": "White Stucco Terrace",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/stucco-terrace"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Salt-Air White Stucco",
+          "swatch": "#f0ece4"
+        },
+        {
+          "name": "Bleached Teak Boardwalk",
+          "swatch": "#cbb99e"
+        },
+        {
+          "name": "Sea-Glass Pool Tile",
+          "swatch": "#69b0bf"
+        },
+        {
+          "name": "Dune Grass Buffer",
+          "swatch": "#8da36a"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-11",
+          "note": "Dune setback profile and ocean view framing"
+        },
+        {
+          "date": "2026-12",
+          "note": "Completed stucco massing and boardwalk deck"
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "district": "beach",
+      "gx": 29,
+      "gy": 15,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Beachfront Lot",
+      "description": "Boardwalk-front ocean parcel ready for a sunny surf pavilion or guest villa."
+    },
+    {
+      "id": "S5",
+      "district": "beach",
+      "gx": 32,
+      "gy": 15,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "buildingType": "Open Cabana Lot",
+      "description": "Intimate dune-edge site suited for a cedar beach cabana."
+    },
+    {
+      "id": "S6",
+      "district": "beach",
+      "gx": 29,
+      "gy": 20,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Oceanfront Lot",
+      "description": "South shore parcel with wide views across the tide line."
+    },
+    {
+      "id": "S7",
+      "district": "beach",
+      "gx": 29,
+      "gy": 24,
+      "w": 3,
+      "h": 3,
+      "status": "empty",
+      "buildingType": "Open Point Lot",
+      "description": "Southern shoreline parcel with sweeping ocean and sunset views."
+    }
+  ]
+}
