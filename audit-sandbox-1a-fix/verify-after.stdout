@@ -1,0 +1,63 @@
+PASS after: desktop: 5 trait help paragraphs rendered once each, none empty or duplicated
+PASS after: desktop: one cost-note element and one cost-note sentence in page HTML
+PASS after: desktop: avatar modal opens and focuses name input
+PASS after: desktop: Tab/Shift+Tab stays in #avatar-modal (16+4 forward, 4 back)
+PASS after: desktop: Tab wraps last->first and Shift+Tab wraps first->last in #avatar-modal
+PASS after: desktop: background siblings + topbar are inert while avatar modal open
+PASS after: desktop: inert background cannot take focus
+PASS after: desktop: Escape inside avatar modal closes it and restores focus to #avatar-open-btn
+PASS after: desktop: background inert cleared after close
+PASS after: desktop: after 40 Tabs focus stayed in modal and Escape still closes/restores
+PASS after: desktop: avatar Close button restores focus to opener
+PASS after: desktop: avatar backdrop click closes and restores focus
+PASS after: desktop: connect modal opens and focuses disclaimer checkbox
+PASS after: desktop: Tab/Shift+Tab stays in #connect-modal (2+4 forward, 4 back)
+PASS after: desktop: Tab wraps last->first and Shift+Tab wraps first->last in #connect-modal
+PASS after: desktop: background inert while connect modal open
+PASS after: desktop: Escape inside connect modal closes and restores focus
+PASS after: desktop: Escape after blur closes connect modal and restores focus
+PASS after: desktop: connect Close button restores focus to opener
+PASS after: desktop: Enter without provider blocks and shows an error
+PASS after: desktop: Enter with invalid name blocks and shows an error
+PASS after: desktop: Enter in connect name opens creator with name, provider line and focus on name
+PASS after: desktop: cancel after connect->creator restores focus to #agent-connect-btn, connect stays closed, inert cleared
+PASS after: desktop: save after connect->creator closes modal and restores focus to #agent-connect-btn
+PASS after: desktop: Connect your agent stays visible after first avatar saved
+PASS after: desktop: Connect your agent opens the connect modal after a saved avatar
+PASS after: desktop: stored baby has only stage+proportions and record has expected keys
+PASS after: desktop: second avatar saved and active (Pico)
+PASS after: desktop: chip click switches active avatar immediately (topbar, stored id, pressed, form)
+PASS after: desktop: switched avatar stays active after reload (topbar + stored id)
+PASS after: desktop: panel after reload shows Marina loaded and Marina chip pressed
+PASS after: desktop: 10 open/close cycles add 0 click listeners (delegated switcher)
+PASS after: desktop: chip switch still works after 10 open/close cycles
+PASS after: desktop: editing existing avatar hides the single cost note
+PASS after: desktop: new extra avatar shows single cost note in avatar modal
+PASS after: desktop: 100+ slider events write 0 SVGs, update all outputs, previews unchanged
+PASS after: desktop: 10 name events write 0 SVGs
+PASS after: desktop: 7 design selects write 14 SVGs (2 per select) and both previews change with new palette
+PASS after: desktop: same single cost note visible in connect account step when avatars exist
+PASS after: desktop: old full-baby record (stage adult, hostile baby) loads after reload
+PASS after: desktop: old record normalizes to derived baby (stage baby, full design, BABY_PROPORTIONS)
+PASS after: desktop: old record opens in panel with its name
+PASS after: desktop: no console/page errors in desktop flows
+PASS after: blocked localStorage (desktop): no load error, creator opens, clear save message shown
+PASS after: blocked localStorage (desktop): connect button opens modal and account step works
+PASS after: blocked localStorage (desktop): no page errors
+PASS after: mobile: fresh page buttons visible, no overlap, no horizontal scroll
+PASS after: mobile: creator card fits width, all 13 fields + Save/Cancel reachable, no horizontal scroll
+PASS after: mobile: avatar modal traps Tab both directions and Escape closes/restores
+PASS after: mobile: connect modal fits width, account controls reachable, no horizontal scroll
+PASS after: mobile: saved topbar (23-char name + Connect + New avatar) has no overlap/overflow
+PASS after: mobile: no console/page errors in mobile flows
+PASS after: blocked localStorage (mobile): no load error, creator opens, clear save message shown
+PASS after: blocked localStorage (mobile): connect button opens modal and account step works
+PASS after: blocked localStorage (mobile): no page errors
+PASS after: city entry works
+PASS after: building click opens field notebook
+PASS after: architectural blueprint opens with SVG and closes
+PASS after: Escape closes field notebook
+PASS after: property search A1 opens Cedar Lakehouse Study notebook
+PASS after: timeline opens with 11 items and closes
+PASS after: city checks have no console/page errors
+{"tag": "after", "total": 62, "failed": 0}

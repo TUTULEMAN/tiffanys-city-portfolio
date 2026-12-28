@@ -1,0 +1,487 @@
+{
+ "root": "C:\\Users\\imgay\\Projects\\agent-server\\verify-sandbox-1a\\before",
+ "tag": "before",
+ "total": 43,
+ "failed": 29,
+ "results": [
+  {
+   "name": "before: desktop: 5 trait help paragraphs rendered once each, none empty or duplicated",
+   "ok": true,
+   "detail": [
+    "How often the agent explores new places and asks new questions.",
+    "How carefully the agent checks risk before it acts.",
+    "How much the agent seeks neighbors and other agents.",
+    "How long the agent keeps trying when a task is hard.",
+    "How often the agent tries new ideas and new ways to solve things."
+   ]
+  },
+  {
+   "name": "before: desktop: one cost-note element and one cost-note sentence in page HTML",
+   "ok": false,
+   "detail": 0
+  },
+  {
+   "name": "before: desktop: avatar modal opens and focuses name input",
+   "ok": true,
+   "detail": "av-name"
+  },
+  {
+   "name": "before: desktop: Tab/Shift+Tab stays in #avatar-modal (16+4 forward, 4 back)",
+   "ok": false,
+   "detail": {
+    "focusables": 16,
+    "outside": [
+     "BODY",
+     "avatar-open-btn",
+     "agent-connect-btn",
+     "property-search",
+     "BODY",
+     "market-btn",
+     "property-search",
+     "agent-connect-btn",
+     "avatar-open-btn",
+     "BODY"
+    ]
+   }
+  },
+  {
+   "name": "before: desktop: Tab wraps last->first and Shift+Tab wraps first->last in #avatar-modal",
+   "ok": false,
+   "detail": {
+    "first": "avatar-close-btn",
+    "last": "avatar-save-btn",
+    "afterTab": "BODY",
+    "afterShiftTab": "enter-cta"
+   }
+  },
+  {
+   "name": "before: desktop: background siblings + topbar are inert while avatar modal open",
+   "ok": false,
+   "detail": {
+    "sibs": 14,
+    "inertSibs": 0,
+    "topbarInert": false,
+    "notInert": [
+     "city-canvas",
+     "sky-canvas",
+     "cloud-veil",
+     "focus-blur-ring",
+     "topbar",
+     "sky-overlay",
+     "detail-sheet",
+     "blueprint-overlay",
+     "timeline-sheet",
+     "market-sheet",
+     "guide-prompt",
+     "guide-interior-prompt",
+     "interior-bar",
+     "connect-modal"
+    ]
+   }
+  },
+  {
+   "name": "before: desktop: inert background cannot take focus",
+   "ok": false,
+   "detail": "property-search"
+  },
+  {
+   "name": "before: desktop: Escape inside avatar modal closes it and restores focus to #avatar-open-btn",
+   "ok": false,
+   "detail": {
+    "closed": false,
+    "active": "property-search"
+   }
+  },
+  {
+   "name": "before: desktop: background inert cleared after close",
+   "ok": true,
+   "detail": false
+  },
+  {
+   "name": "before: desktop: after 40 Tabs focus stayed in modal and Escape still closes/restores",
+   "ok": false,
+   "detail": {
+    "stillInside": false,
+    "afterForceFocus": "property-search",
+    "closed": false,
+    "active": "property-search"
+   }
+  },
+  {
+   "name": "before: desktop: avatar Close button restores focus to opener",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "before: desktop: avatar backdrop click closes and restores focus",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "before: desktop: connect modal opens and focuses disclaimer checkbox",
+   "ok": true,
+   "detail": "connect-understand"
+  },
+  {
+   "name": "before: desktop: Tab/Shift+Tab stays in #connect-modal (2+4 forward, 4 back)",
+   "ok": false,
+   "detail": {
+    "focusables": 2,
+    "outside": [
+     "BODY",
+     "avatar-open-btn",
+     "agent-connect-btn",
+     "property-search",
+     "BODY",
+     "market-btn",
+     "property-search",
+     "agent-connect-btn",
+     "avatar-open-btn",
+     "BODY"
+    ]
+   }
+  },
+  {
+   "name": "before: desktop: Tab wraps last->first and Shift+Tab wraps first->last in #connect-modal",
+   "ok": false,
+   "detail": {
+    "first": "connect-close-btn",
+    "last": "connect-understand",
+    "afterTab": "BODY",
+    "afterShiftTab": "enter-cta"
+   }
+  },
+  {
+   "name": "before: desktop: background inert while connect modal open",
+   "ok": false,
+   "detail": {
+    "sibs": 14,
+    "inertSibs": 0,
+    "topbarInert": false,
+    "notInert": [
+     "city-canvas",
+     "sky-canvas",
+     "cloud-veil",
+     "focus-blur-ring",
+     "topbar",
+     "sky-overlay",
+     "detail-sheet",
+     "blueprint-overlay",
+     "timeline-sheet",
+     "market-sheet",
+     "guide-prompt",
+     "guide-interior-prompt",
+     "interior-bar",
+     "avatar-modal"
+    ]
+   }
+  },
+  {
+   "name": "before: desktop: Escape inside connect modal closes and restores focus",
+   "ok": false,
+   "detail": {
+    "closed": false,
+    "active": "enter-cta"
+   }
+  },
+  {
+   "name": "before: desktop: Escape after blur closes connect modal and restores focus",
+   "ok": false,
+   "detail": {
+    "closed": false,
+    "active": "BODY"
+   }
+  },
+  {
+   "name": "before: desktop: connect Close button restores focus to opener",
+   "ok": true,
+   "detail": "agent-connect-btn"
+  },
+  {
+   "name": "before: desktop: Enter without provider blocks and shows an error",
+   "ok": false,
+   "detail": {
+    "connectOpen": true,
+    "errHidden": true,
+    "err": ""
+   }
+  },
+  {
+   "name": "before: desktop: Enter with invalid name blocks and shows an error",
+   "ok": false,
+   "detail": {
+    "connectOpen": true,
+    "errHidden": true,
+    "err": ""
+   }
+  },
+  {
+   "name": "before: desktop: Enter in connect name opens creator with name, provider line and focus on name",
+   "ok": false,
+   "detail": {
+    "connectHidden": false,
+    "name": "",
+    "provider": "",
+    "providerHidden": true,
+    "active": "connect-name"
+   }
+  },
+  {
+   "name": "before: desktop: cancel after connect->creator restores focus to #agent-connect-btn, connect stays closed, inert cleared",
+   "ok": false,
+   "detail": {
+    "active": "agent-connect-btn",
+    "connectHidden": false,
+    "topbarInert": false
+   }
+  },
+  {
+   "name": "before: desktop: save after connect->creator closes modal and restores focus to #agent-connect-btn",
+   "ok": false,
+   "detail": {
+    "active": "BODY",
+    "topbar": "Marina"
+   }
+  },
+  {
+   "name": "before: desktop: Connect your agent stays visible after first avatar saved",
+   "ok": false,
+   "detail": {
+    "hidden": true,
+    "w": 0,
+    "h": 0,
+    "disabled": false
+   }
+  },
+  {
+   "name": "before: desktop: Connect your agent opens the connect modal after a saved avatar",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "before: desktop: stored baby has only stage+proportions and record has expected keys",
+   "ok": false,
+   "detail": {
+    "babyKeys": [
+     "bodyType",
+     "clothes",
+     "glasses",
+     "hairColor",
+     "hairStyle",
+     "height",
+     "name",
+     "proportions",
+     "skin",
+     "stage"
+    ],
+    "topKeys": [
+     "baby",
+     "createdAt",
+     "design",
+     "id",
+     "personality",
+     "provider",
+     "stage"
+    ],
+    "propKeys": [
+     "bodyScale",
+     "eyeScale",
+     "headScale",
+     "limbScale"
+    ],
+    "recordBytes": 704,
+    "babyBytes": 275
+   }
+  },
+  {
+   "name": "before: desktop: second avatar saved and active (Pico)",
+   "ok": true,
+   "detail": [
+    "Marina",
+    "Pico"
+   ]
+  },
+  {
+   "name": "before: desktop: chip click switches active avatar immediately (topbar, stored id, pressed, form)",
+   "ok": false,
+   "detail": {
+    "chips": [
+     {
+      "t": "Marina",
+      "p": "false"
+     },
+     {
+      "t": "Pico",
+      "p": "true"
+     }
+    ],
+    "topbar": "Pico",
+    "storedActive": "Pico",
+    "pressed": "true",
+    "formName": "Marina",
+    "provider": "Demo sign-in: Google (simulated, no real login)."
+   }
+  },
+  {
+   "name": "before: desktop: switched avatar stays active after reload (topbar + stored id)",
+   "ok": false,
+   "detail": {
+    "topbar": "Pico",
+    "storedActive": "Pico",
+    "connectVisible": false
+   }
+  },
+  {
+   "name": "before: desktop: panel after reload shows Marina loaded and Marina chip pressed",
+   "ok": false,
+   "detail": {
+    "formName": "Pico",
+    "pressed": [
+     "Pico"
+    ]
+   }
+  },
+  {
+   "name": "before: desktop: 10 open/close cycles add 0 click listeners (delegated switcher)",
+   "ok": false,
+   "detail": {
+    "clickAdds": 20,
+    "switcherAdds": 0,
+    "chipCount": 2,
+    "modalOpen": true
+   }
+  },
+  {
+   "name": "before: desktop: chip switch still works after 10 open/close cycles",
+   "ok": true,
+   "detail": "Pico"
+  },
+  {
+   "name": "before: group 'desktop core' completed",
+   "ok": false,
+   "detail": "Page.evaluate: TypeError: Cannot read properties of null (reading 'hidden')\n    at eval (eval at evaluate (:370:30), <anonymous>:3:26)\n    at UtilityScript.evaluate (<anonymous>:377:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+  },
+  {
+   "name": "before: blocked localStorage (desktop): no load error, creator opens, clear save message shown",
+   "ok": false,
+   "detail": {
+    "fresh": {
+     "open": true,
+     "connect": true,
+     "overflow": false
+    },
+    "modalOpen": false,
+    "errHidden": true,
+    "text": "",
+    "errVisible": false
+   }
+  },
+  {
+   "name": "before: group 'blocked desktop' completed",
+   "ok": false,
+   "detail": "Page.evaluate: Execution context was destroyed, most likely because of a navigation"
+  },
+  {
+   "name": "before: mobile: fresh page buttons visible, no overlap, no horizontal scroll",
+   "ok": true,
+   "detail": {
+    "visible": true,
+    "overlap": false,
+    "overflow": false
+   }
+  },
+  {
+   "name": "before: mobile: creator card fits width, all 13 fields + Save/Cancel reachable, no horizontal scroll",
+   "ok": true,
+   "detail": {
+    "card": [
+     12,
+     378
+    ],
+    "scrollH": 1287,
+    "clientH": 774,
+    "unreachable": [],
+    "overflow": false
+   }
+  },
+  {
+   "name": "before: mobile: avatar modal traps Tab both directions and Escape closes/restores",
+   "ok": false,
+   "detail": {
+    "outside": 12,
+    "closed": false,
+    "active": "agent-connect-btn"
+   }
+  },
+  {
+   "name": "before: mobile: connect modal fits width, account controls reachable, no horizontal scroll",
+   "ok": true,
+   "detail": {
+    "conn": {
+     "left": 12,
+     "right": 378,
+     "overflow": false
+    },
+    "res": {
+     "connect-back-btn": true,
+     "connect-next-btn": true,
+     "connect-name": true
+    },
+    "prov": [
+     true,
+     true
+    ],
+    "overflow": false
+   }
+  },
+  {
+   "name": "before: mobile: saved topbar (23-char name + Connect + New avatar) has no overlap/overflow",
+   "ok": false,
+   "detail": {
+    "rs": [
+     {
+      "id": "avatar-open-btn",
+      "l": 22,
+      "r": 201.4375,
+      "t": 20,
+      "b": 50,
+      "w": 179.4375,
+      "hidden": false
+     },
+     {
+      "id": "agent-connect-btn",
+      "l": 0,
+      "r": 0,
+      "t": 0,
+      "b": 0,
+      "w": 0,
+      "hidden": true
+     },
+     {
+      "id": "avatar-new-btn",
+      "l": 207.4375,
+      "r": 311.921875,
+      "t": 20,
+      "b": 50,
+      "w": 104.484375,
+      "hidden": false
+     }
+    ],
+    "overlaps": [],
+    "overflow": false,
+    "topbar": "Maximiliana Alexandrina",
+    "connectVisible": false
+   }
+  },
+  {
+   "name": "before: mobile: no console/page errors in mobile flows",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "before: group 'blocked mobile' completed",
+   "ok": false,
+   "detail": "Page.evaluate: Execution context was destroyed, most likely because of a navigation"
+  }
+ ]
+}

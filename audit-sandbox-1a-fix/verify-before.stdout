@@ -1,0 +1,44 @@
+PASS before: desktop: 5 trait help paragraphs rendered once each, none empty or duplicated
+FAIL before: desktop: one cost-note element and one cost-note sentence in page HTML
+PASS before: desktop: avatar modal opens and focuses name input
+FAIL before: desktop: Tab/Shift+Tab stays in #avatar-modal (16+4 forward, 4 back)
+FAIL before: desktop: Tab wraps last->first and Shift+Tab wraps first->last in #avatar-modal
+FAIL before: desktop: background siblings + topbar are inert while avatar modal open
+FAIL before: desktop: inert background cannot take focus
+FAIL before: desktop: Escape inside avatar modal closes it and restores focus to #avatar-open-btn
+PASS before: desktop: background inert cleared after close
+FAIL before: desktop: after 40 Tabs focus stayed in modal and Escape still closes/restores
+PASS before: desktop: avatar Close button restores focus to opener
+PASS before: desktop: avatar backdrop click closes and restores focus
+PASS before: desktop: connect modal opens and focuses disclaimer checkbox
+FAIL before: desktop: Tab/Shift+Tab stays in #connect-modal (2+4 forward, 4 back)
+FAIL before: desktop: Tab wraps last->first and Shift+Tab wraps first->last in #connect-modal
+FAIL before: desktop: background inert while connect modal open
+FAIL before: desktop: Escape inside connect modal closes and restores focus
+FAIL before: desktop: Escape after blur closes connect modal and restores focus
+PASS before: desktop: connect Close button restores focus to opener
+FAIL before: desktop: Enter without provider blocks and shows an error
+FAIL before: desktop: Enter with invalid name blocks and shows an error
+FAIL before: desktop: Enter in connect name opens creator with name, provider line and focus on name
+FAIL before: desktop: cancel after connect->creator restores focus to #agent-connect-btn, connect stays closed, inert cleared
+FAIL before: desktop: save after connect->creator closes modal and restores focus to #agent-connect-btn
+FAIL before: desktop: Connect your agent stays visible after first avatar saved
+PASS before: desktop: Connect your agent opens the connect modal after a saved avatar
+FAIL before: desktop: stored baby has only stage+proportions and record has expected keys
+PASS before: desktop: second avatar saved and active (Pico)
+FAIL before: desktop: chip click switches active avatar immediately (topbar, stored id, pressed, form)
+FAIL before: desktop: switched avatar stays active after reload (topbar + stored id)
+FAIL before: desktop: panel after reload shows Marina loaded and Marina chip pressed
+FAIL before: desktop: 10 open/close cycles add 0 click listeners (delegated switcher)
+PASS before: desktop: chip switch still works after 10 open/close cycles
+FAIL before: group 'desktop core' completed
+FAIL before: blocked localStorage (desktop): no load error, creator opens, clear save message shown
+FAIL before: group 'blocked desktop' completed
+PASS before: mobile: fresh page buttons visible, no overlap, no horizontal scroll
+PASS before: mobile: creator card fits width, all 13 fields + Save/Cancel reachable, no horizontal scroll
+FAIL before: mobile: avatar modal traps Tab both directions and Escape closes/restores
+PASS before: mobile: connect modal fits width, account controls reachable, no horizontal scroll
+FAIL before: mobile: saved topbar (23-char name + Connect + New avatar) has no overlap/overflow
+PASS before: mobile: no console/page errors in mobile flows
+FAIL before: group 'blocked mobile' completed
+{"tag": "before", "total": 43, "failed": 29}

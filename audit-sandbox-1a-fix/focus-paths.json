@@ -1,0 +1,31 @@
+[
+ {
+  "name": "direct avatar Cancel restores focus to #avatar-open-btn",
+  "active": "avatar-open-btn",
+  "ok": true
+ },
+ {
+  "name": "direct avatar Save restores focus to #avatar-open-btn (now named Marina)",
+  "active": "avatar-open-btn",
+  "topbar": "Marina",
+  "ok": true
+ },
+ {
+  "name": "edit existing Save restores focus to #avatar-open-btn",
+  "active": "avatar-open-btn",
+  "topbar": "Marina B",
+  "ok": true
+ },
+ {
+  "name": "connect->creator Close button restores focus to #agent-connect-btn",
+  "creatorOpened": true,
+  "active": "agent-connect-btn",
+  "ok": true
+ },
+ {
+  "name": "connect->creator Escape restores focus to #agent-connect-btn",
+  "creatorOpened": true,
+  "active": "agent-connect-btn",
+  "ok": true
+ }
+]

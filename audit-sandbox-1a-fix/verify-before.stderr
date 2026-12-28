@@ -1,0 +1,34 @@
+
+14/43 checks passed
+FAIL: before: desktop: one cost-note element and one cost-note sentence in page HTML :: 0
+FAIL: before: desktop: Tab/Shift+Tab stays in #avatar-modal (16+4 forward, 4 back) :: {'focusables': 16, 'outside': ['BODY', 'avatar-open-btn', 'agent-connect-btn', 'property-search', 'BODY', 'market-btn', 'property-search', 'agent-connect-btn', 'avatar-open-btn', 'BODY']}
+FAIL: before: desktop: Tab wraps last->first and Shift+Tab wraps first->last in #avatar-modal :: {'first': 'avatar-close-btn', 'last': 'avatar-save-btn', 'afterTab': 'BODY', 'afterShiftTab': 'enter-cta'}
+FAIL: before: desktop: background siblings + topbar are inert while avatar modal open :: {'sibs': 14, 'inertSibs': 0, 'topbarInert': False, 'notInert': ['city-canvas', 'sky-canvas', 'cloud-veil', 'focus-blur-ring', 'topbar', 'sky-overlay', 'detail-sheet', 'blueprint-overlay', 'timeline-sh
+FAIL: before: desktop: inert background cannot take focus :: property-search
+FAIL: before: desktop: Escape inside avatar modal closes it and restores focus to #avatar-open-btn :: {'closed': False, 'active': 'property-search'}
+FAIL: before: desktop: after 40 Tabs focus stayed in modal and Escape still closes/restores :: {'stillInside': False, 'afterForceFocus': 'property-search', 'closed': False, 'active': 'property-search'}
+FAIL: before: desktop: Tab/Shift+Tab stays in #connect-modal (2+4 forward, 4 back) :: {'focusables': 2, 'outside': ['BODY', 'avatar-open-btn', 'agent-connect-btn', 'property-search', 'BODY', 'market-btn', 'property-search', 'agent-connect-btn', 'avatar-open-btn', 'BODY']}
+FAIL: before: desktop: Tab wraps last->first and Shift+Tab wraps first->last in #connect-modal :: {'first': 'connect-close-btn', 'last': 'connect-understand', 'afterTab': 'BODY', 'afterShiftTab': 'enter-cta'}
+FAIL: before: desktop: background inert while connect modal open :: {'sibs': 14, 'inertSibs': 0, 'topbarInert': False, 'notInert': ['city-canvas', 'sky-canvas', 'cloud-veil', 'focus-blur-ring', 'topbar', 'sky-overlay', 'detail-sheet', 'blueprint-overlay', 'timeline-sh
+FAIL: before: desktop: Escape inside connect modal closes and restores focus :: {'closed': False, 'active': 'enter-cta'}
+FAIL: before: desktop: Escape after blur closes connect modal and restores focus :: {'closed': False, 'active': 'BODY'}
+FAIL: before: desktop: Enter without provider blocks and shows an error :: {'connectOpen': True, 'errHidden': True, 'err': ''}
+FAIL: before: desktop: Enter with invalid name blocks and shows an error :: {'connectOpen': True, 'errHidden': True, 'err': ''}
+FAIL: before: desktop: Enter in connect name opens creator with name, provider line and focus on name :: {'connectHidden': False, 'name': '', 'provider': '', 'providerHidden': True, 'active': 'connect-name'}
+FAIL: before: desktop: cancel after connect->creator restores focus to #agent-connect-btn, connect stays closed, inert cleared :: {'active': 'agent-connect-btn', 'connectHidden': False, 'topbarInert': False}
+FAIL: before: desktop: save after connect->creator closes modal and restores focus to #agent-connect-btn :: {'active': 'BODY', 'topbar': 'Marina'}
+FAIL: before: desktop: Connect your agent stays visible after first avatar saved :: {'hidden': True, 'w': 0, 'h': 0, 'disabled': False}
+FAIL: before: desktop: stored baby has only stage+proportions and record has expected keys :: {'babyKeys': ['bodyType', 'clothes', 'glasses', 'hairColor', 'hairStyle', 'height', 'name', 'proportions', 'skin', 'stage'], 'topKeys': ['baby', 'createdAt', 'design', 'id', 'personality', 'provider',
+FAIL: before: desktop: chip click switches active avatar immediately (topbar, stored id, pressed, form) :: {'chips': [{'t': 'Marina', 'p': 'false'}, {'t': 'Pico', 'p': 'true'}], 'topbar': 'Pico', 'storedActive': 'Pico', 'pressed': 'true', 'formName': 'Marina', 'provider': 'Demo sign-in: Google (simulated, 
+FAIL: before: desktop: switched avatar stays active after reload (topbar + stored id) :: {'topbar': 'Pico', 'storedActive': 'Pico', 'connectVisible': False}
+FAIL: before: desktop: panel after reload shows Marina loaded and Marina chip pressed :: {'formName': 'Pico', 'pressed': ['Pico']}
+FAIL: before: desktop: 10 open/close cycles add 0 click listeners (delegated switcher) :: {'clickAdds': 20, 'switcherAdds': 0, 'chipCount': 2, 'modalOpen': True}
+FAIL: before: group 'desktop core' completed :: Page.evaluate: TypeError: Cannot read properties of null (reading 'hidden')
+    at eval (eval at evaluate (:370:30), <anonymous>:3:26)
+    at UtilityScript.evaluate (<anonymous>:377:18)
+    at Utility
+FAIL: before: blocked localStorage (desktop): no load error, creator opens, clear save message shown :: {'fresh': {'open': True, 'connect': True, 'overflow': False}, 'modalOpen': False, 'errHidden': True, 'text': '', 'errVisible': False}
+FAIL: before: group 'blocked desktop' completed :: Page.evaluate: Execution context was destroyed, most likely because of a navigation
+FAIL: before: mobile: avatar modal traps Tab both directions and Escape closes/restores :: {'outside': 12, 'closed': False, 'active': 'agent-connect-btn'}
+FAIL: before: mobile: saved topbar (23-char name + Connect + New avatar) has no overlap/overflow :: {'rs': [{'id': 'avatar-open-btn', 'l': 22, 'r': 201.4375, 't': 20, 'b': 50, 'w': 179.4375, 'hidden': False}, {'id': 'agent-connect-btn', 'l': 0, 'r': 0, 't': 0, 'b': 0, 'w': 0, 'hidden': True}, {'id':
+FAIL: before: group 'blocked mobile' completed :: Page.evaluate: Execution context was destroyed, most likely because of a navigation
