@@ -1,0 +1,226 @@
+[
+  {
+    "k": "quoteHostile2.droppedBecauseAngle",
+    "v": "Create your avatar"
+  },
+  {
+    "k": "quoteHostile.okRendered",
+    "v": {
+      "text": "A&B \"Q\" 'z'",
+      "html": "A&amp;B \"Q\" 'z'",
+      "imgs": 0,
+      "xss": null
+    }
+  },
+  {
+    "k": "quoteHostile.chipOrSwitcher",
+    "v": {
+      "name": "A&B \"Q\" 'z'",
+      "switcherHidden": true
+    }
+  },
+  {
+    "k": "quoteHostile.chips",
+    "v": {
+      "chips": [
+        {
+          "text": "A&B \"Q\" 'z'",
+          "html": "A&amp;B \"Q\" 'z'"
+        },
+        {
+          "text": "Safe",
+          "html": "Safe"
+        }
+      ],
+      "imgs": 0
+    }
+  },
+  {
+    "k": "mobile.fresh",
+    "v": {
+      "inner": {
+        "w": 390,
+        "h": 844
+      },
+      "scroll": {
+        "w": 390,
+        "h": 844
+      },
+      "open": {
+        "x": 22,
+        "y": 20,
+        "w": 140,
+        "h": 30,
+        "right": 162,
+        "bottom": 50,
+        "visible": true
+      },
+      "connect": {
+        "x": 168,
+        "y": 20,
+        "w": 148,
+        "h": 30,
+        "right": 317,
+        "bottom": 50,
+        "visible": true
+      },
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 143,
+        "right": 390,
+        "bottom": 143,
+        "visible": false
+      },
+      "overlaps": false
+    }
+  },
+  {
+    "k": "mobile.disclaimerCard",
+    "v": {
+      "x": 12,
+      "y": 158,
+      "w": 366,
+      "h": 528,
+      "right": 378,
+      "bottom": 686,
+      "inner": {
+        "w": 390,
+        "h": 844
+      },
+      "scrollW": 390,
+      "cardScrollH": 526,
+      "cardClientH": 526,
+      "continueVisibleInCard": true
+    }
+  },
+  {
+    "k": "mobile.creatorCard",
+    "v": {
+      "x": 12,
+      "y": 34,
+      "w": 366,
+      "h": 776,
+      "right": 378,
+      "bottom": 810,
+      "scrollH": 1305,
+      "clientH": 774,
+      "inner": {
+        "w": 390,
+        "h": 844
+      },
+      "previewW": 161,
+      "previewH": 209,
+      "scrollW": 390
+    }
+  },
+  {
+    "k": "mobile.savedTopbar",
+    "v": {
+      "open": {
+        "x": 22,
+        "y": 20,
+        "w": 83,
+        "h": 30,
+        "right": 105,
+        "visible": true,
+        "text": "MobileBee"
+      },
+      "newBtn": {
+        "x": 111,
+        "y": 20,
+        "w": 104,
+        "h": 30,
+        "right": 216,
+        "visible": true,
+        "text": "+ New avatar"
+      },
+      "connectHidden": true,
+      "scrollW": 390,
+      "innerW": 390
+    }
+  },
+  {
+    "k": "mobile.newAvatar",
+    "v": {
+      "costNoteHidden": false,
+      "cardScrollH": 1401,
+      "scrollW": 390
+    }
+  },
+  {
+    "k": "mobile.errors",
+    "v": [
+      "console: Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  {
+    "k": "city.beforeEnter",
+    "v": {
+      "phase": "intro",
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 99,
+        "top": 0,
+        "right": 1440,
+        "bottom": 99,
+        "left": 0
+      },
+      "searchVisible": true
+    }
+  },
+  {
+    "k": "city.phaseAfterEnter",
+    "v": "diving"
+  },
+  {
+    "k": "city.canvasClick720,520",
+    "v": {
+      "phase": "diving",
+      "bookOpen": false,
+      "detailTitle": "Cedar Lakehouse Study"
+    }
+  },
+  {
+    "k": "city.afterClickWait",
+    "v": {
+      "phase": "diving",
+      "bookOpen": false,
+      "detailTitle": "Cedar Lakehouse Study"
+    }
+  },
+  {
+    "k": "city.searchResults",
+    "v": 1
+  },
+  {
+    "k": "city.afterSearchEnter",
+    "v": {
+      "phase": "spiraling",
+      "bookOpen": false,
+      "detailTitle": "Cedar Lakehouse Study",
+      "notebookAriaHidden": "true"
+    }
+  },
+  {
+    "k": "city.topbarStillVisible",
+    "v": {
+      "topbarH": 99,
+      "districtNav": true,
+      "timelineBtn": true
+    }
+  },
+  {
+    "k": "city.timelineOpen",
+    "v": true
+  },
+  {
+    "k": "city.errors",
+    "v": [
+      "console: Failed to load resource: net::ERR_FAILED"
+    ]
+  }
+]

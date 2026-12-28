@@ -1,0 +1,93 @@
+[
+  {
+    "k": "mobile2.phase",
+    "v": "intro"
+  },
+  {
+    "k": "mobile2.errors",
+    "v": []
+  },
+  {
+    "k": "city2.beforeEnter",
+    "v": {
+      "phase": "intro",
+      "topbarH": 98
+    }
+  },
+  {
+    "k": "city2.reachedCity",
+    "v": true
+  },
+  {
+    "k": "city2.phaseAfterEnter",
+    "v": "city"
+  },
+  {
+    "k": "city2.camera",
+    "v": {
+      "canvasVisible": true,
+      "skyOverlayVisible": true
+    }
+  },
+  {
+    "k": "city2.buildingClickHit",
+    "v": [
+      850,
+      450
+    ]
+  },
+  {
+    "k": "city2.afterClickPhase",
+    "v": {
+      "phase": "spiraling",
+      "bookOpen": false,
+      "title": "Cedar Lakehouse Study"
+    }
+  },
+  {
+    "k": "city2.notebookAfterClick",
+    "v": {
+      "phase": "spiraling",
+      "bookOpen": true,
+      "title": "Terraced Stone Villa",
+      "ariaHidden": "false"
+    }
+  },
+  {
+    "k": "city2.searchResults",
+    "v": 1
+  },
+  {
+    "k": "city2.notebookAfterSearch",
+    "v": {
+      "phase": "spiraling",
+      "bookOpen": true,
+      "title": "Cedar Lakehouse Study",
+      "ariaHidden": "false",
+      "blueprintBtnVisible": true,
+      "detailDesc": "Cantilevered timber volumes resting on dark piers above stil"
+    }
+  },
+  {
+    "k": "city2.blueprintOpen",
+    "v": {
+      "open": true,
+      "svg": true
+    }
+  },
+  {
+    "k": "city2.timeline",
+    "v": true
+  },
+  {
+    "k": "city2.timelineOpen",
+    "v": {
+      "open": true,
+      "items": 11
+    }
+  },
+  {
+    "k": "city2.errors",
+    "v": []
+  }
+]
