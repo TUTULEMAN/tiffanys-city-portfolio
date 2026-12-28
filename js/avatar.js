@@ -1,7 +1,5 @@
 // Tiffany's City - avatar and onboarding pure logic (pass 1A).
 // No DOM and no storage globals here so Node tests can import this file.
-// Rule kept in code: every new agent enters the city as a baby, and the
-// baby is always derived from the adult design.
 
 export const AVATAR_NAME_MAX = 24;
 export const STORAGE_KEY = "tiffanys-city.avatars.v1";
@@ -11,8 +9,7 @@ export const PERSONALITY_MAX = 100;
 export const PERSONALITY_DEFAULT = 50;
 export const DEMO_PROVIDERS = Object.freeze(["github", "google"]);
 
-// Baby proportions. Same colors and preset ids as the adult; only the
-// shape changes: large head, small body, bigger eyes, short limbs.
+// Shape only: large head, small body, bigger eyes, short limbs.
 export const BABY_PROPORTIONS = Object.freeze({
   headScale: 1.55,
   bodyScale: 0.62,
@@ -107,8 +104,7 @@ export function defaultDesign() {
   };
 }
 
-// Fail closed: every preset id must match, and the name must be short
-// clean text. Returns errors instead of throwing so the UI can show them.
+// Fail closed: every preset id must match and the name must be short clean text.
 export function validateDesign(input) {
   if (!isPlainObject(input)) {
     return { ok: false, errors: ["Avatar design must be an object."], design: null };
@@ -127,8 +123,7 @@ export function validateDesign(input) {
   return { ok: errors.length === 0, errors, design: errors.length === 0 ? design : null };
 }
 
-// Clamp each trait to 0..100 as an integer. Missing or non-number values
-// fail closed to the neutral default of 50, never NaN.
+// Clamp each trait to 0..100 as an integer; bad values fall back to 50.
 export function clampPersonality(input) {
   const source = isPlainObject(input) ? input : {};
   const out = {};
@@ -140,8 +135,8 @@ export function clampPersonality(input) {
   return out;
 }
 
-// The baby is never edited directly. It always copies the adult's colors,
-// hair style, clothes palette and glasses, and adds soft proportions.
+// Rule: every agent enters as a baby, and the baby is always derived from the
+// adult design. It is never edited or trusted from storage.
 export function deriveBaby(adultDesign) {
   const source = isPlainObject(adultDesign) ? adultDesign : {};
   if (!validateDesign(source).ok) {
@@ -161,8 +156,7 @@ export function deriveBaby(adultDesign) {
   };
 }
 
-// Only clearly simulated sign-in values are stored. No password or token
-// field is read, and unknown demo providers fail closed.
+// Only clearly simulated sign-in values are accepted; unknown providers fail closed.
 export function normalizeProvider(provider) {
   if (provider === null || provider === undefined) return null;
   if (!isPlainObject(provider) || provider.simulated !== true || !DEMO_PROVIDERS.includes(provider.id)) {
@@ -175,22 +169,20 @@ export function createAvatar({ id, design, personality, provider = null, now = D
   if (typeof id !== "string" || id.trim() === "") throw new Error("Avatar id is required.");
   const checked = validateDesign(design);
   if (!checked.ok) throw new Error(checked.errors.join(" "));
-  const born = deriveBaby(checked.design);
   const stamp = typeof createdAt === "string" && createdAt !== "" ? createdAt : new Date(now).toISOString();
   return {
     id: id.trim(),
     design: checked.design,
     stage: "baby",
-    baby: born,
+    baby: deriveBaby(checked.design),
     personality: clampPersonality(personality),
     provider: normalizeProvider(provider),
     createdAt: stamp,
   };
 }
 
-// Rebuild one stored avatar. Invalid rows return null so callers can drop
-// them. The baby is always re-derived, even if a stored row claims another
-// stage, so the baby rule cannot be bypassed through storage.
+// Invalid rows return null so callers can drop them. The baby is re-derived on
+// read; older rows that stored a full "baby" copy load the same way.
 export function normalizeStoredAvatar(raw) {
   if (!isPlainObject(raw) || typeof raw.id !== "string" || raw.id.trim() === "") return null;
   const checked = validateDesign(raw.design);
@@ -245,19 +237,26 @@ export function loadStore(storage) {
   return cleanStore(parsed);
 }
 
+// Only the derived baby essentials are stored; the full baby is rebuilt on read.
 export function saveStore(storage, store) {
   if (!storage || typeof storage.setItem !== "function") return false;
   const clean = cleanStore(store);
+  const payload = {
+    ...clean,
+    avatars: clean.avatars.map((avatar) => ({
+      ...avatar,
+      baby: { stage: "baby", proportions: { ...BABY_PROPORTIONS } },
+    })),
+  };
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(clean));
+    storage.setItem(STORAGE_KEY, JSON.stringify(payload));
     return true;
   } catch {
     return false;
   }
 }
 
-// Add a new avatar or replace an existing one by id. The saved avatar
-// becomes the active one shown in the top-left button.
+// Add a new avatar or replace an existing one by id. It becomes the active avatar.
 export function upsertAvatar(store, avatar) {
   const current = cleanStore(store);
   const clean = normalizeStoredAvatar(avatar);
@@ -267,6 +266,12 @@ export function upsertAvatar(store, avatar) {
     ? current.avatars.map((item) => (item.id === clean.id ? clean : item))
     : [...current.avatars, clean];
   return { version: STORE_VERSION, activeId: clean.id, avatars };
+}
+
+export function setActiveAvatar(store, avatarId) {
+  const current = cleanStore(store);
+  if (!current.avatars.some((item) => item.id === avatarId)) return current;
+  return { ...current, activeId: avatarId };
 }
 
 export function activeAvatar(store) {

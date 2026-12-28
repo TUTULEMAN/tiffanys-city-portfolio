@@ -1708,7 +1708,8 @@ html, body {
 }
 
 .onboarding-bar [hidden],
-.onboarding-layer [hidden] { display: none !important; }
+.onboarding-layer[hidden],
+.avatar-switcher[hidden] { display: none !important; }
 
 .onboarding-btn {
   display: inline-flex;
@@ -1736,7 +1737,6 @@ html, body {
 .onboarding-btn--small { padding: 7px 12px; font-size: 10px; }
 .onboarding-btn--provider { text-transform: none; letter-spacing: 0.02em; font-size: 13px; padding: 11px 14px; border-radius: 6px; }
 .onboarding-btn--provider[aria-pressed="true"] { border-color: var(--accent); background: var(--paper); box-shadow: inset 0 0 0 1px var(--accent); }
-.demo-tag { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.08em; padding: 2px 6px; border-radius: 999px; background: rgba(43, 64, 52, 0.12); color: var(--accent); }
 
 .onboarding-btn:focus-visible,
 .onboarding-close:focus-visible,
@@ -1752,8 +1752,6 @@ html, body {
   padding: clamp(12px, 3vw, 32px);
   background: rgba(24, 30, 27, 0.52);
 }
-
-.onboarding-layer[hidden] { display: none; }
 
 .onboarding-card {
   width: min(100%, 520px);
@@ -1776,15 +1774,6 @@ html, body {
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 14px;
-}
-
-.onboarding-kicker {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  margin-bottom: 4px;
 }
 
 .onboarding-title {
@@ -1820,7 +1809,6 @@ html, body {
 }
 
 .onboarding-hint { font-size: 12px; line-height: 1.5; color: var(--ink-muted); margin-bottom: 12px; }
-.onboarding-rule { font-size: 12px; line-height: 1.5; color: var(--ink-muted); margin-top: 10px; }
 
 .onboarding-subhead {
   font-family: var(--font-mono);

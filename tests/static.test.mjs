@@ -65,4 +65,25 @@ for (const file of ["js/registry.js", "js/avatar.js"]) {
   assert.ok(!/\bAGI\b|sandbox/i.test(read(file)), `${file} does not tell in-world agents about the mission`);
 }
 
+// --- Regression: slop and bug fixes for pass 1A ---
+const css = read("styles.css");
+assert.equal((html.match(/Each extra avatar costs more/g) || []).length, 1, "cost note text appears once in the page");
+assert.equal((html.match(/id="cost-note"/g) || []).length, 1, "one cost note element");
+assert.ok(!html.includes("onboarding-kicker"), "no modal kickers in the page");
+assert.ok(!html.includes("onboarding-rule"), "no redundant baby-rule paragraph");
+assert.ok(!html.includes("No two agents start the same"), "no filler personality hint");
+assert.equal((html.match(/class="trait-help"/g) || []).length, 0, "trait help is not duplicated in HTML");
+assert.ok(/PERSONALITY_TRAITS\.find\(.*?\)\.help/.test(uiSource), "trait help is rendered from PERSONALITY_TRAITS");
+assert.ok(read("js/avatar.js").includes("help: \"How often the agent explores new places"), "PERSONALITY_TRAITS keeps help data");
+assert.equal((html.match(/demo-tag/g) || []).length, 0, "no repeated demo tags");
+assert.ok(!css.includes("demo-tag") && !css.includes("onboarding-kicker") && !css.includes("onboarding-rule"), "no CSS rules for removed markup");
+assert.ok(!/\.onboarding-layer\s+\[hidden\]/.test(css), "no redundant hide rule for modal descendants");
+assert.ok(/document\.addEventListener\("keydown"/.test(uiSource), "document-level keydown listener closes modals");
+assert.ok(/\.inert\s*=\s*true/.test(uiSource), "background is made inert while a modal is open");
+assert.ok(/event\.key === "Tab"/.test(uiSource), "Tab is trapped inside the open modal");
+assert.ok(/data-avatar-id/.test(uiSource), "avatar switcher uses delegated chips");
+assert.ok(!/connectBtn\.hidden\s*=\s*true/.test(uiSource), "Connect your agent stays reachable after the first avatar");
+assert.ok(/event\.key === "Enter"/.test(uiSource), "Enter in the connect name field continues");
+assert.ok(/try\s*\{\s*return window\.localStorage/.test(uiSource), "localStorage getter is guarded");
+
 console.log("all static checks pass");

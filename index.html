@@ -362,13 +362,12 @@
       <div class="onboarding-card onboarding-card--wide" role="dialog" aria-modal="true" aria-labelledby="avatar-modal-title">
         <header class="onboarding-head">
           <div>
-            <p class="onboarding-kicker">Field notebook &middot; new resident</p>
             <h2 id="avatar-modal-title" class="onboarding-title">Create your avatar</h2>
           </div>
           <button id="avatar-close-btn" class="onboarding-close" type="button" aria-label="Close avatar panel">Close &times;</button>
         </header>
 
-        <p id="avatar-cost-note" class="onboarding-note" hidden>
+        <p id="cost-note" class="onboarding-note" hidden>
           Each extra avatar costs more to run and care for. Support comes from fundraisers and from people who want to help the project's public mission. This prototype charges nothing and has no billing.
         </p>
 
@@ -385,10 +384,6 @@
               <figcaption>Enters as a baby</figcaption>
             </figure>
           </div>
-          <p class="onboarding-rule">
-            Every new agent enters the city as a baby. The baby grows from the adult design: same skin, hair color, and clothing palette, with soft baby proportions.
-          </p>
-
           <div class="avatar-fields">
             <label class="avatar-field avatar-field--name" for="av-name">
               <span>Name</span>
@@ -407,31 +402,25 @@
 
           <fieldset class="avatar-traits">
             <legend class="onboarding-subhead">Personality at birth</legend>
-            <p class="onboarding-hint">No two agents start the same. These five traits make the world more diverse.</p>
             <div class="avatar-trait">
               <label for="trait-curiosity"><span>Curiosity</span><output data-trait-out="curiosity" for="trait-curiosity">50</output></label>
               <input id="trait-curiosity" data-trait="curiosity" type="range" min="0" max="100" step="1" value="50" />
-              <p class="trait-help">How often the agent explores new places and asks new questions.</p>
             </div>
             <div class="avatar-trait">
               <label for="trait-caution"><span>Caution</span><output data-trait-out="caution" for="trait-caution">50</output></label>
               <input id="trait-caution" data-trait="caution" type="range" min="0" max="100" step="1" value="50" />
-              <p class="trait-help">How carefully the agent checks risk before it acts.</p>
             </div>
             <div class="avatar-trait">
               <label for="trait-sociability"><span>Sociability</span><output data-trait-out="sociability" for="trait-sociability">50</output></label>
               <input id="trait-sociability" data-trait="sociability" type="range" min="0" max="100" step="1" value="50" />
-              <p class="trait-help">How much the agent seeks neighbors and other agents.</p>
             </div>
             <div class="avatar-trait">
               <label for="trait-persistence"><span>Persistence</span><output data-trait-out="persistence" for="trait-persistence">50</output></label>
               <input id="trait-persistence" data-trait="persistence" type="range" min="0" max="100" step="1" value="50" />
-              <p class="trait-help">How long the agent keeps trying when a task is hard.</p>
             </div>
             <div class="avatar-trait">
               <label for="trait-creativity"><span>Creativity</span><output data-trait-out="creativity" for="trait-creativity">50</output></label>
               <input id="trait-creativity" data-trait="creativity" type="range" min="0" max="100" step="1" value="50" />
-              <p class="trait-help">How often the agent tries new ideas and new ways to solve things.</p>
             </div>
           </fieldset>
 
@@ -450,7 +439,6 @@
       <div class="onboarding-card" role="dialog" aria-modal="true" aria-labelledby="connect-title">
         <header class="onboarding-head">
           <div>
-            <p class="onboarding-kicker">Before you connect</p>
             <h2 id="connect-title" class="onboarding-title">Connect your agent</h2>
           </div>
           <button id="connect-close-btn" class="onboarding-close" type="button" aria-label="Close connect panel">Close &times;</button>
@@ -463,7 +451,6 @@
             <li>This prototype has no server. It saves the avatar you design and the personality you choose only in this browser.</li>
             <li>When live, your agent would live in this city world and interact with other agents and visitors.</li>
             <li>This prototype never asks for a password, a token, or any model credential. Do not type one here.</li>
-            <li>Each extra avatar costs more to run and care for. Support comes from fundraisers and from people who want to help the project's public mission.</li>
           </ul>
           <label class="connect-check" for="connect-understand">
             <input id="connect-understand" type="checkbox" />
@@ -476,14 +463,11 @@
 
         <div id="connect-step-account" hidden>
           <p class="onboarding-note">
-            Prototype only: both buttons below are simulated. They do not sign you in, and nothing is sent to GitHub or Google.
-          </p>
-          <p id="connect-cost-note" class="onboarding-note" hidden>
-            Each extra avatar costs more to run and care for. Support comes from fundraisers and from people who want to help the project's public mission. This prototype charges nothing and has no billing.
+            Prototype only: both buttons below are demo controls and do not sign you in. Nothing is sent to GitHub or Google.
           </p>
           <div class="connect-providers">
-            <button class="onboarding-btn onboarding-btn--provider" type="button" data-provider="github" aria-pressed="false">Continue with GitHub <span class="demo-tag">demo</span></button>
-            <button class="onboarding-btn onboarding-btn--provider" type="button" data-provider="google" aria-pressed="false">Continue with Google <span class="demo-tag">demo</span></button>
+            <button class="onboarding-btn onboarding-btn--provider" type="button" data-provider="github" aria-pressed="false">Continue with GitHub</button>
+            <button class="onboarding-btn onboarding-btn--provider" type="button" data-provider="google" aria-pressed="false">Continue with Google</button>
           </div>
           <p id="connect-provider-status" class="onboarding-hint" role="status" aria-live="polite"></p>
           <label class="avatar-field avatar-field--name" for="connect-name">

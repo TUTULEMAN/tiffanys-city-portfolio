@@ -4,6 +4,7 @@ import {
   BABY_PROPORTIONS, HAIR_STYLES, HAIR_COLORS, BODY_TYPES, CLOTHES, GLASSES,
   SKIN_COLORS, HEIGHTS, PERSONALITY_TRAITS, defaultDesign, validateDesign,
   clampPersonality, createAvatar, loadStore, saveStore, upsertAvatar, activeAvatar,
+  setActiveAvatar,
 } from "./avatar.js";
 
 // --- DOM references ---
@@ -14,7 +15,7 @@ const newBtn = document.getElementById("avatar-new-btn");
 const avatarModal = document.getElementById("avatar-modal");
 const avatarTitle = document.getElementById("avatar-modal-title");
 const avatarCloseBtn = document.getElementById("avatar-close-btn");
-const avatarCostNote = document.getElementById("avatar-cost-note");
+const costNote = document.getElementById("cost-note");
 const avatarError = document.getElementById("avatar-error");
 const avatarSwitcher = document.getElementById("avatar-switcher");
 const adultPreview = document.getElementById("avatar-preview-adult");
@@ -38,13 +39,17 @@ const stepDisclaimer = document.getElementById("connect-step-disclaimer");
 const stepAccount = document.getElementById("connect-step-account");
 const understandBox = document.getElementById("connect-understand");
 const continueBtn = document.getElementById("connect-continue-btn");
-const connectCostNote = document.getElementById("connect-cost-note");
+const connectProviders = stepAccount.querySelector(".connect-providers");
 const providerButtons = Array.from(connectModal.querySelectorAll("[data-provider]"));
 const providerStatus = document.getElementById("connect-provider-status");
 const connectNameInput = document.getElementById("connect-name");
 const connectError = document.getElementById("connect-error");
 const connectBackBtn = document.getElementById("connect-back-btn");
 const connectNextBtn = document.getElementById("connect-next-btn");
+
+const designFields = new Set([
+  hairStyleSelect, hairColorSelect, bodySelect, clothesSelect, glassesSelect, skinSelect, heightSelect,
+]);
 
 const traitInputs = PERSONALITY_TRAITS.map(({ key }) => ({
   key,
@@ -53,17 +58,30 @@ const traitInputs = PERSONALITY_TRAITS.map(({ key }) => ({
 }));
 
 // --- State ---
-let store = loadStore(window.localStorage);
+function getStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+let store = loadStore(getStorage());
 let editing = null; // { id: string|null, provider: object|null, createdAt: string|null }
 let draftDesign = defaultDesign();
 let chosenProvider = null;
 let lastFocus = null;
+let inerted = [];
+let switcherKey = null;
 let draftPersonality = clampPersonality();
 
 // --- Small helpers ---
 const round = (v) => Math.round(v * 10) / 10;
 const preset = (list, id) => list.find((item) => item.id === id) || list[0];
 const providerLabel = (id) => (id === "github" ? "GitHub" : id === "google" ? "Google" : "");
+const storageMessage = () => (getStorage()
+  ? "Could not save to this browser. Local storage may be full or blocked."
+  : "Local storage is unavailable in this browser, so this avatar cannot be saved.");
 
 function fillSelect(select, list) {
   for (const item of list) {
@@ -74,18 +92,67 @@ function fillSelect(select, list) {
   }
 }
 
-function showModal(layer, focusTarget) {
-  lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+function clearBackgroundInert() {
+  for (const el of inerted) el.inert = false;
+  inerted = [];
+}
+
+function setBackgroundInert(layer) {
+  clearBackgroundInert();
+  for (const el of layer.parentElement.children) {
+    if (el === layer || el.inert) continue;
+    el.inert = true;
+    inerted.push(el);
+  }
+}
+
+function showModal(layer, focusTarget, { keepFocus = false } = {}) {
+  if (!keepFocus) {
+    const active = document.activeElement;
+    lastFocus = active instanceof HTMLElement && active !== document.body ? active : null;
+  }
   layer.hidden = false;
+  setBackgroundInert(layer);
   const card = layer.querySelector(".onboarding-card");
   if (card) card.scrollTop = 0;
   if (focusTarget) focusTarget.focus({ preventScroll: true });
 }
 
-function closeModal(layer, { restoreFocus = true } = {}) {
+function closeModal(layer, { restoreFocus = true, keepFocus = false } = {}) {
   layer.hidden = true;
-  if (restoreFocus && lastFocus && document.contains(lastFocus)) lastFocus.focus();
-  lastFocus = null;
+  clearBackgroundInert();
+  const target = lastFocus;
+  if (!keepFocus) lastFocus = null;
+  if (restoreFocus && target && document.contains(target)) target.focus();
+}
+
+function openLayer() {
+  if (!avatarModal.hidden) return avatarModal;
+  if (!connectModal.hidden) return connectModal;
+  return null;
+}
+
+function focusableIn(layer) {
+  return Array.from(layer.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'))
+    .filter((el) => !el.disabled && el.getClientRects().length > 0);
+}
+
+function trapTab(event, layer) {
+  const items = focusableIn(layer);
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  if (!layer.contains(active)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (event.shiftKey && active === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  }
 }
 
 function newAvatarId() {
@@ -278,8 +345,21 @@ function setAvatarError(message) {
   avatarError.hidden = !message;
 }
 
+function placeCostNote(anchor, visible) {
+  if (costNote.nextElementSibling !== anchor) anchor.parentElement.insertBefore(costNote, anchor);
+  costNote.hidden = !visible;
+}
+
+function setProviderLine(provider) {
+  providerLine.hidden = !provider;
+  providerLine.textContent = provider ? `Connected with ${providerLabel(provider.id)} (simulated). No real login.` : "";
+}
+
 function renderSwitcher(activeId) {
   const show = Boolean(editing && editing.id) && store.avatars.length > 1;
+  const key = show ? `${activeId}|${store.avatars.map((avatar) => `${avatar.id}:${avatar.design.name}`).join("|")}` : "";
+  if (key === switcherKey) return;
+  switcherKey = key;
   avatarSwitcher.hidden = !show;
   avatarSwitcher.replaceChildren();
   if (!show) return;
@@ -291,9 +371,9 @@ function renderSwitcher(activeId) {
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = "avatar-chip";
+    chip.dataset.avatarId = avatar.id;
     chip.textContent = avatar.design.name;
     chip.setAttribute("aria-pressed", String(avatar.id === activeId));
-    chip.addEventListener("click", () => loadExistingIntoPanel(avatar.id));
     avatarSwitcher.appendChild(chip);
   }
 }
@@ -304,46 +384,39 @@ function loadExistingIntoPanel(avatarId) {
   editing = { id: avatar.id, provider: avatar.provider, createdAt: avatar.createdAt };
   draftDesign = { ...avatar.design };
   draftPersonality = clampPersonality(avatar.personality);
-  applyExistingHeader(avatar);
+  avatarTitle.textContent = "Your avatar";
+  avatarSaveBtn.textContent = "Save changes";
+  placeCostNote(avatarSwitcher, false);
+  setProviderLine(avatar.provider);
   renderSwitcher(avatar.id);
   writeForm();
   setAvatarError("");
 }
 
-function applyExistingHeader(avatar) {
-  avatarTitle.textContent = "Your avatar";
-  avatarSaveBtn.textContent = "Save changes";
-  avatarCostNote.hidden = true;
-  providerLine.hidden = !avatar.provider;
-  providerLine.textContent = avatar.provider
-    ? `Demo sign-in: ${providerLabel(avatar.provider.id)} (simulated, no real login).`
-    : "";
-}
-
-function openCreator({ avatarId = null, provider = null, name = "" } = {}) {
-  const existing = avatarId ? store.avatars.find((item) => item.id === avatarId) : null;
-  if (existing) {
-    editing = { id: existing.id, provider: existing.provider, createdAt: existing.createdAt };
-    draftDesign = { ...existing.design };
-    draftPersonality = clampPersonality(existing.personality);
-    applyExistingHeader(existing);
-    renderSwitcher(existing.id);
+function openCreator({ avatarId = null, provider = null, name = "" } = {}, { keepFocus = false } = {}) {
+  if (avatarId && store.avatars.some((item) => item.id === avatarId)) {
+    loadExistingIntoPanel(avatarId);
   } else {
     editing = { id: null, provider, createdAt: null };
     draftDesign = { ...defaultDesign(), name };
     draftPersonality = clampPersonality();
     avatarTitle.textContent = "Create your avatar";
     avatarSaveBtn.textContent = "Welcome the baby";
-    avatarCostNote.hidden = store.avatars.length < 1;
-    providerLine.hidden = !provider;
-    providerLine.textContent = provider
-      ? `Demo sign-in: ${providerLabel(provider.id)} (simulated, no real login).`
-      : "";
+    placeCostNote(avatarSwitcher, store.avatars.length > 0);
+    setProviderLine(provider);
     renderSwitcher(null);
+    writeForm();
+    setAvatarError("");
   }
-  writeForm();
-  setAvatarError("");
-  showModal(avatarModal, nameInput);
+  showModal(avatarModal, nameInput, { keepFocus });
+}
+
+function selectAvatar(avatarId) {
+  if (!store.avatars.some((item) => item.id === avatarId)) return;
+  store = setActiveAvatar(store, avatarId);
+  loadExistingIntoPanel(avatarId);
+  if (!saveStore(getStorage(), store)) setAvatarError(storageMessage());
+  renderTopbar();
 }
 
 function saveFromCreator() {
@@ -368,8 +441,8 @@ function saveFromCreator() {
     return;
   }
   const next = upsertAvatar(store, avatar);
-  if (!saveStore(window.localStorage, next)) {
-    setAvatarError("Could not save to this browser. Local storage may be full or blocked.");
+  if (!saveStore(getStorage(), next)) {
+    setAvatarError(storageMessage());
     return;
   }
   store = next;
@@ -383,14 +456,13 @@ function renderTopbar() {
   if (active) {
     openBtn.textContent = active.design.name;
     openBtn.setAttribute("aria-label", `Edit avatar ${active.design.name}`);
-    connectBtn.hidden = true;
     newBtn.hidden = false;
   } else {
     openBtn.textContent = "Create your avatar";
     openBtn.setAttribute("aria-label", "Create your avatar");
-    connectBtn.hidden = false;
     newBtn.hidden = true;
   }
+  connectBtn.hidden = false;
 }
 
 // --- Connect flow (simulated sign-in) ---
@@ -410,7 +482,7 @@ function openConnect() {
   continueBtn.disabled = true;
   stepDisclaimer.hidden = false;
   stepAccount.hidden = true;
-  connectCostNote.hidden = store.avatars.length < 1;
+  placeCostNote(connectProviders, store.avatars.length > 0);
   connectNameInput.value = "";
   resetProviderChoice();
   setConnectError("");
@@ -438,12 +510,18 @@ function continueFromAccountStep() {
   }
   const provider = { id: chosenProvider, simulated: true };
   const name = checked.design.name;
-  closeModal(connectModal, { restoreFocus: false });
-  openCreator({ provider, name });
+  closeModal(connectModal, { restoreFocus: false, keepFocus: true });
+  openCreator({ provider, name }, { keepFocus: true });
 }
 
 // --- Wiring ---
 function init() {
+  for (const { key, input } of traitInputs) {
+    const help = document.createElement("p");
+    help.className = "trait-help";
+    help.textContent = PERSONALITY_TRAITS.find((trait) => trait.key === key).help;
+    input.closest(".avatar-trait").appendChild(help);
+  }
   fillSelect(hairStyleSelect, HAIR_STYLES);
   fillSelect(hairColorSelect, HAIR_COLORS);
   fillSelect(bodySelect, BODY_TYPES);
@@ -462,11 +540,11 @@ function init() {
   newBtn.addEventListener("click", () => openCreator());
   connectBtn.addEventListener("click", openConnect);
 
-  avatarForm.addEventListener("input", () => {
+  avatarForm.addEventListener("input", (event) => {
     draftDesign = readFormDesign();
     draftPersonality = readFormPersonality();
-    renderTraitOutputs();
-    renderPreviews();
+    if (designFields.has(event.target)) renderPreviews();
+    else if (event.target.dataset.trait) renderTraitOutputs();
   });
   avatarForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -474,6 +552,11 @@ function init() {
   });
   avatarCloseBtn.addEventListener("click", () => closeModal(avatarModal));
   avatarCancelBtn.addEventListener("click", () => closeModal(avatarModal));
+
+  avatarSwitcher.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-avatar-id]");
+    if (chip) selectAvatar(chip.dataset.avatarId);
+  });
 
   understandBox.addEventListener("change", () => {
     continueBtn.disabled = !understandBox.checked;
@@ -486,6 +569,12 @@ function init() {
     understandBox.focus();
   });
   connectNextBtn.addEventListener("click", continueFromAccountStep);
+  connectNameInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      continueFromAccountStep();
+    }
+  });
 
   for (const btn of providerButtons) {
     btn.addEventListener("click", () => {
@@ -493,23 +582,28 @@ function init() {
       for (const other of providerButtons) {
         other.setAttribute("aria-pressed", String(other === btn));
       }
-      providerStatus.textContent = `Selected ${providerLabel(chosenProvider)} (demo only). No login happened and nothing was sent.`;
+      providerStatus.textContent = `Selected ${providerLabel(chosenProvider)}. No login happened and nothing was sent.`;
       setConnectError("");
     });
   }
 
   for (const layer of [avatarModal, connectModal]) {
-    layer.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        event.preventDefault();
-        closeModal(layer);
-      }
-    });
     layer.addEventListener("click", (event) => {
       if (event.target === layer) closeModal(layer);
     });
   }
+
+  document.addEventListener("keydown", (event) => {
+    const layer = openLayer();
+    if (!layer) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeModal(layer);
+    } else if (event.key === "Tab") {
+      trapTab(event, layer);
+    }
+  }, true);
 }
 
 init();

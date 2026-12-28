@@ -2,7 +2,7 @@ import assert from "node:assert";
 import {
   STORAGE_KEY, BABY_PROPORTIONS, PERSONALITY_TRAITS, defaultDesign, validateDesign,
   clampPersonality, deriveBaby, createAvatar, normalizeStoredAvatar, normalizeProvider,
-  loadStore, saveStore, upsertAvatar, activeAvatar, emptyStore,
+  loadStore, saveStore, upsertAvatar, setActiveAvatar, activeAvatar, emptyStore,
 } from "../js/avatar.js";
 
 function memoryStorage(initial = {}) {
@@ -224,6 +224,63 @@ const goodPersonality = {
   assert.equal(saveStore(failing, { version: 1, activeId: "av-1", avatars: [good] }), false, "storage error returns false");
   assert.equal(activeAvatar({ avatars: [] }), null);
   assert.equal(activeAvatar(null), null);
+}
+
+// --- Regression: stored baby keeps only essentials; older full-baby rows still load ---
+{
+  const storage = memoryStorage();
+  const avatar = createAvatar({
+    id: "av-1",
+    design: goodDesign({ name: "Marina", skin: "espresso", hairStyle: "bun" }),
+    personality: goodPersonality,
+    now: Date.UTC(2026, 11, 28),
+  });
+  saveStore(storage, upsertAvatar(emptyStore(), avatar));
+  const raw = JSON.parse(storage.dump()[STORAGE_KEY]);
+  const stored = raw.avatars[0];
+  assert.deepEqual(Object.keys(stored.baby).sort(), ["proportions", "stage"], "stored baby keeps only essentials");
+  assert.equal(stored.baby.stage, "baby");
+  assert.equal(stored.baby.skin, undefined, "stored baby does not repeat design fields");
+  assert.equal(stored.baby.proportions.headScale, BABY_PROPORTIONS.headScale);
+  const loaded = loadStore(storage);
+  assert.equal(loaded.avatars.length, 1);
+  assert.equal(loaded.avatars[0].stage, "baby");
+  assert.deepEqual(loaded.avatars[0].baby, deriveBaby(loaded.avatars[0].design), "baby is re-derived on read");
+
+  // Older stored record that kept a full baby copy and claimed stage adult.
+  const oldDesign = goodDesign({ name: "Old", hairStyle: "curly", skin: "sand" });
+  const oldRow = {
+    id: "av-old",
+    stage: "adult",
+    design: oldDesign,
+    baby: deriveBaby(oldDesign),
+    personality: goodPersonality,
+    provider: null,
+    createdAt: "2025-01-01T00:00:00.000Z",
+  };
+  const old = loadStore(memoryStorage({ [STORAGE_KEY]: JSON.stringify({ version: 1, activeId: "av-old", avatars: [oldRow] }) }));
+  assert.equal(old.avatars.length, 1, "older full-baby record still loads");
+  assert.equal(old.avatars[0].stage, "baby");
+  assert.deepEqual(old.avatars[0].baby, deriveBaby(oldDesign), "older row baby is normalized");
+
+  // Older row with hostile baby values: stored baby is ignored and re-derived.
+  const hostileRow = { ...oldRow, id: "av-old2", baby: { stage: "adult", skin: "green", proportions: { headScale: 1 } } };
+  const cleaned = loadStore(memoryStorage({ [STORAGE_KEY]: JSON.stringify({ version: 1, activeId: "av-old2", avatars: [hostileRow] }) }));
+  assert.equal(cleaned.avatars.length, 1);
+  assert.deepEqual(cleaned.avatars[0].baby, deriveBaby(oldDesign), "stored baby values are never trusted");
+}
+
+// --- Regression: switching the active avatar ---
+{
+  const marina = createAvatar({ id: "av-1", design: goodDesign({ name: "Marina" }), now: Date.UTC(2026, 11, 28) });
+  const pico = createAvatar({ id: "av-2", design: goodDesign({ name: "Pico" }), now: Date.UTC(2026, 11, 29) });
+  const store = upsertAvatar(upsertAvatar(emptyStore(), marina), pico);
+  assert.equal(store.activeId, "av-2");
+  const switched = setActiveAvatar(store, "av-1");
+  assert.equal(switched.activeId, "av-1", "switching sets the active id");
+  assert.equal(activeAvatar(switched).design.name, "Marina");
+  assert.equal(setActiveAvatar(switched, "missing").activeId, "av-1", "unknown id keeps the current active");
+  assert.equal(store.activeId, "av-2", "input store is not mutated");
 }
 
 console.log("all avatar tests pass");
