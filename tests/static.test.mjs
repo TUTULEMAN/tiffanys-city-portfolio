@@ -24,14 +24,14 @@ for (const asset of assets) {
 // --- Core scripts still load (city stays live) ---
 for (const required of [
   "vendor/three.min.js", "vendor/OrbitControls.js", "app.js",
-  "js/buildings.js", "js/interior.js", "js/market-sim.js", "js/registry-ui.js", "js/avatar-ui.js",
+  "js/buildings.js", "js/interior.js", "js/market-sim.js", "js/city-life.js", "js/registry-ui.js", "js/avatar-ui.js",
 ]) {
   assert.ok(assets.includes(required), `index.html still loads ${required}`);
 }
 
 // --- Module imports resolve to real files ---
 for (const mod of ["js/avatar-ui.js", "js/registry-ui.js", "js/avatar.js", "js/records.js", "js/aging.js",
-  "js/interests.js", "js/avatar-3d.js"]) {
+  "js/interests.js", "js/avatar-3d.js", "js/life.js"]) {
   const source = read(mod);
   for (const match of source.matchAll(/from\s+"(\.[^"]+)"/g)) {
     const target = path.resolve(path.join(root, path.dirname(mod)), match[1]);
@@ -104,8 +104,8 @@ for (const id of [
 ]) {
   assert.equal((html.match(new RegExp(`id="${id}"`, "g")) || []).length, 1, `index.html has one id="${id}"`);
 }
-assert.equal((html.match(/class="onboarding-layer/g) || []).length, 4, "one combined panel plus three record dialogs reuse the onboarding layer");
-assert.ok(uiSource.includes("const modalLayers = [idCardModal, certificateModal, relationshipModal, avatarModal]"),
+assert.equal((html.match(/class="onboarding-layer/g) || []).length, 5, "one combined panel plus the record dialogs reuse the onboarding layer");
+assert.ok(uiSource.includes("const modalLayers = [cityRecordModal, idCardModal, certificateModal, relationshipModal, avatarModal]"),
   "record dialogs join the focus trap and Escape stack");
 assert.ok(uiSource.includes("const target = keepFocus ? null : focusStack.pop()"),
   "focus restore uses a stack so nested record views return to their opener");
@@ -129,7 +129,7 @@ assert.equal((html.match(/Not known/g) || []).length, 0, "unknown relation copy 
 assert.ok(!/aging/i.test(html), "index.html does not load or mention the aging ladder");
 assert.ok(!/aging\.js/.test(uiSource) && !/aging\.js/.test(recordsSource) && !/aging\.js/.test(read("js/avatar.js")),
   "no browser module imports js/aging.js");
-const shippedPage = [html, css, uiSource, recordsSource, read("js/avatar.js")].join("\n");
+const shippedPage = [html, css, uiSource, recordsSource, read("js/avatar.js"), read("js/life.js"), read("js/city-life.js")].join("\n");
 const tierMarkers = [
   "Infant", "Toddler", "Adolescent", "Young adult", "Elder", "Grounded reflex", "Verified tool-making",
   "Long-horizon planning", "Certified finite search", "Combinatorial construction", "Algorithm discovery",
@@ -225,9 +225,45 @@ assert.ok(html.includes("3D preview is not available in this browser."), "fallba
 assert.ok(uiSource.includes('createBlockyAvatarSvg(avatar.design, avatar.stage === "baby" ? "baby" : "adult")'), "ID card uses the blocky portrait");
 assert.ok(!/buildAvatarSvg|hairLayers|glassesLayer/.test(uiSource), "old smooth SVG builder is gone");
 assert.ok(!/THREE\.|WebGLRenderer/.test(uiSource), "THREE stays in the 3D module only");
-for (const source of [uiSource, previewSource, read("js/avatar.js"), recordsSource, interestsSource]) {
+const lifeSource = read("js/life.js");
+const cityLifeSource = read("js/city-life.js");
+for (const source of [uiSource, previewSource, read("js/avatar.js"), recordsSource, interestsSource, lifeSource, cityLifeSource]) {
   assert.ok(!/\bconsole\s*\./.test(source), "no console output from shipped modules");
   assert.ok(!/\bAGI\b|sandbox/i.test(source), "no mission wording in shipped modules");
+}
+
+// --- Pass 1B-4: avatar enters the world ---
+const scripts4 = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+assert.ok(scripts4.indexOf("js/city-life.js") > scripts4.indexOf("js/interior.js") && scripts4.indexOf("js/city-life.js") < scripts4.indexOf("app.js"),
+  "city-life loads after the interior and before app");
+for (const id of ["avatar-name-btn", "avatar-speech", "follow-leave-btn", "city-record-modal", "city-record-close-btn",
+  "city-record-title", "city-record-idcard", "city-record-certificate", "city-record-stats",
+  "certificate-stats"]) {
+  assert.equal((html.match(new RegExp(`id="${id}"`, "g")) || []).length, 1, `index.html has one id="${id}"`);
+}
+assert.equal((html.match(/id="avatar-name-btn"/g) || []).length, 1, "one avatar name button");
+assert.equal((html.match(/class="stats-panel"/g) || []).length, 2, "one live stats panel beside the certificate and one in the city record view");
+assert.ok(html.includes("Leave</button>"), "follow camera has a Leave button");
+assert.ok(html.includes("id=\"certificate-stats\" class=\"stats-panel\""), "certificate has a side statistics dashboard");
+assert.ok(/aria-live="polite"/.test(html.match(/<div id="avatar-speech"[\s\S]*?<\/div>/)[0]), "speech line is announced");
+assert.ok(appSource.includes("window.CityLife.attach({"), "app attaches the avatar life module to the city scene");
+assert.ok(/window\.CityLife\.update\(dt, now\)/.test(appSource), "app updates the avatar from the main render loop");
+assert.ok(appSource.includes("window.CityLife.isIntro()") && appSource.includes("window.CityLife.skipIntro()"),
+  "a click during the intro skips it");
+assert.ok(appSource.includes("window.CityLife.handleEscape()"), "Escape skips the intro or leaves the follow camera");
+assert.ok(/window\.CityLife\.cancelCamera\(\)/.test(appSource), "city navigation cancels the avatar camera");
+assert.ok(cityLifeSource.includes("createGuideFigure"), "city avatar reuses the guide figure builder");
+assert.ok(cityLifeSource.includes("citylife:introdone") && cityLifeSource.includes("citylife:activity") && cityLifeSource.includes("citylife:namerecord"),
+  "city life reports intro, tasks and the name button through events");
+assert.ok(cityLifeSource.includes("I'm home.") && cityLifeSource.includes("My journey is beginning."), "intro speech uses the two agent lines");
+assert.ok(uiSource.includes("from \"./life.js\""), "avatar UI imports the life store");
+assert.ok(uiSource.includes("markIntroSeen(life, id)") && uiSource.includes("recordActivity(life, detail.avatarId, detail.interestId, Date.now())"),
+  "intro seen and tasks are stored through life.js");
+assert.ok(uiSource.includes("if (!active || !active.provider)") && uiSource.includes("window.CityLife.sync("), "only a linked avatar enters the city");
+assert.ok(lifeSource.includes("LIFE_STORAGE_KEY = \"tiffanys-city.life.v1\""), "per-avatar stats live under one storage key");
+assert.ok(/export function stopsFor\(/.test(lifeSource) && /export function statsRows\(/.test(lifeSource), "life logic exposes routes and labelled stat rows");
+for (const gone of ["buildAvatarSvg", "setInterval"]) {
+  assert.ok(!cityLifeSource.includes(gone), `city life does not use ${gone}`);
 }
 const scripts = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
 assert.ok(!scripts.some((s) => /three.*(examples|addons|GLTF)/i.test(s)), "no new three addons");

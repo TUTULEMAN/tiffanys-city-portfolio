@@ -11,6 +11,7 @@ import argparse
 import functools
 import http.server
 import json
+import math
 import os
 import socketserver
 import sys
@@ -35,7 +36,8 @@ TIER_MARKERS = [
 GL_COUNTERS = """
 (() => {
   const NO_WEBGL = __NO_WEBGL__;
-  const state = { contexts: 0, canvasEls: [], previewRenders: 0, previewRenderMs: 0, previewMaxMs: 0, svgWrites: 0 };
+  const state = { contexts: 0, canvasEls: [], previewRenders: 0, previewRenderMs: 0, previewMaxMs: 0, svgWrites: 0,
+    cityRenders: 0, cityRenderMs: 0, cityMaxMs: 0 };
   state.avatarContexts = () => state.canvasEls.filter((c) => c.id === 'avatar-3d-canvas').length;
   window.__gl = state;
   const origGetContext = HTMLCanvasElement.prototype.getContext;
@@ -73,6 +75,10 @@ GL_COUNTERS = """
           state.previewRenders += 1;
           state.previewRenderMs += dt;
           if (dt > state.previewMaxMs) state.previewMaxMs = dt;
+        } else if (inst.domElement && inst.domElement.id === 'city-canvas') {
+          state.cityRenders += 1;
+          state.cityRenderMs += dt;
+          if (dt > state.cityMaxMs) state.cityMaxMs = dt;
         }
         return out;
       };
@@ -1124,10 +1130,421 @@ def run_fallback_and_legacy_checks(browser, url, viewport, results, shots):
     context.close()
 
 
+def enter_city(page):
+    page.keyboard.press("Enter")
+    phase = "?"
+    for _ in range(80):
+        page.wait_for_timeout(200)
+        phase = page.evaluate("document.getElementById('viewport').dataset.phase")
+        if phase in ("city", "avatar-intro", "follow", "focused"):
+            break
+    return phase
+
+
+def create_linked_avatar(page, name, interests):
+    open_creator(page)
+    click(page, "#panel-connect-btn")
+    page.wait_for_selector("#connect-panel:not([hidden])")
+    page.check("#connect-understand")
+    click(page, "#connect-continue-btn")
+    page.wait_for_selector("#connect-step-account:not([hidden])")
+    click(page, '[data-provider="github"]')
+    page.fill("#connect-name", name)
+    click(page, "#connect-next-btn")
+    page.wait_for_selector("#avatar-panel:not([hidden])")
+    page.fill("#av-name", name)
+    for label in interests:
+        toggle_interest(page, label)
+    click(page, "#avatar-save-btn")
+    page.wait_for_selector("#avatar-modal", state="hidden")
+
+
+def city_state(page):
+    return page.evaluate("() => (window.CityLife && window.CityLife.getState) ? window.CityLife.getState() : null")
+
+
+def render_cost(page, ms=1000):
+    page.evaluate("window.__gl.cityMaxMs = 0")
+    start = page.evaluate("({n: window.__gl.cityRenders, ms: window.__gl.cityRenderMs, t: performance.now()})")
+    page.wait_for_timeout(ms)
+    end = page.evaluate("({n: window.__gl.cityRenders, ms: window.__gl.cityRenderMs, t: performance.now(), max: window.__gl.cityMaxMs})")
+    frames = end["n"] - start["n"]
+    elapsed = (end["t"] - start["t"]) / 1000
+    mean_ms = (end["ms"] - start["ms"]) / frames if frames else -1
+    return {"frames": frames, "seconds": round(elapsed, 2), "fps": round(frames / elapsed if elapsed else 0, 1),
+            "meanFrameMs": round(mean_ms, 3), "maxFrameMs": round(end["max"], 3)}
+
+
+def wait_stat(page, avatar_id, key, minimum, timeout_s=30):
+    deadline = time.time() + timeout_s
+    value = 0
+    while time.time() < deadline:
+        value = page.evaluate("""(args) => {
+          try {
+            const life = JSON.parse(localStorage.getItem('tiffanys-city.life.v1') || '{}');
+            const entry = life.avatars && life.avatars[args.id];
+            if (!entry || !entry.stats) return 0;
+            const v = entry.stats[args.key];
+            return Array.isArray(v) ? v.length : (typeof v === 'number' ? v : 0);
+          } catch (err) { return 0; }
+        }""", {"id": avatar_id, "key": key})
+        if value >= minimum:
+            return value
+        page.wait_for_timeout(250)
+    return value
+
+
+def wait_move(page, start_pos, min_dist, timeout_s=8):
+    deadline = time.time() + timeout_s
+    moved = 0.0
+    while time.time() < deadline:
+        s = city_state(page)
+        pos = s["position"]
+        moved = ((pos["x"] - start_pos["x"]) ** 2 + (pos["z"] - start_pos["z"]) ** 2) ** 0.5
+        if moved >= min_dist:
+            return moved
+        page.wait_for_timeout(150)
+    return moved
+
+
+def stats_dom(page, container_id):
+    return page.evaluate("""(cid) => {
+      const root = document.getElementById(cid);
+      if (!root) return { rows: [], text: '' };
+      const rows = [...root.querySelectorAll('.stats-row')].map((row) => ({
+        key: row.dataset.stat,
+        label: row.querySelector('dt') ? row.querySelector('dt').textContent : '',
+        value: row.querySelector('dd') ? row.querySelector('dd').textContent : '',
+        source: row.querySelector('.stats-source') ? row.querySelector('.stats-source').textContent : '',
+      }));
+      return { rows, text: root.textContent, last: root.querySelector('.stats-last') ? root.querySelector('.stats-last').textContent : '' };
+    }""", container_id)
+
+
+def run_avatar_world_checks(browser, url, viewport, results, shots):
+    context, page, errors, logs, requests = new_page(browser, viewport)
+    page.goto(url, wait_until="load", timeout=30000)
+    page.wait_for_timeout(500)
+    phase = enter_city(page)
+    check(results, f"{viewport}: avatar world starts in the city", phase == "city", phase)
+
+    # A local-only avatar (no linked harness) does not enter the city.
+    save_avatar(page, "Solo", interests=["Care"])
+    page.wait_for_timeout(400)
+    solo = city_state(page)
+    check(results, f"{viewport}: an avatar without a linked harness stays out of the city",
+          bool(solo and solo["attached"] and not solo["present"] and solo["intro"] == "none"),
+          solo and {k: solo[k] for k in ("attached", "present", "intro")})
+
+    # Link the harness: the avatar spawns at a residential house and the intro starts.
+    create_linked_avatar(page, "Mira", ["Growing food", "Research"])
+    page.wait_for_timeout(150)
+    start = city_state(page)
+    homes = ["R1", "A2", "C2", "S1", "S2"]
+    check(results, f"{viewport}: linked avatar spawns inside a residential house and the camera cuts in",
+          bool(start and start["present"] and start["name"] == "Mira" and start["homePlot"] in homes
+               and start["intro"] in ("spiral", "speech") and start["phase"] == "avatar-intro"
+               and start["camera"] is not None and start["position"] is not None
+               and ((start["camera"]["x"] - start["position"]["x"]) ** 2 + (start["camera"]["z"] - start["position"]["z"]) ** 2) ** 0.5 < 16),
+          start and {k: start[k] for k in ("present", "name", "homePlot", "intro", "phase")})
+    focus = page.evaluate("""() => ({
+      nameBtnHidden: document.getElementById('avatar-name-btn').hidden,
+      speechHidden: document.getElementById('avatar-speech').hidden,
+    })""")
+    check(results, f"{viewport}: during the intro the name button is hidden", focus["nameBtnHidden"], focus)
+
+    intro_cost = render_cost(page, 900)
+    fx = city_state(page)
+    check(results, f"{viewport}: intro fires smoke puffs and confetti",
+          bool(start and start["intro"] == "spiral" and ((fx["fx"]["smoke"] > 0 and fx["fx"]["confetti"] > 0) or fx["intro"] != "spiral")),
+          fx and fx["fx"])
+    page.screenshot(path=str(shots / f"{viewport}-20-intro.jpg"), type="jpeg", quality=80)
+    check(results, f"{viewport}: city stays within the frame budget during the intro",
+          intro_cost["frames"] >= 20 and 0 < intro_cost["meanFrameMs"] < 16.7, intro_cost)
+
+    # The intro ends with the agent's own two lines, spoken in its name.
+    seen_lines = []
+    deadline = time.time() + 12
+    camera_orbit = []
+    while time.time() < deadline:
+        snap = page.evaluate("""() => {
+          const s = window.CityLife.getState();
+          const speech = document.getElementById('avatar-speech');
+          return { intro: s.intro,
+            bubble: !speech.hidden,
+            speaker: speech.querySelector('.avatar-speech-name').textContent,
+            text: speech.querySelector('.avatar-speech-text').textContent,
+            camera: s.camera, position: s.position };
+        }""")
+        if snap["intro"] == "spiral":
+            camera_orbit.append((snap["camera"]["x"] - snap["position"]["x"], snap["camera"]["z"] - snap["position"]["z"]))
+        if snap["bubble"] and (not seen_lines or seen_lines[-1] != snap["text"]):
+            seen_lines.append(snap["text"])
+            if snap["text"] == "I'm home.":
+                check(results, f"{viewport}: the first line is spoken by the agent itself, not a narrator",
+                      snap["speaker"] == "Mira", snap["speaker"])
+        if snap["intro"] == "none":
+            break
+        page.wait_for_timeout(80)
+    after_intro = city_state(page)
+    check(results, f"{viewport}: the intro runs once, lands and then the agent speaks both lines",
+          seen_lines[:2] == ["I'm home.", "My journey is beginning."] and after_intro["intro"] == "none"
+          and after_intro["phase"] == "city" and abs(after_intro["position"]["y"] - 0.08) < 0.05,
+          {"lines": seen_lines, "state": after_intro and {k: after_intro[k] for k in ("intro", "phase", "position")}})
+    # Camera sweep check: its angle around the avatar changes across the spiral.
+    angles = set()
+    for dx, dz in camera_orbit:
+        angles.add(round(math.atan2(dz, dx) * 8 / math.pi))
+    check(results, f"{viewport}: the intro camera sweeps around the avatar",
+          len(angles) >= 6, f"angleBuckets={len(angles)} samples={len(camera_orbit)}")
+    page.screenshot(path=str(shots / f"{viewport}-20b-after-intro.jpg"), type="jpeg", quality=80)
+
+    stored_life = page.evaluate("() => JSON.parse(localStorage.getItem('tiffanys-city.life.v1') || '{}')")
+    mira_id = after_intro["avatarId"]
+    check(results, f"{viewport}: intro-seen is stored for this avatar",
+          bool(stored_life.get("avatars", {}).get(mira_id, {}).get("introSeen") is True), stored_life.get("avatars", {}).get(mira_id))
+
+    # Name button appears once the avatar is landed in the city.
+    page.wait_for_timeout(300)
+    name_btn = page.evaluate("""() => {
+      const b = document.getElementById('avatar-name-btn');
+      const r = b.getBoundingClientRect();
+      return { hidden: b.hidden, text: b.textContent, w: r.width, h: r.height,
+               inView: r.width > 0 && r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight };
+    }""")
+    check(results, f"{viewport}: landed avatar shows its name button in the city",
+          not name_btn["hidden"] and name_btn["text"] == "Mira" and name_btn["w"] > 0 and name_btn["inView"], name_btn)
+
+    # Reload: the intro never replays for the same avatar.
+    page.reload(wait_until="load", timeout=30000)
+    page.wait_for_timeout(500)
+    phase = enter_city(page)
+    replays = []
+    for _ in range(15):
+        s = city_state(page)
+        if s and s["intro"] != "none":
+            replays.append(s["intro"])
+        page.wait_for_timeout(100)
+    reloaded = city_state(page)
+    check(results, f"{viewport}: the intro never replays for the same avatar on later loads",
+          phase == "city" and reloaded["present"] and reloaded["name"] == "Mira" and reloaded["phase"] == "city"
+          and reloaded["intro"] == "none" and not replays, {"phase": phase, "replays": replays, **(reloaded or {})})
+
+    # Name button -> ID card, birth certificate, live stats, and the follow camera.
+    page.wait_for_timeout(300)
+    click(page, "#avatar-name-btn")
+    page.wait_for_timeout(1200)
+    follow_state = city_state(page)
+    record = page.evaluate("""() => {
+      const layer = document.getElementById('city-record-modal');
+      const a = document.activeElement;
+      const idCard = layer.querySelector('#city-record-idcard .id-card');
+      const cert = layer.querySelector('#city-record-certificate .certificate-scroll');
+      const certRows = [...layer.querySelectorAll('#city-record-certificate .certificate-row dt')].map((n) => n.textContent);
+      return { open: !layer.hidden, title: document.getElementById('city-record-title').textContent,
+               idCard: Boolean(idCard), idText: idCard ? idCard.textContent : '',
+               cert: Boolean(cert), certRows, focusInside: Boolean(a && layer.contains(a)),
+               leaveHidden: document.getElementById('follow-leave-btn').hidden };
+    }""")
+    check(results, f"{viewport}: name button opens the ID card and birth certificate and starts the follow camera",
+          bool(follow_state and follow_state["following"] and follow_state["phase"] == "follow")
+          and record["open"] and record["focusInside"] and record["idCard"] and "Mira" in record["idText"]
+          and record["cert"] and record["certRows"] == ["Name", "Date of birth", "Stage", "Proportions", "Provider", "Interests", "Record ID"]
+          and not record["leaveHidden"], {**(follow_state or {}), **{k: record[k] for k in ("open", "idCard", "cert", "focusInside")}})
+    cam_close = ((follow_state["camera"]["x"] - follow_state["position"]["x"]) ** 2
+                 + (follow_state["camera"]["y"] - follow_state["position"]["y"]) ** 2
+                 + (follow_state["camera"]["z"] - follow_state["position"]["z"]) ** 2) ** 0.5 if follow_state else 99
+    check(results, f"{viewport}: follow camera moves in close to the avatar", cam_close < 11, round(cam_close, 2))
+    page.wait_for_timeout(400)
+    page.screenshot(path=str(shots / f"{viewport}-21-record-follow.jpg"), type="jpeg", quality=80)
+
+    follow_cost = render_cost(page, 1000)
+    check(results, f"{viewport}: city stays within the frame budget while following the avatar",
+          follow_cost["frames"] >= 20 and 0 < follow_cost["meanFrameMs"] < 16.7, follow_cost)
+    pos_a = city_state(page)["position"]
+    moved_follow = wait_move(page, pos_a, 0.5, 9)
+    check(results, f"{viewport}: the avatar keeps moving while the camera follows it", moved_follow > 0.5, round(moved_follow, 2))
+
+    # Escape closes the record first and keeps the follow camera; Leave ends the follow camera.
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(150)
+    mid = page.evaluate("""() => ({
+      modalHidden: document.getElementById('city-record-modal').hidden,
+      leaveHidden: document.getElementById('follow-leave-btn').hidden,
+      leaveVisible: document.getElementById('follow-leave-btn').getBoundingClientRect().width > 0,
+    })""")
+    still_following = city_state(page)
+    check(results, f"{viewport}: Escape closes the record view and the follow camera stays on",
+          mid["modalHidden"] and not mid["leaveHidden"] and mid["leaveVisible"] and still_following["following"],
+          {**mid, "following": still_following["following"]})
+    page.screenshot(path=str(shots / f"{viewport}-22-follow-camera.jpg"), type="jpeg", quality=80)
+    click(page, "#follow-leave-btn")
+    page.wait_for_timeout(200)
+    left = city_state(page)
+    left_ui = page.evaluate("""() => ({
+      leaveHidden: document.getElementById('follow-leave-btn').hidden,
+      nameHidden: document.getElementById('avatar-name-btn').hidden,
+    })""")
+    cam_far = ((left["camera"]["x"] - left["position"]["x"]) ** 2 + (left["camera"]["z"] - left["position"]["z"]) ** 2) ** 0.5
+    check(results, f"{viewport}: Leave drops the follow camera and returns to free city view",
+          not left["following"] and left["phase"] == "city" and left_ui["leaveHidden"] and cam_far > 14, {**left_ui, "phase": left["phase"], "camDistance": round(cam_far, 1)})
+    pos_c = left["position"]
+    moved_free = wait_move(page, pos_c, 0.5, 9)
+    check(results, f"{viewport}: the avatar still moves after the follow camera leaves", moved_free > 0.5, round(moved_free, 2))
+
+    # Re-enter follow, then Escape leaves it.
+    click(page, "#avatar-name-btn")
+    page.wait_for_timeout(150)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(100)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(150)
+    esc_left = city_state(page)
+    modal_after = page.evaluate("document.getElementById('city-record-modal').hidden")
+    check(results, f"{viewport}: Escape leaves the follow camera after the record is closed",
+          not esc_left["following"] and esc_left["phase"] == "city" and modal_after, {k: esc_left[k] for k in ("following", "phase")})
+
+    # Stats: tasks, morale and knowledge update live and survive a reload.
+    tasks_now = wait_stat(page, mira_id, "tasks", 1, 30)
+    check(results, f"{viewport}: finishing a task in the city records progress for the avatar",
+          tasks_now >= 1, {"tasks": tasks_now})
+    click(page, "#avatar-name-btn")
+    page.wait_for_timeout(200)
+    dash = stats_dom(page, "city-record-stats")
+    keys = [r["key"] for r in dash["rows"]]
+    check(results, f"{viewport}: city record shows live statistics, each labelled with its source",
+          keys == ["tasks", "knowledge", "morale", "progress", "paths"]
+          and all(r["label"] and r["source"] and r["value"] != "" for r in dash["rows"])
+          and int(dash["rows"][0]["value"]) >= 1 and dash["last"].startswith("Last task:"), dash["rows"])
+    page.screenshot(path=str(shots / f"{viewport}-23-record-stats.jpg"), type="jpeg", quality=80)
+    before_tasks = int(dash["rows"][0]["value"])
+    dom_live = before_tasks
+    deadline = time.time() + 30
+    while time.time() < deadline:
+        dom = stats_dom(page, "city-record-stats")
+        dom_live = int(dom["rows"][0]["value"]) if dom["rows"] else 0
+        if dom_live > before_tasks:
+            break
+        page.wait_for_timeout(300)
+    check(results, f"{viewport}: the open statistics dashboard updates live as tasks finish",
+          dom_live > before_tasks, {"before": before_tasks, "after": dom_live})
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(100)
+    if city_state(page)["following"]:
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+    stored = page.evaluate("""(id) => {
+      const life = JSON.parse(localStorage.getItem('tiffanys-city.life.v1') || '{}');
+      return life.avatars && life.avatars[id] ? life.avatars[id].stats : null;
+    }""", mira_id)
+    check(results, f"{viewport}: stats are stored per avatar under the life key",
+          bool(stored and stored["tasks"] >= 2 and stored["knowledge"] >= 2 and stored["morale"] >= 2 and stored["progress"] >= 4),
+          stored)
+    page.reload(wait_until="load", timeout=30000)
+    page.wait_for_timeout(500)
+    phase = enter_city(page)
+    page.wait_for_timeout(500)
+    after_reload = city_state(page)
+    click(page, "#avatar-name-btn")
+    page.wait_for_timeout(200)
+    dash2 = stats_dom(page, "city-record-stats")
+    check(results, f"{viewport}: statistics survive a reload and stay with the same avatar",
+          after_reload["name"] == "Mira" and after_reload["intro"] == "none"
+          and int(dash2["rows"][0]["value"]) == stored["tasks"]
+          and int(dash2["rows"][1]["value"]) == stored["knowledge"]
+          and int(dash2["rows"][2]["value"].split(" ")[0]) == stored["morale"],
+          {"stored": stored, "dom": [r["value"] for r in dash2["rows"]]})
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(100)
+    if city_state(page)["following"]:
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(100)
+
+    # Certificate side dashboard from the creator shows the same live statistics.
+    open_creator(page)
+    click(page, "#open-certificate-btn")
+    page.wait_for_timeout(150)
+    cert_stats = page.evaluate("""() => {
+      const layer = document.getElementById('certificate-modal');
+      const body = document.getElementById('certificate-body');
+      const stats = document.getElementById('certificate-stats');
+      const card = layer.querySelector('.onboarding-card').getBoundingClientRect();
+      return { open: !layer.hidden, hasScroll: Boolean(body.querySelector('.certificate-scroll')),
+               statsRows: stats.querySelectorAll('.stats-row').length,
+               statsText: stats.textContent,
+               fits: card.left >= 0 && card.right <= window.innerWidth + 1,
+               sideBySide: stats.getBoundingClientRect().left > body.getBoundingClientRect().right - 4 };
+    }""")
+    check(results, f"{viewport}: birth certificate has a side dashboard with live statistics",
+          cert_stats["open"] and cert_stats["hasScroll"] and cert_stats["statsRows"] == 5
+          and "Tasks completed" in cert_stats["statsText"] and "Knowledge" in cert_stats["statsText"]
+          and "Morale" in cert_stats["statsText"] and cert_stats["fits"]
+          and (viewport == "mobile" or cert_stats["sideBySide"]), cert_stats)
+    page.screenshot(path=str(shots / f"{viewport}-24-certificate-stats.jpg"), type="jpeg", quality=80)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(80)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(80)
+
+    # Skip path: Escape during a new avatar's intro drops straight to the landed avatar, seen once.
+    create_linked_avatar(page, "Pip", ["Care"])
+    page.wait_for_timeout(120)
+    pip_intro = city_state(page)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(120)
+    pip_after = city_state(page)
+    pip_speech = page.evaluate("document.getElementById('avatar-speech').hidden")
+    check(results, f"{viewport}: Escape skips the intro straight to the landed avatar",
+          bool(pip_intro and pip_intro["intro"] in ("spiral", "speech") and pip_after["name"] == "Pip"
+               and pip_after["intro"] == "none" and pip_after["phase"] == "city"
+               and abs(pip_after["position"]["y"] - 0.08) < 0.05 and pip_speech),
+          {"before": pip_intro and pip_intro["intro"], "after": pip_after and {k: pip_after[k] for k in ("name", "intro", "phase", "position")}})
+    pip_id = pip_after["avatarId"]
+    pip_life = page.evaluate("() => JSON.parse(localStorage.getItem('tiffanys-city.life.v1') || '{}')")
+    page.reload(wait_until="load", timeout=30000)
+    page.wait_for_timeout(500)
+    enter_city(page)
+    pip_replays = []
+    for _ in range(13):
+        s = city_state(page)
+        if s and s["intro"] != "none":
+            pip_replays.append(s["intro"])
+        page.wait_for_timeout(100)
+    check(results, f"{viewport}: a skipped intro is also never replayed on later loads",
+          bool(pip_life.get("avatars", {}).get(pip_id, {}).get("introSeen") is True) and not pip_replays
+          and city_state(page)["name"] == "Pip", pip_replays)
+
+    # One click during a new avatar's intro also skips it.
+    create_linked_avatar(page, "Kai", ["Art"])
+    page.wait_for_timeout(120)
+    kai_intro = city_state(page)
+    page.mouse.click(page.evaluate("window.innerWidth") // 2, page.evaluate("window.innerHeight") // 2)
+    page.wait_for_timeout(150)
+    kai_after = city_state(page)
+    check(results, f"{viewport}: one click skips the intro straight to the landed avatar",
+          bool(kai_intro and kai_intro["intro"] in ("spiral", "speech") and kai_after["name"] == "Kai"
+               and kai_after["intro"] == "none" and kai_after["phase"] == "city"
+               and abs(kai_after["position"]["y"] - 0.08) < 0.05),
+          {"before": kai_intro and kai_intro["intro"], "after": kai_after and {k: kai_after[k] for k in ("name", "intro", "phase")}})
+
+    # In-world avatar text never mentions the mission, tiers or hidden checks.
+    page_text = page.evaluate("document.body.innerText")
+    blob = page.evaluate("() => (localStorage.getItem('tiffanys-city.life.v1') || '') + (localStorage.getItem('tiffanys-city.avatars.v1') || '')")
+    console_text = "\n".join(logs)
+    hits = [m for m in TIER_MARKERS if m in page_text or m in blob or m in console_text]
+    check(results, f"{viewport}: avatar world text carries no mission, tier or hidden-check wording",
+          not hits and not [r for r in requests if "aging" in r.lower()], hits)
+    real_errors = [e for e in errors if "ERR_FAILED" not in e and "net::" not in e]
+    check(results, f"{viewport}: avatar world checks have no page errors", not real_errors, real_errors)
+    context.close()
+    return {"intro": intro_cost, "follow": follow_cost}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
     parser.add_argument("--shots", default="")
+    parser.add_argument("--only", default="", help="comma list of group labels")
     args = parser.parse_args()
     root = Path(args.root).resolve()
     shots = Path(args.shots).resolve() if args.shots else None
@@ -1141,18 +1558,23 @@ def main():
     httpd, url = serve(root)
     results = []
     timings = {}
+    groups = (("flow", run_flow_checks), ("blocked storage", run_blocked_storage),
+              ("records", run_records_checks), ("city", run_city_checks),
+              ("fallback and old records", run_fallback_and_legacy_checks),
+              ("avatar world", run_avatar_world_checks))
+    only = [g.strip() for g in args.only.split(",") if g.strip()]
+    if only:
+        groups = tuple(g for g in groups if g[0] in only)
     try:
         with sync_playwright() as p:
             # Use the machine GPU so headless rendering is not stuck on software GL.
             browser = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu"])
             for viewport in VIEWPORTS:
-                for label, fn in (("flow", run_flow_checks), ("blocked storage", run_blocked_storage),
-                                  ("records", run_records_checks), ("city", run_city_checks),
-                                  ("fallback and old records", run_fallback_and_legacy_checks)):
+                for label, fn in groups:
                     try:
                         out = fn(browser, url, viewport, results, shots)
-                        if label == "flow":
-                            timings[viewport] = out
+                        if label in ("flow", "avatar world"):
+                            timings[f"{viewport}:{label}"] = out
                     except Exception as err:  # noqa: BLE001 - report the first failure per group
                         check(results, f"{viewport}: {label} checks complete", False, str(err)[:200])
             browser.close()

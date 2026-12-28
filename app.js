@@ -624,6 +624,16 @@
       renderMarketLedger(window.CityMarket.recalc(data));
     }
 
+    if (window.CityLife) {
+      window.CityLife.attach({
+        THREE, scene, camera, controls, gridToWorld, TILE, prefersReducedMotion,
+        getPlots: () => cityData.plots,
+        getRoads: () => ({ cols: Array.from(ROAD_COLS), rows: Array.from(ROAD_ROWS), nCols: COLS, nRows: ROWS }),
+        setPhase,
+        getPhase: () => phase,
+      });
+    }
+
     renderer.shadowMap.needsUpdate = true;
     renderTimeline();
   }
@@ -719,12 +729,14 @@
   }
 
   function triggerAscend() {
+    if (window.CityLife) window.CityLife.cancelCamera();
     closeDetailSheet();
     closeTimeline();
     setPhase('ascending');
   }
 
   function flyToDistrict(name) {
+    if (window.CityLife) window.CityLife.cancelCamera();
     const view = DISTRICT_VIEWS[name] || DISTRICT_VIEWS.all;
     districtBtns.forEach((b) => {
       const active = b.dataset.district === name;
@@ -754,6 +766,7 @@
 
   // --- Collision-Free 360 Spiral Fly-To + Opening Field Notebook ---
   function focusPlotWithSpiral(plot) {
+    if (window.CityLife) window.CityLife.cancelCamera();
     if (phase === 'sky' || phase === 'intro') setPhase('city');
     closeTimeline();
     detailSheet.classList.remove('is-open', 'is-book-open');
@@ -1443,6 +1456,7 @@
   function enterInteriorTour(plot) {
     const targetPlot = plot || activeDetailPlot;
     if (!targetPlot || !window.CityInterior) return;
+    if (window.CityLife) window.CityLife.cancelCamera();
     hideGuidePrompt();
     savedExteriorCamPos = camera.position.clone();
     savedExteriorTarget = controls.target.clone();
@@ -1594,6 +1608,7 @@
   closeTimelineBtn.addEventListener('click', closeTimeline);
 
   viewport.addEventListener('click', (e) => {
+    if (window.CityLife && window.CityLife.isIntro()) { window.CityLife.skipIntro(); e.stopPropagation(); return; }
     if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.notebook-stage') || e.target.closest('.blueprint-overlay') || e.target.closest('#interior-bar') || e.target.closest('.onboarding-layer')) return;
     if (phase === 'sky' || phase === 'intro') triggerDive();
   });
@@ -1604,6 +1619,7 @@
   });
 
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && window.CityLife && window.CityLife.handleEscape()) return;
     if (e.target.tagName === 'INPUT') return;
     if (e.target.closest && (e.target.closest('.onboarding-layer') || e.target.closest('.onboarding-bar'))) return;
     fpKeys.add(e.key.toLowerCase());
@@ -1652,7 +1668,7 @@
       last = now;
       return;
     }
-    const isTransitioning = phase === 'diving' || phase === 'ascending' || phase === 'spiraling' || !!returnState || fpDragging || fpKeys.size > 0 || !!exteriorGuideAnim;
+    const isTransitioning = phase === 'diving' || phase === 'ascending' || phase === 'spiraling' || !!returnState || fpDragging || fpKeys.size > 0 || !!exteriorGuideAnim || (window.CityLife && window.CityLife.isAnimating());
     const isRecentlyActive = (now - lastUserInputTime) < 1200;
     if (!isTransitioning && !isRecentlyActive && (now - lastIdleRender) < 33) {
       return;
@@ -1755,6 +1771,10 @@
       exteriorGuide.position.z = lerp(exteriorGuideAnim.startZ, exteriorGuideAnim.endZ, gt);
       if (gt >= 1) exteriorGuideAnim = null;
     }
+
+    // Avatar in the world: intro, walking, speech bubble, name button and follow camera.
+    if (window.CityLife) window.CityLife.update(dt, now);
+    if (window.CityLife && window.CityLife.drivesCamera()) hideGuidePrompt();
 
     if (phase === 'spiraling' && spiralState) {
       hideGuidePrompt();

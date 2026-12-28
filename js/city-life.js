@@ -1,0 +1,706 @@
+/* Tiffany's City: avatar enters the world (pass 1B-4).
+   A linked avatar lives in the city: spawns at a residential house, plays a
+   once-only intro, walks between places that match its interests, and can be
+   followed by the camera from its name button. Classic script because it shares
+   the city scene with app.js. Stats and records stay in the ES modules. */
+(function (global) {
+  'use strict';
+
+  const WALK_SPEED = 5.6;
+  const WORK_SECONDS = 3.2;
+  const SPIRAL_SECONDS = 2.8;
+  const LINE2_AT = 1.4;
+  const SPEECH_END = 3.6;
+  const FOLLOW_OFFSET = { x: 4.2, y: 2.7, z: 4.8 };
+  const HOME_Y = 0.08;
+  const LINE_ONE = "I'm home.";
+  const LINE_TWO = "My journey is beginning.";
+
+  let ctx = null;
+  let pendingSync = null;
+  let state = null;
+  let intro = null;
+  let follow = null;
+  let pendingIntro = false;
+  let fx = null;
+  let activityCount = 0;
+  let dom = {};
+  let three = null;
+  const materials = new Map();
+  let smokeGeo = null;
+  let confettiGeo = null;
+  let confettiMats = null;
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const hashId = (id) => {
+    let h = 0;
+    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+    return h;
+  };
+
+  // --- Shared helpers tied to the city scene ---
+  function plotById(id) {
+    return ctx.getPlots().find((p) => p.id === id) || null;
+  }
+
+  function plotCenter(plot) {
+    return ctx.gridToWorld(plot.gx + plot.w * 0.5, plot.gy + plot.h * 0.5);
+  }
+
+  // Yard point in front of a built plot: inside the plot edge, clear of the walls.
+  function yardPoint(plot, side = 0) {
+    const center = plotCenter(plot);
+    return { x: center.x + side * 1.1, z: center.z + plot.h * ctx.TILE * 0.46 };
+  }
+
+  function homePlotFor(avatarId) {
+    const homes = ctx.getPlots()
+      .filter((p) => p.district === 'residential' && p.status === 'built')
+      .sort((a, b) => a.id.localeCompare(b.id));
+    if (!homes.length) return plotById('R1') || ctx.getPlots()[0] || null;
+    return homes[hashId(avatarId) % homes.length];
+  }
+
+  // Road-aware route: walk to the nearest crossing, along roads, then to the door.
+  function nearestCrossing(p) {
+    const roads = ctx.getRoads();
+    const colWorld = (c) => (c + 0.5 - roads.nCols * 0.5) * ctx.TILE;
+    const rowWorld = (r) => (r + 0.5 - roads.nRows * 0.5) * ctx.TILE;
+    let bestCol = roads.cols[0];
+    let bestRow = roads.rows[0];
+    for (const c of roads.cols) if (Math.abs(colWorld(c) - p.x) < Math.abs(colWorld(bestCol) - p.x)) bestCol = c;
+    for (const r of roads.rows) if (Math.abs(rowWorld(r) - p.z) < Math.abs(rowWorld(bestRow) - p.z)) bestRow = r;
+    return { x: colWorld(bestCol), z: rowWorld(bestRow) };
+  }
+
+  function pathLength(points) {
+    let total = 0;
+    for (let i = 1; i < points.length; i++) total += Math.hypot(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z);
+    return total;
+  }
+
+  function buildPath(from, to) {
+    const a = nearestCrossing(from);
+    const b = nearestCrossing(to);
+    const via = [
+      [{ x: from.x, z: from.z }, a, { x: b.x, z: a.z }, b, { x: to.x, z: to.z }],
+      [{ x: from.x, z: from.z }, a, { x: a.x, z: b.z }, b, { x: to.x, z: to.z }],
+    ];
+    return pathLength(via[0]) <= pathLength(via[1]) ? via[0] : via[1];
+  }
+
+  function matFor(hex, roughness, metalness) {
+    const key = `${hex}|${roughness}|${metalness}`;
+    if (!materials.has(key)) {
+      materials.set(key, new three.MeshStandardMaterial({ color: hex, roughness, metalness }));
+    }
+    return materials.get(key);
+  }
+
+  // Reuse the guide figure from the interior module and recolor it to the avatar design.
+  function buildFigure(palette) {
+    const figure = global.CityInterior.createGuideFigure(three);
+    const swaps = new Map();
+    const hides = new Set();
+    const recolor = (orig) => {
+      const hex = orig.color.getHex();
+      if (hex === 0xeae4d6) return null;
+      let target = null;
+      if (hex === 0x2c3430) target = palette.top;
+      else if (hex === 0x202326) target = palette.pants;
+      else if (hex === 0xedeae2) target = palette.accent;
+      else if (hex === 0xdab99c) target = palette.skin;
+      else if (hex === 0x271f1a) target = palette.hair;
+      if (target === null) return orig;
+      const colorHex = new three.Color(target).getHex();
+      return matFor(colorHex, orig.roughness, orig.metalness);
+    };
+    figure.traverse((obj) => {
+      if (!obj.isMesh) return;
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+      if (!swaps.has(obj.material)) swaps.set(obj.material, recolor(obj.material));
+      const next = swaps.get(obj.material);
+      if (next === null) hides.add(obj);
+      else if (next !== obj.material) obj.material = next;
+    });
+    hides.forEach((mesh) => { mesh.visible = false; });
+    return figure;
+  }
+
+  // --- Intro effects: smoke puffs and confetti around the landing ---
+  function ensureFx() {
+    if (fx) return;
+    if (!smokeGeo) {
+      smokeGeo = new three.IcosahedronGeometry(0.3, 0);
+      confettiGeo = new three.BoxGeometry(0.11, 0.04, 0.025);
+      confettiMats = [0xe8b05a, 0x7fb6c9, 0xc96f5a, 0x8fb37a, 0xf0e6d2].map((color) => new three.MeshBasicMaterial({ color }));
+    }
+    fx = { group: new three.Group(), smoke: [], confetti: [] };
+    ctx.scene.add(fx.group);
+  }
+
+  function clearFx() {
+    if (!fx) return;
+    ctx.scene.remove(fx.group);
+    fx = null;
+  }
+
+  function startFx(x, z, reduced) {
+    clearFx();
+    if (reduced) return;
+    ensureFx();
+    const rand = (() => {
+      let s = 0x1b24;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    })();
+    const smokeMat = matSmoke();
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      const mesh = new three.Mesh(smokeGeo, smokeMat);
+      mesh.position.set(x + Math.cos(a) * 0.35, 0.2, z + Math.sin(a) * 0.35);
+      mesh.castShadow = false;
+      fx.group.add(mesh);
+      fx.smoke.push({ mesh, vx: Math.cos(a) * (0.9 + rand() * 0.6), vz: Math.sin(a) * (0.9 + rand() * 0.6), vy: 0.9 + rand() * 0.7, t: 0, life: 1.2 + rand() * 0.5 });
+    }
+    for (let i = 0; i < 40; i++) {
+      const a = rand() * Math.PI * 2;
+      const mesh = new three.Mesh(confettiGeo, confettiMats[i % confettiMats.length]);
+      mesh.position.set(x, 0.6 + rand() * 0.5, z);
+      mesh.castShadow = false;
+      fx.group.add(mesh);
+      const speed = 2.2 + rand() * 2.6;
+      fx.confetti.push({
+        mesh, vx: Math.cos(a) * speed, vz: Math.sin(a) * speed, vy: 3.6 + rand() * 2.8,
+        rx: (rand() - 0.5) * 12, rz: (rand() - 0.5) * 12, t: 0, life: 1.4 + rand() * 0.5,
+      });
+    }
+  }
+
+  let smokeMatCache = null;
+  function matSmoke() {
+    if (!smokeMatCache) smokeMatCache = new three.MeshBasicMaterial({ color: 0xece8e0, transparent: true, opacity: 0.8, depthWrite: false });
+    return smokeMatCache;
+  }
+
+  function updateFx(dt) {
+    if (!fx) return;
+    const alive = { smoke: [], confetti: [] };
+    for (const p of fx.smoke) {
+      p.t += dt;
+      if (p.t >= p.life) { fx.group.remove(p.mesh); continue; }
+      const k = p.t / p.life;
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.mesh.position.y += p.vy * dt * (1 - k);
+      const s = 0.5 + k * 2.2;
+      p.mesh.scale.set(s, s * 0.8, s);
+      alive.smoke.push(p);
+    }
+    for (const c of fx.confetti) {
+      c.t += dt;
+      if (c.t >= c.life) { fx.group.remove(c.mesh); continue; }
+      c.vy -= 9.8 * dt;
+      c.mesh.position.x += c.vx * dt;
+      c.mesh.position.z += c.vz * dt;
+      c.mesh.position.y = Math.max(0.04, c.mesh.position.y + c.vy * dt);
+      c.mesh.rotation.x += c.rx * dt;
+      c.mesh.rotation.z += c.rz * dt;
+      alive.confetti.push(c);
+    }
+    fx.smoke = alive.smoke;
+    fx.confetti = alive.confetti;
+  }
+
+  // --- Avatar setup and teardown ---
+  function removeAvatar() {
+    cancelCamera();
+    if (state && state.figure) ctx.scene.remove(state.figure);
+    state = null;
+    hideOverlays();
+  }
+
+  function paletteKey(palette) {
+    return [palette.top, palette.pants, palette.accent, palette.skin, palette.hair].join('|');
+  }
+
+  function createState(spec, introSeen) {
+    const homePlot = homePlotFor(spec.avatar.id);
+    const home = yardPoint(homePlot, -1);
+    const figure = buildFigure(spec.avatar.palette);
+    figure.position.set(home.x, HOME_Y, home.z);
+    ctx.scene.add(figure);
+    return {
+      id: spec.avatar.id,
+      name: spec.avatar.name,
+      palette: spec.avatar.palette,
+      paletteKey: paletteKey(spec.avatar.palette),
+      stops: Array.isArray(spec.avatar.stops) ? spec.avatar.stops.slice(0, 6) : [],
+      introSeen: introSeen === true,
+      figure,
+      homePlot,
+      home,
+      pos: new three.Vector3(home.x, HOME_Y, home.z),
+      rot: 0,
+      mode: 'home',
+      path: [],
+      pathIndex: 0,
+      stopIndex: 0,
+      workT: 0,
+    };
+  }
+
+  function applySync(spec) {
+    if (!ctx) return;
+    if (!spec || !spec.avatar) {
+      removeAvatar();
+      return;
+    }
+    if (state && state.id === spec.avatar.id) {
+      state.name = spec.avatar.name;
+      state.stops = Array.isArray(spec.avatar.stops) ? spec.avatar.stops.slice(0, 6) : [];
+      state.introSeen = spec.introSeen === true;
+      const key = paletteKey(spec.avatar.palette);
+      if (key !== state.paletteKey) {
+        ctx.scene.remove(state.figure);
+        state.palette = spec.avatar.palette;
+        state.paletteKey = key;
+        state.figure = buildFigure(spec.avatar.palette);
+        state.figure.position.copy(state.pos);
+        state.figure.rotation.y = state.rot;
+        ctx.scene.add(state.figure);
+      }
+      return;
+    }
+    removeAvatar();
+    state = createState(spec, spec.introSeen);
+    if (!state.introSeen) requestIntro();
+    else startLife();
+  }
+
+  function attach(context) {
+    ctx = context;
+    three = ctx.THREE;
+    dom = {
+      nameBtn: document.getElementById('avatar-name-btn'),
+      speech: document.getElementById('avatar-speech'),
+      speechName: document.querySelector('#avatar-speech .avatar-speech-name'),
+      speechText: document.querySelector('#avatar-speech .avatar-speech-text'),
+      leaveBtn: document.getElementById('follow-leave-btn'),
+    };
+    if (dom.nameBtn) {
+      dom.nameBtn.addEventListener('click', () => {
+        if (!state) return;
+        enterFollow();
+        global.dispatchEvent(new CustomEvent('citylife:namerecord', { detail: { avatarId: state.id } }));
+      });
+    }
+    if (dom.leaveBtn) dom.leaveBtn.addEventListener('click', () => leaveFollow());
+    if (pendingSync) {
+      const spec = pendingSync;
+      pendingSync = null;
+      applySync(spec);
+    }
+  }
+
+  function sync(spec) {
+    if (!ctx) {
+      pendingSync = spec;
+      return;
+    }
+    applySync(spec);
+  }
+
+  // --- Intro: cut to the home house, spiral reveal, jump, then the agent speaks ---
+  function requestIntro() {
+    pendingIntro = true;
+  }
+
+  function startIntro() {
+    pendingIntro = false;
+    const home = state.home;
+    const target = new three.Vector3(home.x, HOME_Y + 0.95, home.z);
+    const dx = ctx.camera.position.x - target.x;
+    const dz = ctx.camera.position.z - target.z;
+    controlsOff();
+    ctx.setPhase('avatar-intro');
+    state.pos.set(home.x, HOME_Y, home.z);
+    state.figure.rotation.y = 0;
+    state.rot = 0;
+    state.mode = 'home';
+    const reduced = ctx.prefersReducedMotion === true;
+    intro = {
+      stage: 'spiral',
+      t: 0,
+      duration: reduced ? 0.8 : SPIRAL_SECONDS,
+      target,
+      theta0: Math.atan2(dz, dx),
+      startRadius: 13,
+      endRadius: 6.2,
+      startHeight: 7.6,
+      endHeight: 3.1,
+    };
+    if (dom.speech) dom.speech.hidden = true;
+    // Hard cut: the camera lands at the home house at once.
+    placeSpiralCamera(0);
+    startFx(home.x, home.z, reduced);
+  }
+
+  function controlsOff() {
+    ctx.controls.enabled = false;
+  }
+
+  function placeSpiralCamera(eased) {
+    const theta = intro.theta0 + Math.PI * 2 * eased;
+    const radius = lerp(intro.startRadius, intro.endRadius, eased);
+    const y = lerp(intro.startHeight, intro.endHeight, eased);
+    ctx.camera.position.set(
+      intro.target.x + Math.cos(theta) * radius,
+      intro.target.y + y,
+      intro.target.z + Math.sin(theta) * radius,
+    );
+    ctx.camera.lookAt(intro.target);
+  }
+
+  function updateIntro(dt) {
+    intro.t += dt;
+    if (intro.stage === 'spiral') {
+      const raw = clamp(intro.t / intro.duration, 0, 1);
+      const eased = easeInOutCubic(raw);
+      placeSpiralCamera(eased);
+      updateFx(dt);
+      // Avatar jumps in a spiral and lands on its home spot.
+      const arc = Math.sin(Math.PI * raw);
+      const angle = raw * Math.PI * 4;
+      state.pos.set(
+        state.home.x + Math.cos(angle) * 0.9 * arc,
+        HOME_Y + 1.9 * arc,
+        state.home.z + Math.sin(angle) * 0.9 * arc,
+      );
+      state.rot = angle;
+      if (raw >= 1) {
+        state.pos.set(state.home.x, HOME_Y, state.home.z);
+        state.rot = 0;
+        intro.stage = 'speech';
+        intro.t = 0;
+        showSpeech(LINE_ONE);
+      }
+      return;
+    }
+    if (intro.t >= LINE2_AT && intro.line === 1) showSpeech(LINE_TWO);
+    if (intro.t >= SPEECH_END) finishIntro();
+  }
+
+  function showSpeech(text) {
+    if (!dom.speech) return;
+    intro.line = text === LINE_ONE ? 1 : 2;
+    dom.speechName.textContent = state.name;
+    dom.speechText.textContent = text;
+    dom.speech.hidden = false;
+    positionAbove(state.pos.x, state.pos.y + 2.05, state.pos.z, dom.speech);
+  }
+
+  function finishIntro() {
+    if (!intro) return;
+    intro = null;
+    clearFx();
+    if (dom.speech) dom.speech.hidden = true;
+    if (state) {
+      state.introSeen = true;
+      state.pos.set(state.home.x, HOME_Y, state.home.z);
+      state.figure.position.copy(state.pos);
+      state.figure.rotation.y = 0;
+      state.rot = 0;
+    }
+    if (ctx.getPhase() === 'avatar-intro') ctx.setPhase('city');
+    ctx.controls.target.set(state.pos.x, state.pos.y + 0.9, state.pos.z);
+    ctx.controls.enabled = true;
+    global.dispatchEvent(new CustomEvent('citylife:introdone', { detail: { avatarId: state.id } }));
+    startLife();
+  }
+
+  function skipIntro() {
+    if (!intro) return false;
+    clearFx();
+    if (dom.speech) dom.speech.hidden = true;
+    finishIntro();
+    return true;
+  }
+
+  // --- Avatar life: walk to the next place, work there, repeat ---
+  function stopPoint(stop) {
+    const plot = plotById(stop.plotId) || state.homePlot;
+    const side = plot.id === state.homePlot.id ? 1.3 : 1.1;
+    return yardPoint(plot, side);
+  }
+
+  function startLife() {
+    if (!state) return;
+    if (!state.stops.length) {
+      state.mode = 'home';
+      return;
+    }
+    goToStop();
+  }
+
+  function goToStop() {
+    const stop = state.stops[state.stopIndex % state.stops.length];
+    if (!stop) { state.mode = 'home'; return; }
+    const dest = stopPoint(stop);
+    const path = buildPath({ x: state.pos.x, z: state.pos.z }, dest);
+    state.path = path;
+    state.pathIndex = 1;
+    state.mode = 'walk';
+    state.workT = 0;
+  }
+
+  function updateLife(dt) {
+    if (!state) return;
+    if (state.mode === 'walk') {
+      let remaining = WALK_SPEED * dt;
+      while (remaining > 0 && state.pathIndex < state.path.length) {
+        const next = state.path[state.pathIndex];
+        const dx = next.x - state.pos.x;
+        const dz = next.z - state.pos.z;
+        const dist = Math.hypot(dx, dz);
+        if (dist <= remaining) {
+          state.pos.x = next.x;
+          state.pos.z = next.z;
+          remaining -= dist;
+          state.pathIndex += 1;
+          if (dist > 0.001) state.rot = Math.atan2(dx, dz);
+        } else {
+          state.pos.x += (dx / dist) * remaining;
+          state.pos.z += (dz / dist) * remaining;
+          state.rot = Math.atan2(dx, dz);
+          remaining = 0;
+        }
+      }
+      state.figure.position.set(state.pos.x, HOME_Y + Math.abs(Math.sin(performance.now() * 0.008)) * 0.045, state.pos.z);
+      if (state.pathIndex >= state.path.length) {
+        state.mode = 'work';
+        state.workT = 0;
+        state.path = [];
+      }
+    } else if (state.mode === 'work') {
+      state.workT += dt;
+      state.figure.position.set(state.pos.x, HOME_Y + Math.abs(Math.sin(performance.now() * 0.006)) * 0.03, state.pos.z);
+      if (state.workT >= WORK_SECONDS) {
+        const stop = state.stops[state.stopIndex % state.stops.length];
+        state.workT = 0;
+        activityCount += 1;
+        global.dispatchEvent(new CustomEvent('citylife:activity', {
+          detail: { avatarId: state.id, interestId: stop ? stop.interestId : null },
+        }));
+        state.stopIndex = (state.stopIndex + 1) % state.stops.length;
+        goToStop();
+      }
+    } else {
+      state.figure.position.set(state.pos.x, HOME_Y, state.pos.z);
+    }
+    state.figure.rotation.y = state.rot;
+  }
+
+  // --- Follow camera and overlays ---
+  function enterFollow() {
+    if (!state || !ctx) return false;
+    if (intro) skipIntro();
+    if (follow) return true;
+    follow = {
+      savedPos: ctx.camera.position.clone(),
+      savedTarget: ctx.controls.target.clone(),
+      savedPhase: ctx.getPhase(),
+      pos: ctx.camera.position.clone(),
+      target: new three.Vector3(state.pos.x, HOME_Y + 0.95, state.pos.z),
+    };
+    controlsOff();
+    ctx.setPhase('follow');
+    return true;
+  }
+
+  function updateFollow(dt) {
+    if (!follow || !state) return;
+    const desired = new three.Vector3(
+      state.pos.x + FOLLOW_OFFSET.x,
+      HOME_Y + FOLLOW_OFFSET.y,
+      state.pos.z + FOLLOW_OFFSET.z,
+    );
+    const k = clamp(dt * 5, 0, 1);
+    follow.pos.lerp(desired, k);
+    follow.target.lerp(new three.Vector3(state.pos.x, HOME_Y + 0.95, state.pos.z), k);
+    ctx.camera.position.copy(follow.pos);
+    ctx.camera.lookAt(follow.target);
+  }
+
+  function leaveFollow(options) {
+    if (!follow) return false;
+    const restore = !options || options.restore !== false;
+    const saved = follow;
+    follow = null;
+    if (dom.leaveBtn) dom.leaveBtn.hidden = true;
+    if (!ctx) return true;
+    if (restore) {
+      ctx.camera.position.copy(saved.savedPos);
+      ctx.controls.target.copy(saved.savedTarget);
+      ctx.controls.enabled = true;
+      ctx.setPhase(saved.savedPhase === 'focused' ? 'focused' : 'city');
+      ctx.camera.lookAt(ctx.controls.target);
+    }
+    return true;
+  }
+
+  function cancelCamera() {
+    if (intro) {
+      clearFx();
+      if (dom.speech) dom.speech.hidden = true;
+      intro = null;
+      pendingIntro = false;
+      if (state) {
+        state.introSeen = true;
+        state.pos.set(state.home.x, HOME_Y, state.home.z);
+        state.figure.position.copy(state.pos);
+        state.figure.rotation.y = 0;
+        state.rot = 0;
+      }
+      global.dispatchEvent(new CustomEvent('citylife:introdone', { detail: { avatarId: state.id } }));
+      startLife();
+    }
+    if (follow) leaveFollow({ restore: false });
+    pendingIntro = false;
+  }
+
+  function handleEscape() {
+    if (intro) return skipIntro();
+    if (follow) return leaveFollow();
+    return false;
+  }
+
+  function isIntro() {
+    return Boolean(intro);
+  }
+
+  function drivesCamera() {
+    return Boolean(intro || follow);
+  }
+
+  // Continuous rendering is needed only when the avatar moves, works, runs its intro or is followed.
+  function isAnimating() {
+    if (intro || follow || pendingIntro) return true;
+    if (!state || !ctx) return false;
+    const phase = ctx.getPhase();
+    return phase === 'city' || phase === 'focused' || phase === 'avatar-intro' || phase === 'follow';
+  }
+
+  function hideOverlays() {
+    if (dom.nameBtn) dom.nameBtn.hidden = true;
+    if (dom.speech) dom.speech.hidden = true;
+    if (dom.leaveBtn) dom.leaveBtn.hidden = true;
+  }
+
+  const projected = { x: 0, y: 0, visible: false };
+  function projectToScreen(wx, wy, wz) {
+    const v = new three.Vector3(wx, wy, wz).project(ctx.camera);
+    projected.visible = v.z > -1 && v.z < 1 && Math.abs(v.x) <= 1.05 && Math.abs(v.y) <= 1.1;
+    projected.x = (v.x * 0.5 + 0.5) * global.innerWidth;
+    projected.y = (-v.y * 0.5 + 0.5) * global.innerHeight;
+    return projected;
+  }
+
+  function positionAbove(wx, wy, wz, el) {
+    const p = projectToScreen(wx, wy, wz);
+    if (!p.visible) { el.hidden = true; return; }
+    const x = clamp(p.x, 70, Math.max(90, global.innerWidth - 70));
+    const y = clamp(p.y, 78, global.innerHeight - 60);
+    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+  }
+
+  function updateOverlays() {
+    if (!dom.nameBtn) return;
+    const phase = ctx.getPhase();
+    if (dom.leaveBtn) dom.leaveBtn.hidden = !follow;
+    if (!state) {
+      dom.nameBtn.hidden = true;
+      return;
+    }
+    if (intro) {
+      if (dom.nameBtn) dom.nameBtn.hidden = true;
+      if (dom.speech && !dom.speech.hidden) positionAbove(state.pos.x, state.pos.y + 2.05, state.pos.z, dom.speech);
+      return;
+    }
+    const inCity = phase === 'city' || phase === 'focused' || phase === 'follow';
+    if (!inCity) {
+      dom.nameBtn.hidden = true;
+      return;
+    }
+    if (dom.nameBtn.textContent !== state.name) {
+      dom.nameBtn.textContent = state.name;
+      dom.nameBtn.setAttribute('aria-label', `Open records for ${state.name}`);
+    }
+    const p = projectToScreen(state.pos.x, state.pos.y + 1.9, state.pos.z);
+    // The name button stays reachable: on the avatar, or pinned to the screen edge when the avatar is out of view.
+    const x = clamp(p.x, 70, Math.max(90, global.innerWidth - 70));
+    const y = clamp(p.y, 90, Math.max(100, global.innerHeight - 70));
+    dom.nameBtn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    dom.nameBtn.hidden = false;
+  }
+
+  // --- Per-frame update, called by app.js from the main render loop ---
+  function update(dt, now) {
+    if (!ctx) return;
+    const phase = ctx.getPhase();
+    if (state && !intro && !state.introSeen && pendingIntro && phase === 'city') {
+      startIntro();
+    }
+    if (intro) {
+      updateIntro(dt);
+    } else if (state) {
+      const active = phase === 'city' || phase === 'focused' || phase === 'follow';
+      if (active) updateLife(dt);
+      else state.figure.position.set(state.pos.x, HOME_Y, state.pos.z);
+    }
+    if (follow) updateFollow(dt);
+    if (fx && !(intro && intro.stage === 'spiral')) updateFx(dt);
+    updateOverlays();
+  }
+
+  function getState() {
+    const phase = ctx ? ctx.getPhase() : 'unloaded';
+    return {
+      attached: Boolean(ctx),
+      present: Boolean(state),
+      avatarId: state ? state.id : null,
+      name: state ? state.name : null,
+      homePlot: state && state.homePlot ? state.homePlot.id : null,
+      itinerary: state ? state.stops.map((s) => s.plotId) : [],
+      stopIndex: state ? state.stopIndex : 0,
+      mode: state ? state.mode : null,
+      position: state ? { x: state.pos.x, y: state.pos.y, z: state.pos.z } : null,
+      intro: intro ? intro.stage : (pendingIntro ? 'pending' : 'none'),
+      following: Boolean(follow),
+      phase,
+      fx: fx ? { smoke: fx.smoke.length, confetti: fx.confetti.length } : { smoke: 0, confetti: 0 },
+      activities: activityCount,
+      camera: ctx ? { x: ctx.camera.position.x, y: ctx.camera.position.y, z: ctx.camera.position.z } : null,
+    };
+  }
+
+  global.CityLife = {
+    attach,
+    sync,
+    update,
+    getState,
+    isIntro,
+    drivesCamera,
+    isAnimating,
+    skipIntro,
+    enterFollow,
+    leaveFollow,
+    cancelCamera,
+    handleEscape,
+  };
+})(window);

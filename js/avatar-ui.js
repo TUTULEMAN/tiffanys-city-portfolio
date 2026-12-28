@@ -9,6 +9,9 @@ import {
 import { INTERESTS, INTEREST_LIMIT, normalizeInterests, toggleInterest } from "./interests.js";
 import { createBlockyAvatarSvg, createAvatarPreview } from "./avatar-3d.js";
 import {
+  loadLife, saveLife, lifeFor, markIntroSeen, recordActivity, statsRows, stopsFor,
+} from "./life.js";
+import {
   UNKNOWN_RELATION, NOT_RECORDED, providerLabel, buildIdCard, buildCertificate,
   buildRelationshipTree,
 } from "./records.js";
@@ -76,8 +79,16 @@ const relationshipCloseBtn = document.getElementById("relationship-close-btn");
 const relationshipNote = document.getElementById("relationship-note");
 const relationshipBody = document.getElementById("relationship-body");
 
+const certificateStats = document.getElementById("certificate-stats");
+const cityRecordModal = document.getElementById("city-record-modal");
+const cityRecordCloseBtn = document.getElementById("city-record-close-btn");
+const cityRecordTitle = document.getElementById("city-record-title");
+const cityRecordIdCard = document.getElementById("city-record-idcard");
+const cityRecordCertificate = document.getElementById("city-record-certificate");
+const cityRecordStats = document.getElementById("city-record-stats");
+
 // Topmost first: record views open over the combined avatar/agent panel.
-const modalLayers = [idCardModal, certificateModal, relationshipModal, avatarModal];
+const modalLayers = [cityRecordModal, idCardModal, certificateModal, relationshipModal, avatarModal];
 
 const designFields = new Set([
   hairStyleSelect, hairColorSelect, bodySelect, clothesSelect, glassesSelect, skinSelect, heightSelect,
@@ -93,6 +104,8 @@ function getStorage() {
 }
 
 let store = loadStore(getStorage());
+let life = loadLife(getStorage());
+let cityRecordAvatarId = null;
 let editing = null; // { id: string|null, provider: object|null, createdAt: string|null, relations: object|null }
 let draftDesign = defaultDesign();
 let draftInterests = [];
@@ -192,6 +205,84 @@ function newAvatarId() {
     const id = `av-${Date.now().toString(36)}-${random}`;
     if (!store.avatars.some((item) => item.id === id)) return id;
   } while (true);
+}
+
+// --- Avatar life: stats store and the avatar in the city ---
+function saveLifeStore(next) {
+  life = next;
+  saveLife(getStorage(), life);
+}
+
+function resolvePalette(design) {
+  const pick = (list, id) => list.find((item) => item.id === id) || list[0];
+  const clothes = pick(CLOTHES, design.clothes);
+  return {
+    top: clothes.top,
+    pants: clothes.pants,
+    accent: clothes.accent,
+    skin: pick(SKIN_COLORS, design.skin).hex,
+    hair: pick(HAIR_COLORS, design.hairColor).hex,
+  };
+}
+
+// Only a linked avatar (harness connected) lives in the city.
+function syncWorld() {
+  if (!window.CityLife) return;
+  const active = activeAvatar(store);
+  if (!active || !active.provider) {
+    window.CityLife.sync({ avatar: null, introSeen: false });
+    return;
+  }
+  window.CityLife.sync({
+    avatar: {
+      id: active.id,
+      name: active.design.name,
+      palette: resolvePalette(active.design),
+      stops: stopsFor(active.interests),
+    },
+    introSeen: lifeFor(life, active.id).introSeen,
+  });
+}
+
+function fillStatsPanel(container, avatar) {
+  if (!container) return;
+  if (!avatar) {
+    container.replaceChildren();
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+  const entry = lifeFor(life, avatar.id);
+  const list = el("dl", "stats-list");
+  for (const row of statsRows(entry.stats)) {
+    const wrap = el("div", "stats-row");
+    wrap.dataset.stat = row.key;
+    const head = el("div", "stats-row-head");
+    head.append(el("dt", "", row.label), el("dd", "", String(row.value)));
+    wrap.append(head, el("p", "stats-source", row.source));
+    list.appendChild(wrap);
+  }
+  const nodes = [
+    el("h3", "stats-title", "Live statistics"),
+    el("p", "stats-owner", `For ${avatar.design.name}, updated as tasks finish in the city.`),
+    list,
+  ];
+  if (entry.lastEvent) {
+    const when = entry.lastEvent.at ? new Date(entry.lastEvent.at).toISOString().slice(11, 16) : "";
+    nodes.push(el("p", "stats-last", `Last task: ${entry.lastEvent.task}${when ? ` (${when} UTC)` : ""}`));
+  }
+  container.replaceChildren(...nodes);
+}
+
+function refreshOpenStats() {
+  if (!certificateModal.hidden) {
+    const avatar = existingAvatar() || activeAvatar(store);
+    if (avatar) fillStatsPanel(certificateStats, avatar);
+  }
+  if (!cityRecordModal.hidden) {
+    const avatar = store.avatars.find((item) => item.id === cityRecordAvatarId);
+    if (avatar) fillStatsPanel(cityRecordStats, avatar);
+  }
 }
 
 // --- 3D preview lifecycle (one renderer for the page, stopped when panel closes) ---
@@ -421,7 +512,7 @@ function existingAvatar() {
   return store.avatars.find((item) => item.id === editing.id) || null;
 }
 
-function renderIdCard(avatar, card) {
+function buildIdCardArticle(avatar, card) {
   const article = el("article", "id-card");
   const band = el("header", "id-card-band");
   band.append(el("span", "id-card-city", card.issuedIn), el("span", "id-card-kind", "Avatar ID"));
@@ -438,10 +529,14 @@ function renderIdCard(avatar, card) {
     ["Issued in", card.issuedIn],
   ]));
   article.append(band, main, el("footer", "id-card-foot", `Record ${card.recordId}`));
-  idCardBody.replaceChildren(article);
+  return article;
 }
 
-function renderCertificate(cert) {
+function renderIdCard(avatar, card) {
+  idCardBody.replaceChildren(buildIdCardArticle(avatar, card));
+}
+
+function buildCertificateArticle(cert) {
   const scroll = el("article", "certificate-scroll");
   const paper = el("div", "certificate-paper");
   paper.append(
@@ -456,7 +551,12 @@ function renderCertificate(cert) {
   }
   paper.append(rows, el("span", "certificate-seal"));
   scroll.append(el("div", "certificate-roll"), paper, el("div", "certificate-roll"));
-  certificateBody.replaceChildren(scroll);
+  return scroll;
+}
+
+function renderCertificate(avatar, cert) {
+  certificateBody.replaceChildren(buildCertificateArticle(cert));
+  fillStatsPanel(certificateStats, avatar);
 }
 
 function relationRow(label, value, known) {
@@ -526,8 +626,22 @@ function openCertificate() {
   const avatar = existingAvatar();
   const cert = avatar ? buildCertificate(avatar) : null;
   if (!cert) return;
-  renderCertificate(cert);
+  renderCertificate(avatar, cert);
   showModal(certificateModal, certificateCloseBtn);
+}
+
+// Opened from the avatar's name button in the city: ID card, birth certificate and live stats.
+function openAvatarRecord(avatarId) {
+  const avatar = store.avatars.find((item) => item.id === avatarId);
+  const card = avatar ? buildIdCard(avatar) : null;
+  const cert = avatar ? buildCertificate(avatar) : null;
+  if (!card || !cert) return;
+  cityRecordAvatarId = avatar.id;
+  cityRecordTitle.textContent = `${avatar.design.name}: records`;
+  cityRecordIdCard.replaceChildren(buildIdCardArticle(avatar, card));
+  cityRecordCertificate.replaceChildren(buildCertificateArticle(cert));
+  fillStatsPanel(cityRecordStats, avatar);
+  if (cityRecordModal.hidden) showModal(cityRecordModal, cityRecordCloseBtn);
 }
 
 function openRelationship() {
@@ -538,6 +652,7 @@ function openRelationship() {
 
 // --- Top-left combined button ---
 function renderTopbar() {
+  syncWorld();
   const active = activeAvatar(store);
   if (active) {
     openBtn.textContent = active.design.name;
@@ -660,6 +775,7 @@ function init() {
   openTreeBtn.addEventListener("click", openRelationship);
   idCardCloseBtn.addEventListener("click", () => closeModal(idCardModal));
   certificateCloseBtn.addEventListener("click", () => closeModal(certificateModal));
+  cityRecordCloseBtn.addEventListener("click", () => closeModal(cityRecordModal));
   relationshipCloseBtn.addEventListener("click", () => closeModal(relationshipModal));
 
   avatarSwitcher.addEventListener("click", (event) => {
@@ -700,6 +816,24 @@ function init() {
       if (event.target === layer) closeModal(layer);
     });
   }
+
+  // City avatar events: intro seen once, finished tasks feed the stats, name button opens records.
+  window.addEventListener("citylife:introdone", (event) => {
+    const id = event.detail && event.detail.avatarId;
+    if (!id || lifeFor(life, id).introSeen) return;
+    saveLifeStore(markIntroSeen(life, id));
+  });
+  window.addEventListener("citylife:activity", (event) => {
+    const detail = event.detail || {};
+    if (!detail.avatarId || !detail.interestId) return;
+    const result = recordActivity(life, detail.avatarId, detail.interestId, Date.now());
+    if (!result.event) return;
+    saveLifeStore(result.life);
+    refreshOpenStats();
+  });
+  window.addEventListener("citylife:namerecord", (event) => {
+    if (event.detail && event.detail.avatarId) openAvatarRecord(event.detail.avatarId);
+  });
 
   document.addEventListener("keydown", (event) => {
     const layer = openLayer();

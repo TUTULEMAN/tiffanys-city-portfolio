@@ -357,6 +357,14 @@
       <button id="interior-handbook-btn" class="interior-btn" type="button" aria-pressed="true">Hide Handbook</button>
       <button id="interior-exit-btn" class="interior-btn interior-btn--exit" type="button">Exit to City</button>
     </nav>
+    <!-- Avatar in the city: name button, speech line and follow camera control -->
+    <button id="avatar-name-btn" class="avatar-name-btn" type="button" hidden></button>
+    <div id="avatar-speech" class="avatar-speech" role="status" aria-live="polite" hidden>
+      <span class="avatar-speech-name"></span>
+      <span class="avatar-speech-text"></span>
+    </div>
+    <button id="follow-leave-btn" class="follow-leave-btn" type="button" hidden>Leave</button>
+
     <!-- Avatar creator modal -->
     <div id="avatar-modal" class="onboarding-layer" hidden>
       <div class="onboarding-card onboarding-card--wide" role="dialog" aria-modal="true" aria-labelledby="avatar-modal-title">
@@ -483,12 +491,30 @@
 
     <!-- Birth certificate scroll -->
     <div id="certificate-modal" class="onboarding-layer" hidden>
-      <div class="onboarding-card record-card" role="dialog" aria-modal="true" aria-labelledby="certificate-title">
+      <div class="onboarding-card record-card record-card--stats" role="dialog" aria-modal="true" aria-labelledby="certificate-title">
         <header class="onboarding-head">
           <h2 id="certificate-title" class="onboarding-title">Birth certificate</h2>
           <button id="certificate-close-btn" class="onboarding-close" type="button" aria-label="Close birth certificate">Close &times;</button>
         </header>
-        <div id="certificate-body"></div>
+        <div class="certificate-layout">
+          <div id="certificate-body"></div>
+          <aside id="certificate-stats" class="stats-panel" aria-label="Live statistics"></aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- Avatar records from the city: ID card, birth certificate and live stats -->
+    <div id="city-record-modal" class="onboarding-layer" hidden>
+      <div class="onboarding-card record-card record-card--city" role="dialog" aria-modal="true" aria-labelledby="city-record-title">
+        <header class="onboarding-head">
+          <h2 id="city-record-title" class="onboarding-title">Avatar records</h2>
+          <button id="city-record-close-btn" class="onboarding-close" type="button" aria-label="Close avatar records">Close &times;</button>
+        </header>
+        <div class="city-record-layout">
+          <div id="city-record-idcard"></div>
+          <div id="city-record-certificate"></div>
+          <aside id="city-record-stats" class="stats-panel" aria-label="Live statistics"></aside>
+        </div>
       </div>
     </div>
 
@@ -512,6 +538,7 @@
   <script src="js/city-props.js"></script>
   <script src="js/interior.js"></script>
   <script src="js/market-sim.js"></script>
+  <script src="js/city-life.js"></script>
   <script src="app.js"></script>
   <script type="module" src="js/registry-ui.js"></script>
   <script type="module" src="js/avatar-ui.js"></script>
