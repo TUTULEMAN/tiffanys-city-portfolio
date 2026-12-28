@@ -3,10 +3,12 @@
 import {
   HAIR_STYLES, HAIR_COLORS, BODY_TYPES, CLOTHES, GLASSES, SKIN_COLORS, HEIGHTS,
 } from "./avatar.js";
+import { interestLabels } from "./interests.js";
 
 export const ISSUED_CITY = "Tiffany's City";
 export const UNKNOWN_RELATION = "Not known";
 export const NOT_RECORDED = "Not recorded";
+export const NO_INTERESTS = "None chosen";
 
 const MONTHS = Object.freeze([
   "January", "February", "March", "April", "May", "June",
@@ -81,6 +83,12 @@ export function designSummary(design) {
   return `${hair} ${hairColor.toLowerCase()} hair · ${clothes} · ${glassesText} · ${height} height · ${body} build · ${skin} skin`;
 }
 
+// Stored interest ids shown as plain labels. No picks (or old records) show None chosen.
+export function interestsSummary(interests) {
+  const labels = interestLabels(interests);
+  return labels.length ? labels.join(", ") : NO_INTERESTS;
+}
+
 export function buildIdCard(avatar) {
   const record = recordOf(avatar);
   if (!record) return null;
@@ -89,6 +97,7 @@ export function buildIdCard(avatar) {
     dateOfBirth: dateOfBirth(record.createdAt),
     provider: providerSummary(record.provider),
     design: designSummary(record.design),
+    interests: interestsSummary(record.interests),
     issuedIn: ISSUED_CITY,
     recordId: record.id.trim(),
   };
@@ -118,6 +127,7 @@ export function buildCertificate(avatar) {
       { label: "Stage", value: stageLabel(record.stage) },
       { label: "Proportions", value: proportionsSummary(record.baby && record.baby.proportions) },
       { label: "Provider", value: providerSummary(record.provider) },
+      { label: "Interests", value: interestsSummary(record.interests) },
       { label: "Record ID", value: record.id.trim() },
     ],
   };

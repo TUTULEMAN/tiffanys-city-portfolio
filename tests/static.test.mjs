@@ -30,7 +30,8 @@ for (const required of [
 }
 
 // --- Module imports resolve to real files ---
-for (const mod of ["js/avatar-ui.js", "js/registry-ui.js", "js/avatar.js", "js/records.js", "js/aging.js"]) {
+for (const mod of ["js/avatar-ui.js", "js/registry-ui.js", "js/avatar.js", "js/records.js", "js/aging.js",
+  "js/interests.js", "js/avatar-3d.js"]) {
   const source = read(mod);
   for (const match of source.matchAll(/from\s+"(\.[^"]+)"/g)) {
     const target = path.resolve(path.join(root, path.dirname(mod)), match[1]);
@@ -43,9 +44,11 @@ const uiSource = read("js/avatar-ui.js");
 for (const match of uiSource.matchAll(/getElementById\("([^"]+)"\)/g)) {
   assert.ok(html.includes(`id="${match[1]}"`), `index.html has id="${match[1]}" used by avatar-ui.js`);
 }
-for (const trait of ["curiosity", "caution", "sociability", "persistence", "creativity"]) {
-  assert.ok(html.includes(`data-trait="${trait}"`), `slider exists: ${trait}`);
-  assert.ok(html.includes(`id="trait-${trait}"`), `slider label target exists: ${trait}`);
+for (const id of [
+  "avatar-open-btn", "onboarding-bar", "panel-avatar-btn", "panel-connect-btn", "avatar-panel", "connect-panel",
+  "avatar-3d", "avatar-fallback", "avatar-preview-note", "interest-list", "interest-status", "sky-return-btn",
+]) {
+  assert.equal((html.match(new RegExp(`id="${id}"`, "g")) || []).length, 1, `index.html has one id="${id}"`);
 }
 
 // --- City frontend is not hidden or disabled ---
@@ -74,9 +77,6 @@ assert.equal((html.match(/id="cost-note"/g) || []).length, 1, "one cost note ele
 assert.ok(!html.includes("onboarding-kicker"), "no modal kickers in the page");
 assert.ok(!html.includes("onboarding-rule"), "no redundant baby-rule paragraph");
 assert.ok(!html.includes("No two agents start the same"), "no filler personality hint");
-assert.equal((html.match(/class="trait-help"/g) || []).length, 0, "trait help is not duplicated in HTML");
-assert.ok(/PERSONALITY_TRAITS\.find\(.*?\)\.help/.test(uiSource), "trait help is rendered from PERSONALITY_TRAITS");
-assert.ok(read("js/avatar.js").includes("help: \"How often the agent explores new places"), "PERSONALITY_TRAITS keeps help data");
 assert.equal((html.match(/demo-tag/g) || []).length, 0, "no repeated demo tags");
 assert.ok(!css.includes("demo-tag") && !css.includes("onboarding-kicker") && !css.includes("onboarding-rule"), "no CSS rules for removed markup");
 assert.ok(!/\.onboarding-layer\s+\[hidden\]/.test(css), "no redundant hide rule for modal descendants");
@@ -84,7 +84,7 @@ assert.ok(/document\.addEventListener\("keydown"/.test(uiSource), "document-leve
 assert.ok(/\.inert\s*=\s*true/.test(uiSource), "background is made inert while a modal is open");
 assert.ok(/event\.key === "Tab"/.test(uiSource), "Tab is trapped inside the open modal");
 assert.ok(/data-avatar-id/.test(uiSource), "avatar switcher uses delegated chips");
-assert.ok(!/connectBtn\.hidden\s*=\s*true/.test(uiSource), "Connect your agent stays reachable after the first avatar");
+assert.ok(/id="panel-connect-btn"/.test(html), "the connect job stays reachable inside the one panel");
 assert.ok(/event\.key === "Enter"/.test(uiSource), "Enter in the connect name field continues");
 assert.ok(/try\s*\{\s*return window\.localStorage/.test(uiSource), "localStorage getter is guarded");
 
@@ -104,8 +104,8 @@ for (const id of [
 ]) {
   assert.equal((html.match(new RegExp(`id="${id}"`, "g")) || []).length, 1, `index.html has one id="${id}"`);
 }
-assert.equal((html.match(/class="onboarding-layer/g) || []).length, 5, "three record dialogs reuse the onboarding layer");
-assert.ok(uiSource.includes("const modalLayers = [idCardModal, certificateModal, relationshipModal, avatarModal, connectModal]"),
+assert.equal((html.match(/class="onboarding-layer/g) || []).length, 4, "one combined panel plus three record dialogs reuse the onboarding layer");
+assert.ok(uiSource.includes("const modalLayers = [idCardModal, certificateModal, relationshipModal, avatarModal]"),
   "record dialogs join the focus trap and Escape stack");
 assert.ok(uiSource.includes("const target = keepFocus ? null : focusStack.pop()"),
   "focus restore uses a stack so nested record views return to their opener");
@@ -143,5 +143,94 @@ assert.ok(!/\bconsole\s*\./.test(uiSource) && !/\bconsole\s*\./.test(recordsSour
 assert.ok(/AGING_TIERS\s*=\s*Object\.freeze\(\[/.test(agingSource), "aging ladder is data");
 assert.ok(agingSource.includes("getAgentGateInput"), "aging.js exposes the tiny agent input accessor");
 assert.ok(!/export function (advance|promote|age)/.test(agingSource), "no tier progression code is shipped");
+
+// --- Pass 1B-2: combined panel, 3D preview, interests ---
+const interestsSource = read("js/interests.js");
+const previewSource = read("js/avatar-3d.js");
+const appSource = read("app.js");
+
+// One combined button in the top-left bar; old buttons and the sky nav button are gone.
+const bar = html.match(/<div id="onboarding-bar"[\s\S]*?<\/div>/);
+assert.ok(bar, "onboarding bar exists");
+assert.equal((bar[0].match(/<button/g) || []).length, 1, "one combined button in the onboarding bar");
+assert.ok(bar[0].includes("id=\"avatar-open-btn\""), "combined button keeps the open button id");
+assert.ok(bar[0].includes("Create avatar &amp; connect agent"), "combined button says what it does in plain words");
+for (const gone of ["agent-connect-btn", "back-to-sky-btn", "connect-modal", "connect-close-btn", "avatar-preview-adult", "avatar-preview-baby"]) {
+  assert.ok(!html.includes(`id="${gone}"`), `removed control is gone from the page: ${gone}`);
+}
+assert.ok(html.indexOf("id=\"avatar-new-btn\"") > html.indexOf("id=\"avatar-modal\""), "+ New avatar is inside the avatar panel");
+assert.ok(html.indexOf("id=\"panel-avatar-btn\"") < html.indexOf("id=\"avatar-panel\""), "panel switch sits above both views");
+assert.ok(html.indexOf("id=\"avatar-panel\"") < html.indexOf("id=\"connect-panel\""), "one modal holds avatar view then connect view");
+assert.ok(html.indexOf("id=\"connect-panel\"") < html.indexOf("id=\"id-card-modal\""), "only one combined modal exists");
+const timeline = html.match(/<aside id="timeline-sheet"[\s\S]*?<\/aside>/);
+assert.ok(timeline && timeline[0].includes("id=\"sky-return-btn\""), "sky control moved into the timeline drawer");
+assert.ok(html.includes("Return to sky"), "sky control uses plain words");
+assert.ok(appSource.includes("getElementById('sky-return-btn')"), "app wires the sky control in the timeline");
+assert.ok(!appSource.includes("back-to-sky-btn"), "app no longer references the removed sky nav button");
+assert.ok(/triggerAscend\(\)/.test(appSource), "sky return still uses the existing ascend path");
+
+// Sliders are removed completely, with their code, CSS, handlers and tests.
+for (const file of ["index.html", "styles.css", "js/avatar.js", "js/avatar-ui.js", "js/records.js"]) {
+  const source = read(file);
+  assert.ok(!/data-trait|avatar-trait|trait-help|PERSONALITY|clampPersonality|personality|avatar-preview-row|avatar-canvas|connect-modal|connect-close/i.test(source),
+    `no slider or old modal leftover in ${file}`);
+}
+assert.ok(!/type="range"/.test(html), "no range slider in the page");
+assert.ok(!/\.avatar-trait|\.avatar-traits|\.trait-help|\.avatar-preview-row|\.avatar-canvas/.test(read("styles.css")), "no creator slider CSS left");
+
+// Interest list: one data file, 12 entries, plain toggle buttons with aria-pressed.
+assert.ok(/export const INTEREST_LIMIT = 6;/.test(interestsSource), "cap is 6");
+assert.ok(/export const INTERESTS = Object\.freeze\(\[/.test(interestsSource), "interests are one frozen data list");
+assert.equal((interestsSource.match(/Object\.freeze\(\{ id: "/g) || []).length, 12, "12 interests in the data file");
+assert.ok(!/^\s*\{ id: "/m.test(html), "interest labels are not duplicated in the page");
+for (const label of ["Building", "Repair", "Growing food", "Care", "Teaching", "Research", "Music", "Art", "Trade", "Exploring"]) {
+  assert.ok(interestsSource.includes(`label: "${label}"`), `city interest: ${label}`);
+  assert.ok(!html.includes(`>${label}<`), `interest label not duplicated in HTML: ${label}`);
+}
+assert.ok(uiSource.includes('btn.setAttribute("aria-pressed", "false")'), "interest buttons start with aria-pressed");
+assert.ok(uiSource.includes('btn.setAttribute("aria-pressed", String(draftInterests.includes(btn.dataset.interestId)))'),
+  "toggle updates aria-pressed");
+assert.ok(uiSource.includes("toggleInterest(draftInterests, btn.dataset.interestId)"), "clicks go through toggleInterest");
+assert.ok(uiSource.includes("renderInterests(result.limitReached)"), "limit reached is reported to the status line");
+assert.ok(uiSource.includes('`Limit reached: ${INTEREST_LIMIT} of ${INTEREST_LIMIT} chosen.`'), "limit message is clear");
+assert.ok(uiSource.includes('`${count} of ${INTEREST_LIMIT} chosen`'), "live N of 6 counter");
+assert.ok(html.includes('id="interest-status" class="interest-status" role="status" aria-live="polite"'), "counter is a live region");
+assert.equal((html.match(/decide what your avatar learns to do/g) || []).length, 1, "one short line explains the picks");
+assert.ok(html.includes("decide what your avatar learns to do. Choose up to 6."), "the short line names the 6 limit");
+assert.ok(!/\btest\b|tier|seed|verifier|sandbox|\bAGI\b/i.test(interestsSource.replace(/\/\/.*$/gm, "")), "interests data never reads as a test or tier");
+assert.ok(uiSource.includes("interests: draftInterests"), "picks are saved on the record");
+assert.ok(read("js/avatar.js").includes("interests: normalizeInterests("), "records store interests as validated ids");
+assert.ok(recordsSource.includes("interests: interestsSummary(record.interests)"), "ID card shows interests");
+assert.ok(recordsSource.includes('{ label: "Interests", value: interestsSummary(record.interests) }'), "certificate shows interests");
+
+// 3D preview: reuses global THREE, one renderer, guide palette, stopped when closed, blocky fallback.
+assert.ok(previewSource.includes("const THREE = globalThis.THREE;"), "preview reuses the page THREE global");
+assert.ok(previewSource.includes('new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" })'), "one low-power renderer");
+assert.equal((previewSource.match(/new THREE\.WebGLRenderer/g) || []).length, 1, "renderer is built in one place only");
+assert.ok(uiSource.includes("let preview = null;") && /if \(previewReady\) return;/.test(uiSource), "renderer is created lazily and once");
+assert.ok(uiSource.includes("if (layer === avatarModal) stopPreview();"), "preview stops when the panel closes");
+assert.ok(uiSource.includes("if (isAvatar) startPreview();") && uiSource.includes("else stopPreview();"), "preview stops on the connect view too");
+assert.ok(/cancelAnimationFrame\(rafId\)/.test(previewSource), "render loop is cancelled on stop");
+assert.ok(/new THREE\.MeshStandardMaterial\(\{ color, roughness, metalness, flatShading: true \}\)/.test(previewSource), "faceted standard material like the guide");
+for (const shade of ["0x211914", "0xb09665", "0x38281c", "0x2b2420", "0x9c6e5c", "0x3f4c44", "0xeae4d6"]) {
+  assert.ok(previewSource.includes(shade), `guide shade present: ${shade}`);
+}
+assert.ok(/function buildGlasses\(/.test(previewSource) && /function buildHair\(/.test(previewSource), "figure has hair and glasses detail");
+assert.ok(/Math\.sin\(\(now - startedAt\) \* 0\.0008\) \* 0\.28/.test(previewSource), "gentle idle turn only");
+assert.ok(/from "\.\/avatar\.js"/.test(previewSource), "preview reuses avatar presets");
+assert.ok(!/https?:\/\//.test(previewSource) && !/import\(/.test(previewSource), "no new libraries or remote assets");
+assert.ok(previewSource.includes("export function createBlockyAvatarSvg("), "static blocky fallback picture exists");
+assert.ok(uiSource.includes("avatar3dMount.hidden = previewFallback;") && uiSource.includes("avatarPreviewNote.hidden = !previewFallback;"), "fallback path swaps the stage and shows a clear note");
+assert.ok(html.includes("3D preview is not available in this browser."), "fallback note text is plain");
+assert.ok(uiSource.includes('createBlockyAvatarSvg(avatar.design, avatar.stage === "baby" ? "baby" : "adult")'), "ID card uses the blocky portrait");
+assert.ok(!/buildAvatarSvg|hairLayers|glassesLayer/.test(uiSource), "old smooth SVG builder is gone");
+assert.ok(!/THREE\.|WebGLRenderer/.test(uiSource), "THREE stays in the 3D module only");
+for (const source of [uiSource, previewSource, read("js/avatar.js"), recordsSource, interestsSource]) {
+  assert.ok(!/\bconsole\s*\./.test(source), "no console output from shipped modules");
+  assert.ok(!/\bAGI\b|sandbox/i.test(source), "no mission wording in shipped modules");
+}
+const scripts = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
+assert.ok(!scripts.some((s) => /three.*(examples|addons|GLTF)/i.test(s)), "no new three addons");
+assert.deepEqual(Object.keys(JSON.parse(read("package.json"))).sort(), ["description", "name", "private", "scripts", "type"], "no new dependencies");
 
 console.log("all static checks pass");

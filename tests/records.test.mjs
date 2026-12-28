@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
-  ISSUED_CITY, UNKNOWN_RELATION, NOT_RECORDED, providerLabel, providerSummary,
-  dateOfBirth, designSummary, buildIdCard, proportionsSummary, buildCertificate,
+  ISSUED_CITY, UNKNOWN_RELATION, NOT_RECORDED, NO_INTERESTS, providerLabel, providerSummary,
+  dateOfBirth, designSummary, interestsSummary, buildIdCard, proportionsSummary, buildCertificate,
   buildRelationshipTree,
 } from "../js/records.js";
 import {
@@ -70,12 +70,24 @@ const createdAt = "2026-12-28T23:30:00.000Z";
   assert.equal(designSummary(null), NOT_RECORDED);
 }
 
+// --- Interests summary: plain labels, unknown ids dropped, old records show None chosen ---
+{
+  assert.equal(NO_INTERESTS, "None chosen");
+  assert.equal(interestsSummary(["music", "art"]), "Music, Art");
+  assert.equal(interestsSummary(["growing-food"]), "Growing food");
+  assert.equal(interestsSummary(["junk", "music", "music", "constructor"]), "Music");
+  assert.equal(interestsSummary([]), NO_INTERESTS);
+  assert.equal(interestsSummary(undefined), NO_INTERESTS, "old record with no interests shows no picks");
+  assert.equal(interestsSummary("music"), NO_INTERESTS, "bad value fails closed");
+  assert.equal(interestsSummary(["music", "art"]), "Music, Art");
+}
+
 // --- ID card ---
 {
   const avatar = createAvatar({
     id: "av-1",
     design: design("Marina", { clothes: "sand-tee", glasses: "round" }),
-    personality: {},
+    interests: ["music", "art"],
     provider: { id: "github", simulated: true },
     now: Date.parse(createdAt),
   });
@@ -84,12 +96,17 @@ const createdAt = "2026-12-28T23:30:00.000Z";
   assert.equal(card.dateOfBirth.label, "28 December 2026");
   assert.equal(card.provider, "GitHub (simulated)");
   assert.ok(card.design.includes("Sand tee") && card.design.includes("Round glasses"));
+  assert.equal(card.interests, "Music, Art");
   assert.equal(card.issuedIn, "Tiffany's City");
   assert.equal(card.issuedIn, ISSUED_CITY);
   assert.equal(card.recordId, "av-1");
 
-  const local = createAvatar({ id: "av-2", design: design("Pico"), personality: {}, now: Date.parse(createdAt) });
+  const local = createAvatar({ id: "av-2", design: design("Pico"), interests: [], now: Date.parse(createdAt) });
   assert.equal(buildIdCard(local).provider, "Not connected (local only)");
+  assert.equal(buildIdCard(local).interests, NO_INTERESTS, "no picks shows None chosen");
+  assert.equal(buildIdCard({ ...avatar, interests: undefined }).interests, NO_INTERESTS,
+    "old record without interests shows no picks");
+  assert.equal(buildIdCard({ ...avatar, interests: ["junk", "trade"] }).interests, "Trade");
 
   const noDate = { ...avatar, createdAt: "" };
   assert.equal(buildIdCard(noDate).dateOfBirth, null, "missing createdAt gives no DOB");
@@ -108,7 +125,7 @@ const createdAt = "2026-12-28T23:30:00.000Z";
   const avatar = createAvatar({
     id: "av-1",
     design: design("Marina", { skin: "espresso", hairStyle: "bun" }),
-    personality: {},
+    interests: ["teaching", "research"],
     provider: { id: "google", simulated: true },
     now: Date.parse(createdAt),
   });
@@ -116,14 +133,17 @@ const createdAt = "2026-12-28T23:30:00.000Z";
   assert.equal(cert.title, "Birth Certificate");
   assert.equal(cert.issuedIn, "Tiffany's City");
   assert.deepEqual(cert.rows.map((row) => row.label),
-    ["Name", "Date of birth", "Stage", "Proportions", "Provider", "Record ID"]);
+    ["Name", "Date of birth", "Stage", "Proportions", "Provider", "Interests", "Record ID"]);
   const value = (label) => cert.rows.find((row) => row.label === label).value;
   assert.equal(value("Name"), "Marina");
   assert.equal(value("Date of birth"), "28 December 2026");
   assert.equal(value("Stage"), "Baby");
   assert.equal(value("Proportions"), "Head ×1.55 · Body ×0.62 · Eyes ×1.35 · Limbs ×0.70");
   assert.equal(value("Provider"), "Google (simulated)");
+  assert.equal(value("Interests"), "Teaching, Research");
   assert.equal(value("Record ID"), "av-1");
+  assert.equal(buildCertificate({ ...avatar, interests: undefined }).rows.find((row) => row.label === "Interests").value,
+    NO_INTERESTS, "old record with no interests shows None chosen on the certificate");
 
   const legacy = buildCertificate({ ...avatar, createdAt: "", stage: "adult", baby: null });
   assert.equal(legacy.rows.find((row) => row.label === "Date of birth").value, NOT_RECORDED);
@@ -137,8 +157,8 @@ const createdAt = "2026-12-28T23:30:00.000Z";
 
 // --- Relationship tree: only stored links, no invented links ---
 {
-  const marina = createAvatar({ id: "av-1", design: design("Marina"), personality: {}, now: Date.parse(createdAt) });
-  const pico = createAvatar({ id: "av-2", design: design("Pico"), personality: {}, now: Date.parse(createdAt) });
+  const marina = createAvatar({ id: "av-1", design: design("Marina"), interests: [], now: Date.parse(createdAt) });
+  const pico = createAvatar({ id: "av-2", design: design("Pico"), interests: [], now: Date.parse(createdAt) });
   const plain = buildRelationshipTree(upsertAvatar(upsertAvatar(emptyStore(), marina), pico));
   assert.equal(plain.nodes.length, 2);
   assert.equal(plain.links.length, 0, "no links are invented between avatars in the same browser");
@@ -224,15 +244,15 @@ const createdAt = "2026-12-28T23:30:00.000Z";
 
 // --- Stored relation shape stays optional and round-trips ---
 {
-  const base = createAvatar({ id: "av-1", design: design("Marina"), personality: {}, now: Date.parse(createdAt) });
+  const base = createAvatar({ id: "av-1", design: design("Marina"), interests: [], now: Date.parse(createdAt) });
   assert.equal("relations" in base, false, "new avatars keep the 1A record shape");
   const child = createAvatar({
-    id: "av-2", design: design("Pico"), personality: {}, now: Date.parse(createdAt),
+    id: "av-2", design: design("Pico"), interests: [], now: Date.parse(createdAt),
     relations: { parentId: " av-1 ", caregiverId: "", unknown: "x" },
   });
   assert.deepEqual(child.relations, { parentId: "av-1", caregiverId: null });
   const selfOnly = createAvatar({
-    id: "av-3", design: design("Taro"), personality: {}, relations: { parentId: "av-3", caregiverId: 7 },
+    id: "av-3", design: design("Taro"), interests: [], relations: { parentId: "av-3", caregiverId: 7 },
   });
   assert.equal("relations" in selfOnly, false, "self and non-string relations are dropped");
   assert.equal(normalizeStoredAvatar({ ...child, relations: "nope" }).relations, undefined);
@@ -245,7 +265,7 @@ const createdAt = "2026-12-28T23:30:00.000Z";
   assert.equal(reloaded.avatars[0].relations, undefined);
 
   const keepThroughEdit = createAvatar({
-    id: "av-2", design: design("Pico B"), personality: {}, createdAt: child.createdAt,
+    id: "av-2", design: design("Pico B"), interests: [], createdAt: child.createdAt,
     relations: reloaded.avatars[1].relations,
   });
   assert.deepEqual(keepThroughEdit.relations, { parentId: "av-1", caregiverId: null }, "editing keeps stored relations");
@@ -255,7 +275,7 @@ const createdAt = "2026-12-28T23:30:00.000Z";
 {
   const storage = memoryStorage();
   const avatar = createAvatar({
-    id: "av-1", design: design("Marina"), personality: {}, provider: { id: "github", simulated: true },
+    id: "av-1", design: design("Marina"), interests: [], provider: { id: "github", simulated: true },
     now: Date.parse(createdAt),
   });
   saveStore(storage, upsertAvatar(emptyStore(), avatar));

@@ -9,7 +9,7 @@
   const cloudVeil = document.getElementById('cloud-veil');
   const brandBtn = document.getElementById('brand-btn');
   const enterCta = document.getElementById('enter-cta');
-  const backToSkyBtn = document.getElementById('back-to-sky-btn');
+  const backToSkyBtn = document.getElementById('sky-return-btn');
   const timelineBtn = document.getElementById('timeline-btn');
   const closeTimelineBtn = document.getElementById('close-timeline-btn');
   const timelineSheet = document.getElementById('timeline-sheet');

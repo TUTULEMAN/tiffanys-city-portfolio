@@ -1,11 +1,13 @@
-// Tiffany's City - avatar and agent onboarding UI (pass 1A).
+// Tiffany's City - avatar and agent onboarding UI (pass 1A, redesigned 1B-2).
 // Vanilla module. No backend, no real sign-in, no password or token fields.
 import {
-  BABY_PROPORTIONS, HAIR_STYLES, HAIR_COLORS, BODY_TYPES, CLOTHES, GLASSES,
-  SKIN_COLORS, HEIGHTS, PERSONALITY_TRAITS, defaultDesign, validateDesign,
-  clampPersonality, createAvatar, loadStore, saveStore, upsertAvatar, activeAvatar,
+  HAIR_STYLES, HAIR_COLORS, BODY_TYPES, CLOTHES, GLASSES,
+  SKIN_COLORS, HEIGHTS, defaultDesign, validateDesign,
+  createAvatar, loadStore, saveStore, upsertAvatar, activeAvatar,
   setActiveAvatar,
 } from "./avatar.js";
+import { INTERESTS, INTEREST_LIMIT, normalizeInterests, toggleInterest } from "./interests.js";
+import { createBlockyAvatarSvg, createAvatarPreview } from "./avatar-3d.js";
 import {
   UNKNOWN_RELATION, NOT_RECORDED, providerLabel, buildIdCard, buildCertificate,
   buildRelationshipTree,
@@ -13,17 +15,22 @@ import {
 
 // --- DOM references ---
 const openBtn = document.getElementById("avatar-open-btn");
-const connectBtn = document.getElementById("agent-connect-btn");
 const newBtn = document.getElementById("avatar-new-btn");
 
 const avatarModal = document.getElementById("avatar-modal");
+const avatarCard = avatarModal.querySelector(".onboarding-card");
 const avatarTitle = document.getElementById("avatar-modal-title");
 const avatarCloseBtn = document.getElementById("avatar-close-btn");
+const panelAvatarBtn = document.getElementById("panel-avatar-btn");
+const panelConnectBtn = document.getElementById("panel-connect-btn");
+const avatarPanel = document.getElementById("avatar-panel");
+const connectPanel = document.getElementById("connect-panel");
 const costNote = document.getElementById("cost-note");
 const avatarError = document.getElementById("avatar-error");
 const avatarSwitcher = document.getElementById("avatar-switcher");
-const adultPreview = document.getElementById("avatar-preview-adult");
-const babyPreview = document.getElementById("avatar-preview-baby");
+const avatar3dMount = document.getElementById("avatar-3d");
+const avatarFallback = document.getElementById("avatar-fallback");
+const avatarPreviewNote = document.getElementById("avatar-preview-note");
 const avatarForm = document.getElementById("avatar-form");
 const nameInput = document.getElementById("av-name");
 const hairStyleSelect = document.getElementById("av-hair-style");
@@ -36,15 +43,15 @@ const heightSelect = document.getElementById("av-height");
 const providerLine = document.getElementById("av-provider-line");
 const avatarSaveBtn = document.getElementById("avatar-save-btn");
 const avatarCancelBtn = document.getElementById("avatar-cancel-btn");
+const interestList = document.getElementById("interest-list");
+const interestStatus = document.getElementById("interest-status");
 
-const connectModal = document.getElementById("connect-modal");
-const connectCloseBtn = document.getElementById("connect-close-btn");
 const stepDisclaimer = document.getElementById("connect-step-disclaimer");
 const stepAccount = document.getElementById("connect-step-account");
 const understandBox = document.getElementById("connect-understand");
 const continueBtn = document.getElementById("connect-continue-btn");
 const connectProviders = stepAccount.querySelector(".connect-providers");
-const providerButtons = Array.from(connectModal.querySelectorAll("[data-provider]"));
+const providerButtons = Array.from(avatarModal.querySelectorAll("[data-provider]"));
 const providerStatus = document.getElementById("connect-provider-status");
 const connectNameInput = document.getElementById("connect-name");
 const connectError = document.getElementById("connect-error");
@@ -69,18 +76,12 @@ const relationshipCloseBtn = document.getElementById("relationship-close-btn");
 const relationshipNote = document.getElementById("relationship-note");
 const relationshipBody = document.getElementById("relationship-body");
 
-// Topmost first: record views open over the avatar panel, which opens over connect.
-const modalLayers = [idCardModal, certificateModal, relationshipModal, avatarModal, connectModal];
+// Topmost first: record views open over the combined avatar/agent panel.
+const modalLayers = [idCardModal, certificateModal, relationshipModal, avatarModal];
 
 const designFields = new Set([
   hairStyleSelect, hairColorSelect, bodySelect, clothesSelect, glassesSelect, skinSelect, heightSelect,
 ]);
-
-const traitInputs = PERSONALITY_TRAITS.map(({ key }) => ({
-  key,
-  input: avatarForm.querySelector(`[data-trait="${key}"]`),
-  out: avatarForm.querySelector(`[data-trait-out="${key}"]`),
-}));
 
 // --- State ---
 function getStorage() {
@@ -94,15 +95,17 @@ function getStorage() {
 let store = loadStore(getStorage());
 let editing = null; // { id: string|null, provider: object|null, createdAt: string|null, relations: object|null }
 let draftDesign = defaultDesign();
+let draftInterests = [];
 let chosenProvider = null;
 const focusStack = [];
 let inerted = [];
 let switcherKey = null;
-let draftPersonality = clampPersonality();
+let preview = null;
+let previewReady = false;
+let previewFallback = false;
+const interestButtons = [];
 
 // --- Small helpers ---
-const round = (v) => Math.round(v * 10) / 10;
-const preset = (list, id) => list.find((item) => item.id === id) || list[0];
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -149,6 +152,7 @@ function showModal(layer, focusTarget, { keepFocus = false } = {}) {
 }
 
 function closeModal(layer, { restoreFocus = true, keepFocus = false } = {}) {
+  if (layer === avatarModal) stopPreview();
   layer.hidden = true;
   clearBackgroundInert();
   const target = keepFocus ? null : focusStack.pop();
@@ -190,147 +194,46 @@ function newAvatarId() {
   } while (true);
 }
 
-// --- SVG previews (layered shapes, no generated images) ---
-const LEG_H = { short: 34, medium: 44, tall: 54 };
-const TORSO_W = { slim: 48, average: 56, sturdy: 66 };
-const GROUND_Y = 238;
-const EYE_INK = "#2a2623";
+// --- 3D preview lifecycle (one renderer for the page, stopped when panel closes) ---
+function ensurePreview() {
+  if (previewReady) return;
+  previewReady = true;
+  preview = createAvatarPreview(avatar3dMount);
+  previewFallback = !preview;
+  avatar3dMount.hidden = previewFallback;
+  avatarFallback.hidden = !previewFallback;
+  avatarPreviewNote.hidden = !previewFallback;
+}
 
-function hairLayers(hairStyle, hairHex, hx, hy, hrx, hry) {
-  const cap = `<path d="M ${round(hx - hrx)} ${round(hy - hry * 0.12)} A ${round(hrx)} ${round(hry)} 0 0 1 ${round(hx + hrx)} ${round(hy - hry * 0.12)} Q ${round(hx + hrx * 0.6)} ${round(hy - hry * 0.4)} ${round(hx)} ${round(hy - hry * 0.36)} Q ${round(hx - hrx * 0.6)} ${round(hy - hry * 0.4)} ${round(hx - hrx)} ${round(hy - hry * 0.12)} Z" fill="${hairHex}"/>`;
-  let back = "";
-  let front = "";
-  if (hairStyle === "long" || hairStyle === "bob") {
-    const drop = hairStyle === "long" ? 1.6 : 1.35;
-    back = `<rect x="${round(hx - hrx * 1.06)}" y="${round(hy - hry * 0.25)}" width="${round(hrx * 2.12)}" height="${round(hry * drop)}" rx="${round(hrx * 0.45)}" fill="${hairHex}"/>`;
-  }
-  if (hairStyle === "bun") {
-    front = `<circle cx="${round(hx)}" cy="${round(hy - hry * 1.02)}" r="${round(hrx * 0.4)}" fill="${hairHex}"/>${cap}`;
-  } else if (hairStyle === "curly") {
-    const curls = [
-      [-0.72, -0.36, 0.3], [-0.34, -0.68, 0.33], [0.1, -0.82, 0.34],
-      [0.52, -0.62, 0.32], [0.82, -0.28, 0.28],
-    ];
-    front = curls.map(([dx, dy, r]) =>
-      `<circle cx="${round(hx + hrx * dx)}" cy="${round(hy + hry * dy)}" r="${round(hrx * r)}" fill="${hairHex}"/>`).join("") + cap;
-  } else if (hairStyle === "bald") {
-    front = "";
+function renderPreview() {
+  ensurePreview();
+  if (preview) {
+    preview.update(draftDesign);
   } else {
-    front = cap;
+    avatarFallback.innerHTML = createBlockyAvatarSvg(draftDesign, "adult") +
+      createBlockyAvatarSvg(draftDesign, "baby");
   }
-  return { back, front };
 }
 
-function glassesLayer(frame, cx, eyeY, eyeOff, lensR) {
-  if (frame === "none") return "";
-  const stroke = `stroke="${EYE_INK}" stroke-width="2" fill="rgba(255,255,255,0.2)"`;
-  const bridge = `<line x1="${round(cx - eyeOff + lensR)}" y1="${round(eyeY)}" x2="${round(cx + eyeOff - lensR)}" y2="${round(eyeY)}" stroke="${EYE_INK}" stroke-width="2" stroke-linecap="round"/>`;
-  const lens = (side) => {
-    const lx = cx + side * eyeOff;
-    if (frame === "round") {
-      return `<circle cx="${round(lx)}" cy="${round(eyeY)}" r="${round(lensR)}" ${stroke}/>`;
-    }
-    if (frame === "square") {
-      const w = lensR * 1.9;
-      const h = lensR * 1.6;
-      return `<rect x="${round(lx - w / 2)}" y="${round(eyeY - h / 2)}" width="${round(w)}" height="${round(h)}" rx="${round(lensR * 0.3)}" ${stroke}/>`;
-    }
-    return `<path d="M ${round(lx - lensR)} ${round(eyeY)} A ${round(lensR)} ${round(lensR)} 0 0 0 ${round(lx + lensR)} ${round(eyeY)} Z" ${stroke}/>`;
-  };
-  return lens(-1) + bridge + lens(1);
+function startPreview() {
+  renderPreview();
+  if (preview) preview.start();
 }
 
-function buildAvatarSvg(design, stage) {
-  const p = stage === "baby" ? BABY_PROPORTIONS : { headScale: 1, bodyScale: 1, eyeScale: 1, limbScale: 1 };
-  const skin = preset(SKIN_COLORS, design.skin);
-  const hairHex = preset(HAIR_COLORS, design.hairColor).hex;
-  const clothes = preset(CLOTHES, design.clothes);
-  const heightId = preset(HEIGHTS, design.height).id;
-  const bodyId = preset(BODY_TYPES, design.bodyType).id;
-  const hairStyle = preset(HAIR_STYLES, design.hairStyle).id;
-  const frame = preset(GLASSES, design.glasses).id;
-
-  const cx = 100;
-  const legH = LEG_H[heightId] * p.limbScale;
-  const torsoW = TORSO_W[bodyId] * p.bodyScale;
-  const torsoH = 62 * p.bodyScale;
-  const torsoBottom = GROUND_Y - legH;
-  const torsoTop = torsoBottom - torsoH;
-  const headRx = 32 * p.headScale;
-  const headRy = 33 * p.headScale;
-  const headCy = stage === "baby" ? torsoTop - headRy * 0.72 : torsoTop - headRy + 7;
-  const eyeY = headCy + 3;
-  const eyeOff = headRx * 0.42;
-  const eyeR = 2.7 * p.eyeScale;
-  const armW = Math.max(8, 12 * p.limbScale);
-  const armLen = 46 * p.limbScale;
-  const shoulderY = torsoTop + torsoH * 0.14;
-  const legW = torsoW * 0.26;
-  const legGap = 4;
-
-  const hair = hairLayers(hairStyle, hairHex, cx, headCy, headRx, headRy);
-
-  const shadow = `<ellipse cx="${cx}" cy="${GROUND_Y + 6}" rx="${round(torsoW * 0.95)}" ry="6" fill="rgba(29,32,29,0.12)"/>`;
-
-  const arms = [-1, 1].map((side) => {
-    const ax = side < 0 ? cx - torsoW / 2 - armW + 2 : cx + torsoW / 2 - 2;
-    return `<rect x="${round(ax)}" y="${round(shoulderY)}" width="${round(armW)}" height="${round(armLen)}" rx="${round(armW / 2)}" fill="${clothes.top}"/>` +
-      `<circle cx="${round(ax + armW / 2)}" cy="${round(shoulderY + armLen)}" r="${round(armW * 0.46)}" fill="${skin.hex}"/>`;
-  }).join("");
-
-  const legs = [-1, 1].map((side) => {
-    const lx = side < 0 ? cx - legGap / 2 - legW : cx + legGap / 2;
-    return `<rect x="${round(lx)}" y="${round(torsoBottom - 3)}" width="${round(legW)}" height="${round(legH + 3)}" rx="${round(legW * 0.35)}" fill="${clothes.pants}"/>` +
-      `<ellipse cx="${round(lx + legW / 2)}" cy="${GROUND_Y}" rx="${round(legW * 0.72)}" ry="5" fill="#3b3a36"/>`;
-  }).join("");
-
-  const torso = `<rect x="${round(cx - torsoW / 2)}" y="${round(torsoTop)}" width="${round(torsoW)}" height="${round(torsoH)}" rx="${round(torsoW * 0.26)}" fill="${clothes.top}"/>` +
-    `<ellipse cx="${cx}" cy="${round(torsoTop + 3)}" rx="${round(torsoW * 0.24)}" ry="${round(torsoH * 0.09)}" fill="${clothes.accent}"/>`;
-
-  const neck = `<rect x="${round(cx - torsoW * 0.13)}" y="${round(torsoTop - torsoH * 0.14)}" width="${round(torsoW * 0.26)}" height="${round(torsoH * 0.26)}" rx="3" fill="${skin.hex}"/>`;
-
-  const ears = [-1, 1].map((side) =>
-    `<ellipse cx="${round(cx + side * headRx * 0.97)}" cy="${round(headCy + headRy * 0.08)}" rx="${round(headRx * 0.17)}" ry="${round(headRy * 0.24)}" fill="${skin.hex}"/>`).join("");
-
-  const head = `<ellipse cx="${cx}" cy="${round(headCy)}" rx="${round(headRx)}" ry="${round(headRy)}" fill="${skin.hex}"/>`;
-
-  const eyes = [-1, 1].map((side) => {
-    const ex = cx + side * eyeOff;
-    return `<circle cx="${round(ex)}" cy="${round(eyeY)}" r="${round(eyeR)}" fill="${EYE_INK}"/>` +
-      `<circle cx="${round(ex - eyeR * 0.32)}" cy="${round(eyeY - eyeR * 0.32)}" r="${round(eyeR * 0.32)}" fill="#fff"/>`;
-  }).join("");
-
-  const browInk = hairStyle === "bald" ? "#4a3b30" : hairHex;
-  const brows = [-1, 1].map((side) => {
-    const bx = cx + side * eyeOff;
-    const by = eyeY - eyeR - 4;
-    return `<line x1="${round(bx - 4)}" y1="${round(by)}" x2="${round(bx + 4)}" y2="${round(by)}" stroke="${browInk}" stroke-width="2" stroke-linecap="round"/>`;
-  }).join("");
-
-  const nose = `<path d="M ${cx} ${round(headCy + headRy * 0.16)} q 3 ${round(headRy * 0.08)} 0 ${round(headRy * 0.15)}" fill="none" stroke="rgba(60,40,30,0.32)" stroke-width="1.6" stroke-linecap="round"/>`;
-  const smileW = stage === "baby" ? 4.5 : 5.5;
-  const mouth = `<path d="M ${round(cx - smileW)} ${round(headCy + headRy * 0.44)} Q ${cx} ${round(headCy + headRy * 0.56)} ${round(cx + smileW)} ${round(headCy + headRy * 0.44)}" fill="none" stroke="#8a4a3f" stroke-width="2" stroke-linecap="round"/>`;
-  const cheeks = stage === "baby"
-    ? [-1, 1].map((side) =>
-      `<circle cx="${round(cx + side * headRx * 0.56)}" cy="${round(headCy + headRy * 0.3)}" r="${round(headRx * 0.14)}" fill="#e58b7a" opacity="0.3"/>`).join("")
-    : "";
-
-  const glasses = glassesLayer(frame, cx, eyeY, eyeOff, headRx * 0.34);
-
-  return `<svg viewBox="0 0 200 260" role="img" aria-hidden="true" focusable="false">` +
-    shadow + hair.back + arms + legs + torso + neck + ears + head + hair.front +
-    cheeks + eyes + brows + nose + mouth + glasses +
-    `</svg>`;
+function stopPreview() {
+  if (preview) preview.stop();
 }
 
 // --- Avatar creator panel ---
-function renderPreviews() {
-  adultPreview.innerHTML = buildAvatarSvg(draftDesign, "adult");
-  babyPreview.innerHTML = buildAvatarSvg(draftDesign, "baby");
-}
-
-function renderTraitOutputs() {
-  for (const { input, out } of traitInputs) out.textContent = input.value;
+function renderInterests(limitReached = false) {
+  for (const btn of interestButtons) {
+    btn.setAttribute("aria-pressed", String(draftInterests.includes(btn.dataset.interestId)));
+  }
+  const count = draftInterests.length;
+  interestStatus.textContent = limitReached
+    ? `Limit reached: ${INTEREST_LIMIT} of ${INTEREST_LIMIT} chosen.`
+    : `${count} of ${INTEREST_LIMIT} chosen`;
+  interestStatus.classList.toggle("is-limit", limitReached);
 }
 
 function writeForm() {
@@ -342,10 +245,8 @@ function writeForm() {
   glassesSelect.value = draftDesign.glasses;
   skinSelect.value = draftDesign.skin;
   heightSelect.value = draftDesign.height;
-  const traits = clampPersonality(draftPersonality);
-  for (const { key, input } of traitInputs) input.value = String(traits[key]);
-  renderTraitOutputs();
-  renderPreviews();
+  renderInterests();
+  renderPreview();
 }
 
 function readFormDesign() {
@@ -361,12 +262,6 @@ function readFormDesign() {
   };
 }
 
-function readFormPersonality() {
-  const raw = {};
-  for (const { key, input } of traitInputs) raw[key] = Number(input.value);
-  return clampPersonality(raw);
-}
-
 function setAvatarError(message) {
   avatarError.textContent = message;
   avatarError.hidden = !message;
@@ -380,6 +275,23 @@ function placeCostNote(anchor, visible) {
 function setProviderLine(provider) {
   providerLine.hidden = !provider;
   providerLine.textContent = provider ? `Connected with ${providerLabel(provider.id)} (simulated). No real login.` : "";
+}
+
+function setPanelView(view) {
+  const isAvatar = view !== "connect";
+  avatarPanel.hidden = !isAvatar;
+  connectPanel.hidden = isAvatar;
+  panelAvatarBtn.classList.toggle("is-active", isAvatar);
+  panelConnectBtn.classList.toggle("is-active", !isAvatar);
+  panelAvatarBtn.setAttribute("aria-pressed", String(isAvatar));
+  panelConnectBtn.setAttribute("aria-pressed", String(!isAvatar));
+  avatarTitle.textContent = isAvatar
+    ? (editing && editing.id ? "Your avatar" : "Create your avatar")
+    : "Connect your agent";
+  avatarCard.scrollTop = 0;
+  if (avatarModal.hidden) return;
+  if (isAvatar) startPreview();
+  else stopPreview();
 }
 
 // Rebuild the chips only when the avatar set changes. When only the active id
@@ -420,8 +332,7 @@ function loadExistingIntoPanel(avatarId) {
     id: avatar.id, provider: avatar.provider, createdAt: avatar.createdAt, relations: avatar.relations || null,
   };
   draftDesign = { ...avatar.design };
-  draftPersonality = clampPersonality(avatar.personality);
-  avatarTitle.textContent = "Your avatar";
+  draftInterests = normalizeInterests(avatar.interests);
   avatarSaveBtn.textContent = "Save changes";
   placeCostNote(avatarSwitcher, false);
   setProviderLine(avatar.provider);
@@ -437,8 +348,7 @@ function openCreator({ avatarId = null, provider = null, name = "" } = {}, { kee
   } else {
     editing = { id: null, provider, createdAt: null, relations: null };
     draftDesign = { ...defaultDesign(), name };
-    draftPersonality = clampPersonality();
-    avatarTitle.textContent = "Create your avatar";
+    draftInterests = [];
     avatarSaveBtn.textContent = "Welcome the baby";
     placeCostNote(avatarSwitcher, store.avatars.length > 0);
     setProviderLine(provider);
@@ -447,7 +357,9 @@ function openCreator({ avatarId = null, provider = null, name = "" } = {}, { kee
     writeForm();
     setAvatarError("");
   }
-  showModal(avatarModal, nameInput, { keepFocus });
+  if (avatarModal.hidden) showModal(avatarModal, nameInput, { keepFocus });
+  else avatarCard.scrollTop = 0;
+  setPanelView("avatar");
 }
 
 function selectAvatar(avatarId) {
@@ -473,7 +385,7 @@ function saveFromCreator() {
     avatar = createAvatar({
       id: editing.id || newAvatarId(),
       design: checked.design,
-      personality: readFormPersonality(),
+      interests: draftInterests,
       provider: editing.provider,
       createdAt: editing.createdAt,
       relations: editing.relations,
@@ -516,12 +428,13 @@ function renderIdCard(avatar, card) {
   const main = el("div", "id-card-main");
   const portrait = el("div", "id-card-portrait");
   portrait.setAttribute("aria-hidden", "true");
-  portrait.innerHTML = buildAvatarSvg(avatar.design, avatar.stage === "baby" ? "baby" : "adult");
+  portrait.innerHTML = createBlockyAvatarSvg(avatar.design, avatar.stage === "baby" ? "baby" : "adult");
   main.append(portrait, factList([
     ["Name", card.name],
     ["Date of birth", card.dateOfBirth ? card.dateOfBirth.label : NOT_RECORDED],
     ["Provider", card.provider],
     ["Design", card.design],
+    ["Interests", card.interests],
     ["Issued in", card.issuedIn],
   ]));
   article.append(band, main, el("footer", "id-card-foot", `Record ${card.recordId}`));
@@ -623,7 +536,7 @@ function openRelationship() {
   showModal(relationshipModal, relationshipCloseBtn);
 }
 
-// --- Top-left buttons ---
+// --- Top-left combined button ---
 function renderTopbar() {
   const active = activeAvatar(store);
   if (active) {
@@ -631,14 +544,13 @@ function renderTopbar() {
     openBtn.setAttribute("aria-label", `Edit avatar ${active.design.name}`);
     newBtn.hidden = false;
   } else {
-    openBtn.textContent = "Create your avatar";
-    openBtn.setAttribute("aria-label", "Create your avatar");
+    openBtn.textContent = "Create avatar & connect agent";
+    openBtn.setAttribute("aria-label", "Create avatar and connect agent");
     newBtn.hidden = true;
   }
-  connectBtn.hidden = false;
 }
 
-// --- Connect flow (simulated sign-in) ---
+// --- Connect flow (simulated sign-in), second view of the same panel ---
 function setConnectError(message) {
   connectError.textContent = message;
   connectError.hidden = !message;
@@ -650,7 +562,7 @@ function resetProviderChoice() {
   providerStatus.textContent = "";
 }
 
-function openConnect() {
+function resetConnectFlow() {
   understandBox.checked = false;
   continueBtn.disabled = true;
   stepDisclaimer.hidden = false;
@@ -659,7 +571,13 @@ function openConnect() {
   connectNameInput.value = "";
   resetProviderChoice();
   setConnectError("");
-  showModal(connectModal, understandBox);
+}
+
+function openConnect() {
+  resetConnectFlow();
+  setPanelView("connect");
+  if (avatarModal.hidden) showModal(avatarModal, understandBox);
+  else understandBox.focus({ preventScroll: true });
 }
 
 function goToAccountStep() {
@@ -683,18 +601,12 @@ function continueFromAccountStep() {
   }
   const provider = { id: chosenProvider, simulated: true };
   const name = checked.design.name;
-  closeModal(connectModal, { restoreFocus: false, keepFocus: true });
+  resetConnectFlow();
   openCreator({ provider, name }, { keepFocus: true });
 }
 
 // --- Wiring ---
 function init() {
-  for (const { key, input } of traitInputs) {
-    const help = document.createElement("p");
-    help.className = "trait-help";
-    help.textContent = PERSONALITY_TRAITS.find((trait) => trait.key === key).help;
-    input.closest(".avatar-trait").appendChild(help);
-  }
   fillSelect(hairStyleSelect, HAIR_STYLES);
   fillSelect(hairColorSelect, HAIR_COLORS);
   fillSelect(bodySelect, BODY_TYPES);
@@ -702,6 +614,15 @@ function init() {
   fillSelect(glassesSelect, GLASSES);
   fillSelect(skinSelect, SKIN_COLORS);
   fillSelect(heightSelect, HEIGHTS);
+
+  for (const item of INTERESTS) {
+    const btn = el("button", "interest-btn", item.label);
+    btn.type = "button";
+    btn.dataset.interestId = item.id;
+    btn.setAttribute("aria-pressed", "false");
+    interestList.appendChild(btn);
+    interestButtons.push(btn);
+  }
 
   renderTopbar();
 
@@ -711,18 +632,26 @@ function init() {
     else openCreator();
   });
   newBtn.addEventListener("click", () => openCreator());
-  connectBtn.addEventListener("click", openConnect);
 
   avatarForm.addEventListener("input", (event) => {
+    if (!designFields.has(event.target)) return;
     draftDesign = readFormDesign();
-    draftPersonality = readFormPersonality();
-    if (designFields.has(event.target)) renderPreviews();
-    else if (event.target.dataset.trait) renderTraitOutputs();
+    renderPreview();
   });
   avatarForm.addEventListener("submit", (event) => {
     event.preventDefault();
     saveFromCreator();
   });
+  interestList.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-interest-id]");
+    if (!btn) return;
+    const result = toggleInterest(draftInterests, btn.dataset.interestId);
+    draftInterests = result.interests;
+    renderInterests(result.limitReached);
+  });
+  panelAvatarBtn.addEventListener("click", () => setPanelView("avatar"));
+  panelConnectBtn.addEventListener("click", openConnect);
+
   avatarCloseBtn.addEventListener("click", () => closeModal(avatarModal));
   avatarCancelBtn.addEventListener("click", () => closeModal(avatarModal));
 
@@ -742,7 +671,6 @@ function init() {
     continueBtn.disabled = !understandBox.checked;
   });
   continueBtn.addEventListener("click", goToAccountStep);
-  connectCloseBtn.addEventListener("click", () => closeModal(connectModal));
   connectBackBtn.addEventListener("click", () => {
     stepAccount.hidden = true;
     stepDisclaimer.hidden = false;

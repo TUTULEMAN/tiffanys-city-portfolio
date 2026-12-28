@@ -1,12 +1,10 @@
-// Tiffany's City - avatar and onboarding pure logic (pass 1A).
+// Tiffany's City - avatar and onboarding pure logic (pass 1A, updated 1B-2).
 // No DOM and no storage globals here so Node tests can import this file.
+import { normalizeInterests } from "./interests.js";
 
 export const AVATAR_NAME_MAX = 24;
 export const STORAGE_KEY = "tiffanys-city.avatars.v1";
 export const STORE_VERSION = 1;
-export const PERSONALITY_MIN = 0;
-export const PERSONALITY_MAX = 100;
-export const PERSONALITY_DEFAULT = 50;
 export const DEMO_PROVIDERS = Object.freeze(["github", "google"]);
 
 // Shape only: large head, small body, bigger eyes, short limbs.
@@ -68,14 +66,6 @@ export const HEIGHTS = Object.freeze([
   { id: "tall", label: "Tall" },
 ]);
 
-export const PERSONALITY_TRAITS = Object.freeze([
-  { key: "curiosity", label: "Curiosity", help: "How often the agent explores new places and asks new questions." },
-  { key: "caution", label: "Caution", help: "How carefully the agent checks risk before it acts." },
-  { key: "sociability", label: "Sociability", help: "How much the agent seeks neighbors and other agents." },
-  { key: "persistence", label: "Persistence", help: "How long the agent keeps trying when a task is hard." },
-  { key: "creativity", label: "Creativity", help: "How often the agent tries new ideas and new ways to solve things." },
-]);
-
 const DESIGN_FIELDS = Object.freeze([
   ["hairStyle", HAIR_STYLES, "hair style"],
   ["hairColor", HAIR_COLORS, "hair color"],
@@ -123,18 +113,6 @@ export function validateDesign(input) {
   return { ok: errors.length === 0, errors, design: errors.length === 0 ? design : null };
 }
 
-// Clamp each trait to 0..100 as an integer; bad values fall back to 50.
-export function clampPersonality(input) {
-  const source = isPlainObject(input) ? input : {};
-  const out = {};
-  for (const { key } of PERSONALITY_TRAITS) {
-    const raw = source[key];
-    const value = typeof raw === "number" && Number.isFinite(raw) ? raw : PERSONALITY_DEFAULT;
-    out[key] = Math.round(Math.min(PERSONALITY_MAX, Math.max(PERSONALITY_MIN, value)));
-  }
-  return out;
-}
-
 // Rule: every agent enters as a baby, and the baby is always derived from the
 // adult design. It is never edited or trusted from storage.
 export function deriveBaby(adultDesign) {
@@ -177,7 +155,7 @@ function normalizeRelations(raw, selfId) {
 }
 
 export function createAvatar({
-  id, design, personality, provider = null, now = Date.now(), createdAt = null, relations = null,
+  id, design, interests = [], provider = null, now = Date.now(), createdAt = null, relations = null,
 }) {
   if (typeof id !== "string" || id.trim() === "") throw new Error("Avatar id is required.");
   const checked = validateDesign(design);
@@ -190,7 +168,7 @@ export function createAvatar({
     design: checked.design,
     stage: "baby",
     baby: deriveBaby(checked.design),
-    personality: clampPersonality(personality),
+    interests: normalizeInterests(interests),
     provider: normalizeProvider(provider),
     createdAt: stamp,
     ...(cleanRelations ? { relations: cleanRelations } : {}),
@@ -198,7 +176,8 @@ export function createAvatar({
 }
 
 // Invalid rows return null so callers can drop them. The baby is re-derived on
-// read; older rows that stored a full "baby" copy load the same way.
+// read; older rows that stored a full "baby" copy load the same way, and older
+// rows with no interests or with removed slider values load with no picks.
 export function normalizeStoredAvatar(raw) {
   if (!isPlainObject(raw) || typeof raw.id !== "string" || raw.id.trim() === "") return null;
   const checked = validateDesign(raw.design);
@@ -216,7 +195,7 @@ export function normalizeStoredAvatar(raw) {
     design: checked.design,
     stage: "baby",
     baby: deriveBaby(checked.design),
-    personality: clampPersonality(raw.personality),
+    interests: normalizeInterests(raw.interests),
     provider,
     createdAt: typeof raw.createdAt === "string" ? raw.createdAt : "",
     ...(relations ? { relations } : {}),

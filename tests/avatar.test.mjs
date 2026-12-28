@@ -1,7 +1,7 @@
 import assert from "node:assert";
 import {
-  STORAGE_KEY, BABY_PROPORTIONS, PERSONALITY_TRAITS, defaultDesign, validateDesign,
-  clampPersonality, deriveBaby, createAvatar, normalizeStoredAvatar, normalizeProvider,
+  STORAGE_KEY, BABY_PROPORTIONS, defaultDesign, validateDesign,
+  deriveBaby, createAvatar, normalizeStoredAvatar, normalizeProvider,
   loadStore, saveStore, upsertAvatar, setActiveAvatar, activeAvatar, emptyStore,
 } from "../js/avatar.js";
 
@@ -15,9 +15,7 @@ function memoryStorage(initial = {}) {
 }
 
 const goodDesign = (over = {}) => ({ ...defaultDesign(), name: "Marina", ...over });
-const goodPersonality = {
-  curiosity: 70, caution: 40, sociability: 60, persistence: 80, creativity: 90,
-};
+const goodInterests = ["building", "care", "music"];
 
 // --- Avatar validation (fail closed) ---
 {
@@ -45,22 +43,6 @@ const goodPersonality = {
   delete missing.glasses;
   assert.equal(validateDesign(missing).ok, false, "missing field rejected");
   assert.equal(validateDesign(goodDesign()).design.password, undefined, "no password field is read");
-}
-
-// --- Personality clamping ---
-{
-  const clamped = clampPersonality({
-    curiosity: 150, caution: -20, sociability: 33.6, persistence: NaN, creativity: "high",
-  });
-  assert.deepEqual(clamped, { curiosity: 100, caution: 0, sociability: 34, persistence: 50, creativity: 50 });
-  assert.deepEqual(Object.keys(clamped), PERSONALITY_TRAITS.map((t) => t.key), "all five traits kept in order");
-  assert.deepEqual(clampPersonality(undefined), {
-    curiosity: 50, caution: 50, sociability: 50, persistence: 50, creativity: 50,
-  }, "missing personality fails closed to 50");
-  assert.deepEqual(clampPersonality({ curiosity: Infinity, caution: -Infinity }), {
-    curiosity: 50, caution: 50, sociability: 50, persistence: 50, creativity: 50,
-  }, "infinite values fail closed to 50");
-  assert.equal(clampPersonality({ curiosity: 77.4 }).curiosity, 77, "rounds to integer");
 }
 
 // --- Baby derivation rule ---
@@ -102,7 +84,7 @@ const goodPersonality = {
   const avatar = createAvatar({
     id: "av-1",
     design: goodDesign({ name: "  Marina ", stage: "adult" }),
-    personality: { curiosity: 200, caution: -5, sociability: 55, persistence: 60, creativity: 65 },
+    interests: ["music", "junk", "music", "art", "care", "trade", "building", "repair"],
     provider: { id: "github", simulated: true },
     now,
     password: "secret",
@@ -113,16 +95,23 @@ const goodPersonality = {
   assert.equal(avatar.design.stage, undefined, "raw stage is not carried into the design");
   assert.equal(avatar.design.name, "Marina");
   assert.deepEqual(avatar.baby, deriveBaby(avatar.design), "baby is derived from the adult");
-  assert.deepEqual(avatar.personality, { curiosity: 100, caution: 0, sociability: 55, persistence: 60, creativity: 65 });
+  assert.deepEqual(avatar.interests, ["music", "art", "care", "trade", "building", "repair"],
+    "interests are validated, deduplicated and capped at 6");
+  assert.equal("personality" in avatar, false, "personality is gone from the record");
   assert.deepEqual(avatar.provider, { id: "github", simulated: true });
   assert.equal(avatar.createdAt, new Date(now).toISOString());
   const text = JSON.stringify(avatar);
   assert.ok(!/password|token|secret/i.test(text), "passwords and tokens are never stored");
   assert.throws(() => createAvatar({ id: "", design: goodDesign() }), /id is required/);
   assert.throws(() => createAvatar({ id: "av-2", design: goodDesign({ name: "" }) }), /Name is required/);
-  const noProvider = createAvatar({ id: "av-3", design: goodDesign(), personality: goodPersonality });
+  const noProvider = createAvatar({ id: "av-3", design: goodDesign(), interests: goodInterests });
   assert.equal(noProvider.provider, null);
   assert.equal(noProvider.stage, "baby");
+  assert.deepEqual(noProvider.interests, goodInterests);
+  const noInterests = createAvatar({ id: "av-4", design: goodDesign() });
+  assert.deepEqual(noInterests.interests, [], "missing interests give an empty list");
+  const badInterests = createAvatar({ id: "av-5", design: goodDesign(), interests: "music" });
+  assert.deepEqual(badInterests.interests, [], "non-array interests fail closed to no picks");
 }
 
 // --- Stored avatar normalization ---
@@ -132,14 +121,19 @@ const goodPersonality = {
     stage: "adult",
     design: goodDesign({ name: "Marina", skin: "espresso" }),
     baby: { stage: "adult" },
+    interests: ["music", "constructor", "music", "art"],
     personality: { curiosity: 101 },
   };
   const clean = normalizeStoredAvatar(raw);
   assert.equal(clean.stage, "baby", "stored adult stage is forced back to baby");
   assert.equal(clean.baby.stage, "baby");
   assert.deepEqual(clean.baby.proportions, BABY_PROPORTIONS, "baby is re-derived, not trusted");
-  assert.equal(clean.personality.curiosity, 100);
-  assert.equal(clean.personality.caution, 50);
+  assert.deepEqual(clean.interests, ["music", "art"], "stored interests are validated on read");
+  assert.equal("personality" in clean, false, "old personality values are dropped on read");
+  const noPicks = normalizeStoredAvatar({ id: "av-2", design: goodDesign() });
+  assert.deepEqual(noPicks.interests, [], "old record with no interests loads with no picks");
+  const hostilePicks = normalizeStoredAvatar({ id: "av-3", design: goodDesign(), interests: { music: true } });
+  assert.deepEqual(hostilePicks.interests, [], "non-array stored interests fail closed");
   assert.equal(normalizeStoredAvatar(null), null);
   assert.equal(normalizeStoredAvatar({ id: "", design: goodDesign() }), null);
   assert.equal(normalizeStoredAvatar({ id: "av-1", design: goodDesign({ skin: "green" }) }), null, "bad design dropped");
@@ -153,7 +147,7 @@ const goodPersonality = {
   const avatar = createAvatar({
     id: "av-1",
     design: goodDesign({ name: "Marina", clothes: "clay-tunic" }),
-    personality: goodPersonality,
+    interests: goodInterests,
     provider: { id: "google", simulated: true },
     now: Date.UTC(2026, 11, 28),
   });
@@ -163,12 +157,12 @@ const goodPersonality = {
   const reloaded = loadStore(storage);
   assert.deepEqual(reloaded, store, "store survives a round trip");
   assert.equal(reloaded.avatars[0].baby.stage, "baby");
-  assert.deepEqual(reloaded.avatars[0].personality, goodPersonality);
+  assert.deepEqual(reloaded.avatars[0].interests, goodInterests, "interests survive a round trip");
 
   const second = createAvatar({
     id: "av-2",
     design: goodDesign({ name: "Pico", hairStyle: "curly", skin: "porcelain" }),
-    personality: { curiosity: 10, caution: 20, sociability: 30, persistence: 40, creativity: 50 },
+    interests: ["sailing"],
     now: Date.UTC(2026, 11, 29),
   });
   store = upsertAvatar(store, second);
@@ -180,7 +174,7 @@ const goodPersonality = {
   const renamed = createAvatar({
     id: "av-1",
     design: { ...avatar.design, name: "Marina B" },
-    personality: goodPersonality,
+    interests: goodInterests,
     provider: avatar.provider,
     createdAt: avatar.createdAt,
   });
@@ -202,7 +196,7 @@ const goodPersonality = {
   assert.deepEqual(loadStore(null), emptyStore(), "missing storage fails closed");
   assert.equal(saveStore(null, emptyStore()), false);
 
-  const good = createAvatar({ id: "av-1", design: goodDesign(), personality: goodPersonality });
+  const good = createAvatar({ id: "av-1", design: goodDesign(), interests: goodInterests });
   const hostile = JSON.stringify({
     version: 1,
     activeId: "missing",
@@ -210,13 +204,17 @@ const goodPersonality = {
       null,
       "junk",
       { id: "av-bad", design: goodDesign({ hairStyle: "mohawk" }) },
-      { id: "av-1", stage: "adult", design: goodDesign({ name: "Marina" }), personality: goodPersonality },
+      { id: "av-1", stage: "adult", design: goodDesign({ name: "Marina" }),
+        personality: { curiosity: 70, caution: 40, sociability: 60, persistence: 80, creativity: 90 },
+        interests: ["junk", "music", "music", 5] },
       { ...good, id: "av-1", design: goodDesign({ name: "Duplicate" }) },
     ],
   });
   const loaded = loadStore(memoryStorage({ [STORAGE_KEY]: hostile }));
   assert.equal(loaded.avatars.length, 1, "invalid rows and duplicates dropped");
   assert.equal(loaded.avatars[0].design.name, "Marina", "first valid row kept");
+  assert.deepEqual(loaded.avatars[0].interests, ["music"], "stored interests are cleaned on read");
+  assert.equal("personality" in loaded.avatars[0], false, "old personality is ignored");
   assert.equal(loaded.avatars[0].stage, "baby");
   assert.equal(loaded.activeId, "av-1", "missing activeId falls back to first avatar");
 
@@ -232,7 +230,7 @@ const goodPersonality = {
   const avatar = createAvatar({
     id: "av-1",
     design: goodDesign({ name: "Marina", skin: "espresso", hairStyle: "bun" }),
-    personality: goodPersonality,
+    interests: goodInterests,
     now: Date.UTC(2026, 11, 28),
   });
   saveStore(storage, upsertAvatar(emptyStore(), avatar));
@@ -254,14 +252,16 @@ const goodPersonality = {
     stage: "adult",
     design: oldDesign,
     baby: deriveBaby(oldDesign),
-    personality: goodPersonality,
+    personality: { curiosity: 70, caution: 40, sociability: 60, persistence: 80, creativity: 90 },
     provider: null,
     createdAt: "2025-01-01T00:00:00.000Z",
   };
   const old = loadStore(memoryStorage({ [STORAGE_KEY]: JSON.stringify({ version: 1, activeId: "av-old", avatars: [oldRow] }) }));
-  assert.equal(old.avatars.length, 1, "older full-baby record still loads");
+  assert.equal(old.avatars.length, 1, "older full-baby record for an adult still loads");
   assert.equal(old.avatars[0].stage, "baby");
   assert.deepEqual(old.avatars[0].baby, deriveBaby(oldDesign), "older row baby is normalized");
+  assert.deepEqual(old.avatars[0].interests, [], "old record with no interests loads with no picks");
+  assert.equal("personality" in old.avatars[0], false, "old personality is ignored, no migration error");
 
   // Older row with hostile baby values: stored baby is ignored and re-derived.
   const hostileRow = { ...oldRow, id: "av-old2", baby: { stage: "adult", skin: "green", proportions: { headScale: 1 } } };

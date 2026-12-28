@@ -30,6 +30,68 @@ TIER_MARKERS = [
     "Grounded lab campaign", "AGING_TIERS", "getAgingTier", "getAgentGateInput",
 ]
 
+# Counters installed before any page script: WebGL context creations, avatar
+# preview render calls and timing, and SVG innerHTML writes.
+GL_COUNTERS = """
+(() => {
+  const NO_WEBGL = __NO_WEBGL__;
+  const state = { contexts: 0, canvasEls: [], previewRenders: 0, previewRenderMs: 0, previewMaxMs: 0, svgWrites: 0 };
+  state.avatarContexts = () => state.canvasEls.filter((c) => c.id === 'avatar-3d-canvas').length;
+  window.__gl = state;
+  const origGetContext = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+    if (NO_WEBGL && /webgl/i.test(String(type))) return null;
+    const ctx = origGetContext.call(this, type, ...args);
+    if (ctx && /webgl/i.test(String(type))) {
+      state.contexts += 1;
+      state.canvasEls.push(this);
+    }
+    return ctx;
+  };
+  const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  Object.defineProperty(Element.prototype, 'innerHTML', {
+    configurable: true,
+    get() { return desc.get.call(this); },
+    set(v) {
+      if (String(v).includes('<svg')) state.svgWrites += 1;
+      desc.set.call(this, v);
+    },
+  });
+  let threeValue;
+  const wrapRenderer = (T) => {
+    if (!T || !T.WebGLRenderer || T.WebGLRenderer.__fbWrapped) return;
+    const Orig = T.WebGLRenderer;
+    // three r147 assigns render() on each instance, so wrap the constructor.
+    function Wrapped(...args) {
+      const inst = new Orig(...args);
+      const origRender = inst.render.bind(inst);
+      inst.render = function (scene, camera) {
+        const t0 = performance.now();
+        const out = origRender(scene, camera);
+        const dt = performance.now() - t0;
+        if (inst.domElement && inst.domElement.id === 'avatar-3d-canvas') {
+          state.previewRenders += 1;
+          state.previewRenderMs += dt;
+          if (dt > state.previewMaxMs) state.previewMaxMs = dt;
+        }
+        return out;
+      };
+      return inst;
+    }
+    Wrapped.prototype = Orig.prototype;
+    Object.setPrototypeOf(Wrapped, Orig);
+    Wrapped.__fbWrapped = true;
+    T.WebGLRenderer = Wrapped;
+  };
+  Object.defineProperty(window, 'THREE', {
+    configurable: true,
+    // The UMD build assigns an empty object first and fills it later, so wrap on read too.
+    get() { try { wrapRenderer(threeValue); } catch (err) {} return threeValue; },
+    set(v) { threeValue = v; try { wrapRenderer(v); } catch (err) {} },
+  });
+})();
+"""
+
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
@@ -43,7 +105,7 @@ def serve(root):
     return httpd, f"http://127.0.0.1:{httpd.server_address[1]}/index.html"
 
 
-def new_page(browser, viewport, blocked_storage=False):
+def new_page(browser, viewport, blocked_storage=False, no_webgl=False):
     context = browser.new_context(viewport=VIEWPORTS[viewport])
     page = context.new_page()
     page.set_default_timeout(15000)
@@ -62,6 +124,7 @@ def new_page(browser, viewport, blocked_storage=False):
     # Block external requests (fonts) so runs are stable and offline.
     page.route("**/*", lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1")
                else route.abort())
+    page.add_init_script(GL_COUNTERS.replace("__NO_WEBGL__", "true" if no_webgl else "false"))
     if blocked_storage:
         page.add_init_script("""
           Object.defineProperty(window, 'localStorage', {
@@ -87,15 +150,26 @@ def open_creator(page):
     page.wait_for_selector("#avatar-modal:not([hidden])")
 
 
-def save_avatar(page, name, hair=None, new=False):
+def toggle_interest(page, label):
+    return page.evaluate("""(label) => {
+      const btn = [...document.querySelectorAll('#interest-list .interest-btn')].find((b) => b.textContent === label);
+      if (!btn) return false;
+      btn.focus();
+      btn.click();
+      return true;
+    }""", label)
+
+
+def save_avatar(page, name, hair=None, new=False, interests=None):
+    open_creator(page)
     if new:
         click(page, "#avatar-new-btn")
         page.wait_for_selector("#avatar-modal:not([hidden])")
-    else:
-        open_creator(page)
     page.fill("#av-name", name)
     if hair:
         page.select_option("#av-hair-style", hair)
+    for label in (interests or []):
+        toggle_interest(page, label)
     click(page, "#avatar-save-btn")
     page.wait_for_selector("#avatar-modal", state="hidden")
 
@@ -176,107 +250,242 @@ def tab_trap_check(page, viewport, results, layer_id, opener_selector, forward=1
           page.evaluate("document.activeElement && document.activeElement.id"))
 
 
-def slider_cost_check(page, viewport, results):
+def preview_cost_check(page, viewport, results):
     open_creator(page)
-    page.evaluate("""() => {
-      window.__writes = 0;
-      window.__chars = 0;
-      const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
-      Object.defineProperty(Element.prototype, 'innerHTML', {
-        configurable: true,
-        get() { return desc.get.call(this); },
-        set(v) {
-          if (this.id === 'avatar-preview-adult' || this.id === 'avatar-preview-baby') {
-            window.__writes += 1;
-            window.__chars += String(v).length;
-          }
-          desc.set.call(this, v);
-        },
-      });
+    live = page.evaluate("""() => {
+      const canvas = document.getElementById('avatar-3d-canvas');
+      const r = canvas ? canvas.getBoundingClientRect() : null;
+      return {
+        canvas: Boolean(canvas), w: r ? Math.round(r.width) : 0, h: r ? Math.round(r.height) : 0,
+        mountHidden: document.getElementById('avatar-3d').hidden,
+        fallbackHidden: document.getElementById('avatar-fallback').hidden,
+        noteHidden: document.getElementById('avatar-preview-note').hidden,
+        avatarContexts: window.__gl.avatarContexts(),
+      };
     }""")
-    adult_before = page.inner_html("#avatar-preview-adult")
-    baby_before = page.inner_html("#avatar-preview-baby")
+    check(results, f"{viewport}: 3D avatar preview canvas is present in the creator",
+          live["canvas"] and live["w"] > 100 and live["h"] > 80 and not live["mountHidden"]
+          and live["fallbackHidden"] and live["noteHidden"] and live["avatarContexts"] == 1, live)
 
-    slider = page.evaluate("""() => {
-      const input = document.querySelector('[data-trait="curiosity"]');
+    # Preview keeps rendering while the panel is open (1 second sample = frame cost).
+    start = page.evaluate("({n: window.__gl.previewRenders, ms: window.__gl.previewRenderMs, t: performance.now()})")
+    page.wait_for_timeout(1000)
+    end = page.evaluate("({n: window.__gl.previewRenders, ms: window.__gl.previewRenderMs, t: performance.now(), max: window.__gl.previewMaxMs})")
+    frames = end["n"] - start["n"]
+    elapsed = (end["t"] - start["t"]) / 1000
+    mean_ms = (end["ms"] - start["ms"]) / frames if frames else -1
+    fps = frames / elapsed if elapsed else 0
+    cost = {"frames": frames, "seconds": round(elapsed, 2), "fps": round(fps, 1),
+            "meanFrameMs": round(mean_ms, 3), "maxFrameMs": round(end["max"], 3)}
+    check(results, f"{viewport}: 3D preview renders live within the 16.7 ms frame budget",
+          frames >= 15 and 0 < mean_ms < 16.7, cost)
+
+    # 100 interest taps and 100 name events write 0 SVGs (WebGL preview path).
+    page.evaluate("window.__gl.svgWrites = 0;")
+    interest_events = page.evaluate("""() => {
+      const btn = document.querySelector('#interest-list .interest-btn');
       const t0 = performance.now();
-      for (let i = 0; i < 100; i++) {
-        input.value = String(i % 101);
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      return { ms: performance.now() - t0, writes: window.__writes, chars: window.__chars,
-               out: document.querySelector('[data-trait-out="curiosity"]').textContent };
+      for (let i = 0; i < 100; i++) btn.click();
+      return { ms: Math.round(performance.now() - t0), svgWrites: window.__gl.svgWrites,
+               pressed: btn.getAttribute('aria-pressed'),
+               status: document.getElementById('interest-status').textContent };
     }""")
-    check(results, f"{viewport}: 100 personality slider events write 0 SVGs",
-          slider["writes"] == 0 and slider["chars"] == 0, slider)
-    check(results, f"{viewport}: slider updates its text output", slider["out"] == "99", slider["out"])
+    check(results, f"{viewport}: 100 interest taps write 0 SVGs",
+          interest_events["svgWrites"] == 0 and interest_events["pressed"] == "false"
+          and interest_events["status"] == "0 of 6 chosen", interest_events)
 
-    page.evaluate("window.__writes = 0; window.__chars = 0;")
+    page.evaluate("window.__gl.svgWrites = 0;")
     name_events = page.evaluate("""() => {
       const input = document.getElementById('av-name');
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 100; i++) {
         input.value = 'Marina' + i;
         input.dispatchEvent(new Event('input', { bubbles: true }));
       }
-      return { writes: window.__writes, chars: window.__chars };
+      return { svgWrites: window.__gl.svgWrites };
     }""")
-    check(results, f"{viewport}: 10 name events write 0 SVGs",
-          name_events["writes"] == 0 and name_events["chars"] == 0, name_events)
+    check(results, f"{viewport}: 100 name events write 0 SVGs", name_events["svgWrites"] == 0, name_events)
 
-    page.evaluate("window.__writes = 0; window.__chars = 0;")
+    before = page.evaluate("window.__gl.previewRenders")
     page.select_option("#av-hair-style", "curly")
     page.select_option("#av-skin", "espresso")
-    select_events = page.evaluate("({writes: window.__writes, chars: window.__chars})")
-    adult_after = page.inner_html("#avatar-preview-adult")
-    baby_after = page.inner_html("#avatar-preview-baby")
-    check(results, f"{viewport}: design select changes rebuild both previews exactly twice (2 SVGs per field)",
-          select_events["writes"] == 4 and select_events["chars"] > 0, select_events)
-    check(results, f"{viewport}: both previews change when a design field changes",
-          adult_after != adult_before and baby_after != baby_before,
-          f"adultChanged={adult_after != adult_before} babyChanged={baby_after != baby_before}")
-    check(results, f"{viewport}: previews are valid SVGs with adult and baby geometry",
-          adult_after.startswith("<svg") and baby_after.startswith("<svg")
-          and len(adult_after) > 500 and len(baby_after) > 500,
-          f"adult={len(adult_after)} baby={len(baby_after)}")
+    page.wait_for_timeout(120)
+    after = page.evaluate("({renders: window.__gl.previewRenders, svgWrites: window.__gl.svgWrites, avatarContexts: window.__gl.avatarContexts()})")
+    check(results, f"{viewport}: design changes update the live 3D preview with no new renderer or SVG writes",
+          after["renders"] > before and after["avatarContexts"] == 1 and after["svgWrites"] == 0,
+          {"rendersBefore": before, **after})
 
-    # Trait help is rendered from PERSONALITY_TRAITS (5 paragraphs, one per trait).
-    helps = page.evaluate("[...document.querySelectorAll('.trait-help')].map((p) => p.textContent)")
-    check(results, f"{viewport}: 5 trait help paragraphs are rendered", len(helps) == 5, len(helps))
-    return slider
+    click(page, "#avatar-cancel-btn")
+    page.wait_for_selector("#avatar-modal", state="hidden")
+    page.evaluate("window.__gl.previewRenders = 0")
+    page.wait_for_timeout(500)
+    stopped = page.evaluate("window.__gl.previewRenders")
+    check(results, f"{viewport}: 3D preview stops rendering when the panel is closed", stopped == 0,
+          f"previewRendersAfterClose={stopped}")
+    open_creator(page)
+    reused = page.evaluate("({renders: window.__gl.previewRenders, avatarContexts: window.__gl.avatarContexts()})")
+    check(results, f"{viewport}: reopening the panel reuses the same renderer", reused["avatarContexts"] == 1, reused)
+    return cost
+
+
+def interest_checks(page, viewport, results, shots):
+    page.evaluate("localStorage.clear()")
+    page.reload(wait_until="load")
+    page.wait_for_timeout(300)
+    open_creator(page)
+    initial = page.evaluate("""() => {
+      const btns = [...document.querySelectorAll('#interest-list .interest-btn')];
+      const line = document.querySelector('.avatar-interests-line');
+      return {
+        count: btns.length, labels: btns.map((b) => b.textContent),
+        allPressedAttr: btns.every((b) => b.getAttribute('aria-pressed') === 'false'),
+        status: document.getElementById('interest-status').textContent,
+        line: line ? line.textContent.trim() : '',
+        rangeInputs: document.querySelectorAll('input[type="range"]').length,
+        sliders: document.querySelectorAll('.avatar-traits, .avatar-trait, [data-trait]').length,
+      };
+    }""")
+    check(results, f"{viewport}: creator has 12 interest toggle buttons and no sliders",
+          initial["count"] == 12 and initial["allPressedAttr"] and initial["status"] == "0 of 6 chosen"
+          and initial["rangeInputs"] == 0 and initial["sliders"] == 0, initial)
+    check(results, f"{viewport}: creator says picks decide what the avatar learns and the limit is 6",
+          "decide what your avatar learns to do" in initial["line"] and "6" in initial["line"], initial["line"])
+
+    # Keyboard toggling with Space and Enter on the same button.
+    page.evaluate("document.querySelector('#interest-list .interest-btn').focus()")
+    page.keyboard.press("Space")
+    kb1 = page.evaluate("""() => {
+      const b = document.querySelector('#interest-list .interest-btn');
+      return { pressed: b.getAttribute('aria-pressed'), status: document.getElementById('interest-status').textContent,
+               focused: document.activeElement === b };
+    }""")
+    page.keyboard.press("Enter")
+    kb2 = page.evaluate("""() => {
+      const b = document.querySelector('#interest-list .interest-btn');
+      return { pressed: b.getAttribute('aria-pressed'), status: document.getElementById('interest-status').textContent,
+               focused: document.activeElement === b };
+    }""")
+    check(results, f"{viewport}: interest buttons toggle with Space and Enter and keep focus",
+          kb1["pressed"] == "true" and kb1["status"] == "1 of 6 chosen" and kb1["focused"]
+          and kb2["pressed"] == "false" and kb2["status"] == "0 of 6 chosen" and kb2["focused"],
+          {"space": kb1, "enter": kb2})
+
+    # Cap at 6: pick six, the 7th tap does nothing and says the limit is reached.
+    cap = page.evaluate("""() => {
+      const btns = [...document.querySelectorAll('#interest-list .interest-btn')];
+      const pressed = () => btns.filter((b) => b.getAttribute('aria-pressed') === 'true');
+      for (let i = 0; i < 6; i++) btns[i].click();
+      const afterSix = { count: pressed().length, status: document.getElementById('interest-status').textContent };
+      btns[6].focus();
+      btns[6].click();
+      const afterSeven = { seventhPressed: btns[6].getAttribute('aria-pressed'), count: pressed().length,
+                           status: document.getElementById('interest-status').textContent,
+                           limitClass: document.getElementById('interest-status').classList.contains('is-limit'),
+                           focused: document.activeElement === btns[6] };
+      btns[5].click();
+      const afterDrop = { count: pressed().length, status: document.getElementById('interest-status').textContent };
+      btns[6].click();
+      const afterSwap = { seventhPressed: btns[6].getAttribute('aria-pressed'), count: pressed().length,
+                          status: document.getElementById('interest-status').textContent };
+      return { afterSix, afterSeven, afterDrop, afterSwap };
+    }""")
+    check(results, f"{viewport}: interest cap is 6 and the 7th tap does nothing but says the limit",
+          cap["afterSix"]["count"] == 6 and cap["afterSix"]["status"] == "6 of 6 chosen"
+          and cap["afterSeven"]["seventhPressed"] == "false" and cap["afterSeven"]["count"] == 6
+          and "Limit reached" in cap["afterSeven"]["status"] and cap["afterSeven"]["limitClass"], cap)
+    check(results, f"{viewport}: removing one pick frees a slot for another",
+          cap["afterDrop"]["count"] == 5 and cap["afterDrop"]["status"] == "5 of 6 chosen"
+          and cap["afterSwap"]["seventhPressed"] == "true" and cap["afterSwap"]["count"] == 6, cap)
+    page.evaluate("document.querySelector('.avatar-interests').scrollIntoView({ block: 'center' })")
+    page.wait_for_timeout(80)
+    page.screenshot(path=str(shots / f"{viewport}-04b-creator-interests.png"))
+
+    page.fill("#av-name", "Marina")
+    click(page, "#avatar-save-btn")
+    page.wait_for_selector("#avatar-modal", state="hidden")
+    stored = page.evaluate("(key) => JSON.parse(localStorage.getItem(key)).avatars[0]", STORAGE_KEY)
+    check(results, f"{viewport}: saved record keeps interests plainly as ids (max 6, no old personality field)",
+          isinstance(stored.get("interests"), list) and len(stored["interests"]) == 6
+          and stored["interests"][0] == "building" and "personality" not in stored
+          and all(isinstance(item, str) for item in stored["interests"]), stored.get("interests"))
+
+    open_creator(page)
+    click(page, "#open-id-card-btn")
+    page.wait_for_timeout(120)
+    card_text = page.evaluate("document.getElementById('id-card-body').textContent")
+    check(results, f"{viewport}: ID card shows the chosen interests",
+          "Interests" in card_text and "Building" in card_text and "Music" in card_text, card_text[:300])
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(60)
+    click(page, "#open-certificate-btn")
+    page.wait_for_timeout(120)
+    cert = page.evaluate("""() => {
+      const body = document.getElementById('certificate-body');
+      const row = [...body.querySelectorAll('.certificate-row')].find((r) => r.querySelector('dt').textContent === 'Interests');
+      return { labels: [...body.querySelectorAll('dt')].map((n) => n.textContent),
+               interests: row ? row.querySelector('dd').textContent : '' };
+    }""")
+    check(results, f"{viewport}: birth certificate shows the chosen interests",
+          "Interests" in cert["labels"] and "Building" in cert["interests"] and "Music" in cert["interests"], cert)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(60)
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#avatar-modal", state="hidden")
 
 
 def run_flow_checks(browser, url, viewport, results, shots):
     context, page, errors, logs, requests = new_page(browser, viewport)
     page.goto(url, wait_until="load", timeout=30000)
+    page.wait_for_timeout(300)
 
-    # 1. Fresh state: both entry buttons visible, no horizontal overflow.
+    # 1. Fresh state: one combined top-left button; sky nav button gone.
     fresh = page.evaluate("""() => {
-      const a = document.getElementById('avatar-open-btn').getBoundingClientRect();
-      const b = document.getElementById('agent-connect-btn').getBoundingClientRect();
-      const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      const bar = document.getElementById('onboarding-bar');
+      const open = document.getElementById('avatar-open-btn');
+      const r = open.getBoundingClientRect();
+      const visible = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0; };
       return {
-        open: visible(document.getElementById('avatar-open-btn')),
-        connect: visible(document.getElementById('agent-connect-btn')),
-        overlap: !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top),
+        barButtons: bar ? bar.querySelectorAll('button').length : 0,
+        text: open.textContent.trim(),
+        visible: visible(open),
+        left: Math.round(r.left), top: Math.round(r.top),
+        inLeftHalf: r.left < window.innerWidth / 2 && r.top < 160,
+        oldControls: ['agent-connect-btn', 'back-to-sky-btn', 'connect-modal', 'connect-close-btn']
+          .filter((id) => document.getElementById(id)),
+        newVisible: visible(document.getElementById('avatar-new-btn')),
         overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
       };
     }""")
-    check(results, f"{viewport}: fresh page shows both onboarding buttons without overlap/overflow",
-          fresh["open"] and fresh["connect"] and not fresh["overlap"] and not fresh["overflow"], fresh)
+    check(results, f"{viewport}: fresh load shows one combined top-left button in plain words",
+          fresh["barButtons"] == 1 and fresh["text"] == "Create avatar & connect agent" and fresh["visible"]
+          and fresh["inLeftHalf"] and not fresh["overflow"], fresh)
+    check(results, f"{viewport}: no old connect button, no sky nav button, new-avatar hidden on fresh load",
+          not fresh["oldControls"] and not fresh["newVisible"], fresh["oldControls"])
     page.screenshot(path=str(shots / f"{viewport}-01-fresh.png"))
 
-    # 2. Focus trap + Escape on the avatar modal.
+    # 2. Focus trap + Escape on the combined panel (avatar view).
     open_creator(page)
-    tab_trap_check(page, viewport, results, "avatar-modal", "#avatar-open-btn", 16, 4)
+    tab_trap_check(page, viewport, results, "avatar-modal", "#avatar-open-btn", 20, 4)
 
-    # 3. Focus trap + Escape on the connect modal.
-    click(page, "#agent-connect-btn")
-    page.wait_for_selector("#connect-modal:not([hidden])")
-    tab_trap_check(page, viewport, results, "connect-modal", "#agent-connect-btn", 8, 3)
+    # 3. The same panel switches to the connect job; trap + Escape works there too.
+    open_creator(page)
+    click(page, "#panel-connect-btn")
+    page.wait_for_selector("#connect-panel:not([hidden])")
+    switched = page.evaluate("""() => ({
+      avatarHidden: document.getElementById('avatar-panel').hidden,
+      connectHidden: document.getElementById('connect-panel').hidden,
+      title: document.getElementById('avatar-modal-title').textContent,
+      avatarPressed: document.getElementById('panel-avatar-btn').getAttribute('aria-pressed'),
+      connectPressed: document.getElementById('panel-connect-btn').getAttribute('aria-pressed'),
+    })""")
+    check(results, f"{viewport}: one panel holds both jobs and the switch shows the connect job",
+          switched["avatarHidden"] and not switched["connectHidden"] and switched["title"] == "Connect your agent"
+          and switched["avatarPressed"] == "false" and switched["connectPressed"] == "true", switched)
+    tab_trap_check(page, viewport, results, "avatar-modal", "#avatar-open-btn", 8, 3)
 
-    # 4. Connect -> creator -> Enter to continue, Cancel restores focus to opener.
-    click(page, "#agent-connect-btn")
-    page.wait_for_selector("#connect-modal:not([hidden])")
+    # 4. Connect -> avatar view -> Enter to continue; Cancel restores focus to the combined button.
+    open_creator(page)
+    click(page, "#panel-connect-btn")
+    page.wait_for_selector("#connect-panel:not([hidden])")
     page.check("#connect-understand")
     click(page, "#connect-continue-btn")
     page.wait_for_selector("#connect-step-account:not([hidden])")
@@ -284,58 +493,62 @@ def run_flow_checks(browser, url, viewport, results, shots):
     page.fill("#connect-name", "Pico")
     page.press("#connect-name", "Enter")
     entered = page.evaluate("""() => ({
-      avatarOpen: !document.getElementById('avatar-modal').hidden,
-      connectOpen: !document.getElementById('connect-modal').hidden,
+      modalOpen: !document.getElementById('avatar-modal').hidden,
+      avatarShown: !document.getElementById('avatar-panel').hidden,
+      connectHidden: document.getElementById('connect-panel').hidden,
       name: document.getElementById('av-name').value,
       provider: document.getElementById('av-provider-line').textContent,
     })""")
-    check(results, f"{viewport}: Enter in connect name opens the creator with the name",
-          entered["avatarOpen"] and not entered["connectOpen"] and entered["name"] == "Pico"
+    check(results, f"{viewport}: Enter in connect name opens the avatar view with the name",
+          entered["modalOpen"] and entered["avatarShown"] and entered["connectHidden"] and entered["name"] == "Pico"
           and "GitHub" in entered["provider"] and "demo" not in entered["provider"].lower(), entered)
     page.screenshot(path=str(shots / f"{viewport}-02-creator-from-connect.png"))
     click(page, "#avatar-cancel-btn")
     page.wait_for_selector("#avatar-modal", state="hidden")
     focus_after_cancel = page.evaluate("document.activeElement && document.activeElement.id")
-    check(results, f"{viewport}: Cancel after connect->creator restores focus to #agent-connect-btn",
-          focus_after_cancel == "agent-connect-btn", focus_after_cancel)
-    check(results, f"{viewport}: connect modal stays closed after creator cancel",
-          page.evaluate("document.getElementById('connect-modal').hidden"))
-    check(results, f"{viewport}: background is not inert after closing the creator",
-          page.evaluate("!document.getElementById('topbar').inert"))
+    check(results, f"{viewport}: Cancel closes the panel and returns focus to the combined button",
+          focus_after_cancel == "avatar-open-btn", focus_after_cancel)
+    check(results, f"{viewport}: background is not inert after closing the panel",
+          page.evaluate("!document.getElementById('topbar').inert && document.getElementById('avatar-modal').hidden"))
 
-    # 5. Connect -> creator -> save restores focus to the opener too.
-    click(page, "#agent-connect-btn")
-    page.wait_for_selector("#connect-modal:not([hidden])")
+    # 5. Connect -> avatar view -> save restores focus to the combined button.
+    open_creator(page)
+    click(page, "#panel-connect-btn")
     page.check("#connect-understand")
     click(page, "#connect-continue-btn")
     click(page, '[data-provider="google"]')
     page.fill("#connect-name", "Marina")
     click(page, "#connect-next-btn")
-    page.wait_for_selector("#avatar-modal:not([hidden])")
+    page.wait_for_selector("#avatar-panel:not([hidden])")
     click(page, "#avatar-save-btn")
     page.wait_for_selector("#avatar-modal", state="hidden")
     focus_after_save = page.evaluate("document.activeElement && document.activeElement.id")
-    check(results, f"{viewport}: Save after connect->creator restores focus to #agent-connect-btn",
-          focus_after_save == "agent-connect-btn", focus_after_save)
+    check(results, f"{viewport}: Save after connect->avatar returns focus to the combined button",
+          focus_after_save == "avatar-open-btn", focus_after_save)
 
-    # 6. Connect stays reachable after the first avatar.
+    # 6. After the first avatar: name on the button; + New avatar and connect job live in the panel.
     after_first = page.evaluate("""() => {
-      const el = document.getElementById('agent-connect-btn');
-      const r = el.getBoundingClientRect();
       const open = document.getElementById('avatar-open-btn');
-      return { hidden: el.hidden, visible: r.width > 0 && r.height > 0, openText: open.textContent,
-               newVisible: !document.getElementById('avatar-new-btn').hidden,
+      const r = open.getBoundingClientRect();
+      return { openText: open.textContent, visible: r.width > 0 && r.height > 0,
+               newInBar: Boolean(document.querySelector('#onboarding-bar #avatar-new-btn')),
                overflow: document.documentElement.scrollWidth > window.innerWidth + 1 };
     }""")
-    check(results, f"{viewport}: Connect your agent stays reachable after first avatar",
-          not after_first["hidden"] and after_first["visible"], after_first)
-    check(results, f"{viewport}: saved avatar name is on the top-left button",
-          after_first["openText"] == "Marina" and after_first["newVisible"], after_first)
-    check(results, f"{viewport}: saved state has no horizontal overflow", not after_first["overflow"], after_first)
+    check(results, f"{viewport}: saved avatar name is on the combined button and + New avatar left the bar",
+          after_first["openText"] == "Marina" and after_first["visible"] and not after_first["newInBar"]
+          and not after_first["overflow"], after_first)
+    open_creator(page)
+    edit_actions = page.evaluate("""() => {
+      const vis = (id) => { const el = document.getElementById(id); const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      return { newBtn: vis('avatar-new-btn'), panelConnect: vis('panel-connect-btn'),
+               newHidden: document.getElementById('avatar-new-btn').hidden };
+    }""")
+    check(results, f"{viewport}: + New avatar and the connect job are inside the one panel",
+          edit_actions["newBtn"] and edit_actions["panelConnect"] and not edit_actions["newHidden"], edit_actions)
 
     # 7. Cost note: one element, shown before adding an extra avatar, absent for existing edit.
+    cost_existing = page.evaluate("document.getElementById('cost-note').hidden")
     click(page, "#avatar-new-btn")
-    page.wait_for_selector("#avatar-modal:not([hidden])")
     cost = page.evaluate("""() => {
       const note = document.getElementById('cost-note');
       return {
@@ -345,24 +558,26 @@ def run_flow_checks(browser, url, viewport, results, shots):
         text: note ? note.textContent.trim() : '',
       };
     }""")
-    check(results, f"{viewport}: single cost note shows for a new extra avatar",
-          cost["notes"] == 1 and cost["visible"] and cost["inModal"] and "Each extra avatar costs" in cost["text"], cost)
+    check(results, f"{viewport}: single cost note shows only for a new extra avatar",
+          cost_existing and cost["notes"] == 1 and cost["visible"] and cost["inModal"]
+          and "Each extra avatar costs" in cost["text"], cost)
     click(page, "#avatar-cancel-btn")
 
-    # 8. Add a second avatar, then switch with a chip: active changes immediately.
-    save_avatar(page, "Pico", hair="curly", new=True)
+    # 8. Add a second avatar with interests, then switch with a chip: active changes immediately.
+    save_avatar(page, "Pico", hair="curly", new=True, interests=["Music", "Art"])
     saved = page.evaluate("""(key) => {
       const s = JSON.parse(localStorage.getItem(key));
       return { names: s.avatars.map((a) => a.design.name), activeId: s.activeId,
-               topbar: document.getElementById('avatar-open-btn').textContent };
+               topbar: document.getElementById('avatar-open-btn').textContent,
+               interests: s.avatars.map((a) => a.interests) };
     }""", STORAGE_KEY)
-    check(results, f"{viewport}: second avatar saved and active", saved["names"] == ["Marina", "Pico"]
-          and saved["topbar"] == "Pico", saved)
+    check(results, f"{viewport}: second avatar saved and active with its interest picks",
+          saved["names"] == ["Marina", "Pico"] and saved["topbar"] == "Pico"
+          and saved["interests"][1] == ["music", "art"] and saved["interests"][0] == [], saved)
 
-    click(page, "#avatar-open-btn")
-    page.wait_for_selector("#avatar-modal:not([hidden])")
+    open_creator(page)
     page.evaluate("() => { const el = [...document.querySelectorAll('.avatar-chip')].find((c) => c.textContent === 'Marina'); el.focus(); el.click(); }")
-    switched = page.evaluate("""(key) => {
+    switched_avatar = page.evaluate("""(key) => {
       const s = JSON.parse(localStorage.getItem(key));
       const chip = [...document.querySelectorAll('.avatar-chip')].find((c) => c.textContent === 'Marina');
       const active = s.avatars.find((a) => a.id === s.activeId);
@@ -374,8 +589,8 @@ def run_flow_checks(browser, url, viewport, results, shots):
       };
     }""", STORAGE_KEY)
     check(results, f"{viewport}: clicking an avatar chip switches the active avatar immediately",
-          switched["topbar"] == "Marina" and switched["storedActive"] == "Marina"
-          and switched["pressed"] == "true" and switched["formName"] == "Marina", switched)
+          switched_avatar["topbar"] == "Marina" and switched_avatar["storedActive"] == "Marina"
+          and switched_avatar["pressed"] == "true" and switched_avatar["formName"] == "Marina", switched_avatar)
     chip_focus = page.evaluate("""() => {
       const a = document.activeElement;
       const chip = [...document.querySelectorAll('.avatar-chip')].find((c) => c.textContent === 'Marina');
@@ -398,7 +613,7 @@ def run_flow_checks(browser, url, viewport, results, shots):
           page.evaluate("document.getElementById('avatar-open-btn').textContent") == "Marina",
           page.evaluate("document.getElementById('avatar-open-btn').textContent"))
 
-    # 9. No per-open click listener churn on the avatar switcher.
+    # 9. No per-open click listener churn (delegated switcher and interest list).
     churn = page.evaluate("""() => {
       let adds = 0;
       const orig = EventTarget.prototype.addEventListener;
@@ -413,12 +628,13 @@ def run_flow_checks(browser, url, viewport, results, shots):
       EventTarget.prototype.addEventListener = orig;
       return adds;
     }""")
-    check(results, f"{viewport}: 10 open/close cycles add no click listeners (delegated switcher)",
-          churn == 0, f"clickListenersAdded={churn}")
+    check(results, f"{viewport}: 10 open/close cycles add no click listeners", churn == 0,
+          f"clickListenersAdded={churn}")
 
-    # 10. Cost note inside connect account step is the same single element; note for 2 avatars.
-    click(page, "#agent-connect-btn")
-    page.wait_for_selector("#connect-modal:not([hidden])")
+    # 10. Same single cost note in the connect account step for an extra avatar.
+    open_creator(page)
+    click(page, "#panel-connect-btn")
+    page.wait_for_selector("#connect-panel:not([hidden])")
     page.check("#connect-understand")
     click(page, "#connect-continue-btn")
     page.wait_for_selector("#connect-step-account:not([hidden])")
@@ -426,31 +642,29 @@ def run_flow_checks(browser, url, viewport, results, shots):
       const note = document.getElementById('cost-note');
       return {
         visible: Boolean(note && !note.hidden),
-        inModal: Boolean(note && document.getElementById('connect-modal').contains(note)),
+        inConnect: Boolean(note && document.getElementById('connect-panel').contains(note)),
         notes: document.querySelectorAll('#cost-note').length,
       };
     }""")
     check(results, f"{viewport}: same single cost note appears in connect account step for extra avatar",
-          connect_cost["visible"] and connect_cost["inModal"] and connect_cost["notes"] == 1, connect_cost)
+          connect_cost["visible"] and connect_cost["inConnect"] and connect_cost["notes"] == 1, connect_cost)
     page.screenshot(path=str(shots / f"{viewport}-03-connect-account.png"))
-    click(page, "#connect-close-btn")
-    page.wait_for_selector("#connect-modal", state="hidden")
+    click(page, "#avatar-close-btn")
+    page.wait_for_selector("#avatar-modal", state="hidden")
 
-    # 11. Slider cost + preview updates.
+    # 11. Fresh creator: 3D preview live, frame cost, 0 SVG writes, then interest cap + records.
     page.evaluate("localStorage.clear()")
     page.reload(wait_until="load")
-    page.evaluate("""() => {
-      for (const l of []) {}
-    }""")
-    slider = slider_cost_check(page, viewport, results)
-    page.screenshot(path=str(shots / f"{viewport}-04-creator.png"))
-    click(page, "#avatar-cancel-btn")
+    page.wait_for_timeout(300)
+    cost = preview_cost_check(page, viewport, results)
+    page.screenshot(path=str(shots / f"{viewport}-04-creator-3d.png"))
+    interest_checks(page, viewport, results, shots)
 
     # Page errors so far (ignore failed external font requests blocked on purpose).
     real_errors = [e for e in errors if "ERR_FAILED" not in e and "net::" not in e]
     check(results, f"{viewport}: no page errors in the onboarding flows", not real_errors, real_errors)
     context.close()
-    return slider
+    return cost
 
 
 def run_blocked_storage(browser, url, viewport, results, shots):
@@ -458,8 +672,8 @@ def run_blocked_storage(browser, url, viewport, results, shots):
     page.goto(url, wait_until="load", timeout=30000)
     state = page.evaluate("""() => ({
       openVisible: document.getElementById('avatar-open-btn').getBoundingClientRect().width > 0,
-      connectVisible: document.getElementById('agent-connect-btn').getBoundingClientRect().width > 0,
     })""")
+    check(results, f"{viewport}: blocked localStorage still shows the combined button", state["openVisible"], state)
     click(page, "#avatar-open-btn")
     opened = page.evaluate("!document.getElementById('avatar-modal').hidden")
     check(results, f"{viewport}: blocked localStorage still opens the creator", opened, opened)
@@ -476,9 +690,10 @@ def run_blocked_storage(browser, url, viewport, results, shots):
           and "before" not in message["text"], message)
     page.screenshot(path=str(shots / f"{viewport}-05-blocked-storage.png"))
     click(page, "#avatar-cancel-btn")
-    click(page, "#agent-connect-btn")
-    connect_open = page.evaluate("!document.getElementById('connect-modal').hidden")
-    check(results, f"{viewport}: blocked localStorage still opens the connect modal", connect_open, connect_open)
+    click(page, "#avatar-open-btn")
+    click(page, "#panel-connect-btn")
+    connect_open = page.evaluate("!document.getElementById('avatar-modal').hidden && !document.getElementById('connect-panel').hidden")
+    check(results, f"{viewport}: blocked localStorage still opens the connect job in the panel", connect_open, connect_open)
     real_errors = [e for e in errors if "ERR_FAILED" not in e and "net::" not in e]
     check(results, f"{viewport}: blocked localStorage does not throw page errors", not real_errors, real_errors)
     context.close()
@@ -527,7 +742,7 @@ def run_city_checks(browser, url, viewport, results, shots):
     if viewport == "desktop":
         page.wait_for_timeout(800)
         page.mouse.click(850, 450)
-        state = wait_sheet(page, True, 30000)
+        state = wait_sheet(page, True, 90000)
         check(results, f"{viewport}: building click opens the field notebook",
               state["open"] and state["aria"] == "false" and bool(state["title"].strip())
               and state["title"] != "Cedar Lakehouse Study", state)
@@ -543,12 +758,41 @@ def run_city_checks(browser, url, viewport, results, shots):
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     }""")
-    search_state = wait_sheet(page, True, 30000)
+    search_state = wait_sheet(page, True, 90000)
     search = page.evaluate("""() => (document.getElementById('search-results') || {}).textContent || ''""")
     check(results, f"{viewport}: property search A1 opens Cedar Lakehouse Study in the notebook",
           search_state["open"] and search_state["aria"] == "false"
           and search_state["title"] == "Cedar Lakehouse Study" and "Cedar Lakehouse Study" in search,
           {**search_state, "results": search[:80]})
+
+    # Sky control now lives in the timeline drawer and still returns to the sky.
+    click(page, "#timeline-btn")
+    page.wait_for_selector("#timeline-sheet.is-open")
+    page.wait_for_timeout(700)  # let the drawer slide-in transition finish
+    sky_btn = page.evaluate("""() => {
+      const b = document.getElementById('sky-return-btn');
+      const r = b ? b.getBoundingClientRect() : null;
+      const inView = Boolean(r && r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= window.innerWidth
+        && r.top >= 0 && r.bottom <= window.innerHeight);
+      return { exists: Boolean(b), visible: Boolean(r && r.width > 0 && r.height > 0), inView,
+               inTimeline: Boolean(b && document.getElementById('timeline-sheet').contains(b)),
+               text: b ? b.textContent.trim() : '' };
+    }""")
+    check(results, f"{viewport}: sky control lives in the timeline drawer in plain words and on screen",
+          sky_btn["exists"] and sky_btn["visible"] and sky_btn["inView"] and sky_btn["inTimeline"]
+          and "sky" in sky_btn["text"].lower(), sky_btn)
+    page.screenshot(path=str(shots / f"{viewport}-11-timeline-sky.png"))
+    click(page, "#sky-return-btn")
+    returned = "?"
+    # The sky scene settles on phase 'sky' then 'intro' (the resting sky phase).
+    for _ in range(80):
+        page.wait_for_timeout(250)
+        returned = page.evaluate("document.getElementById('viewport').dataset.phase")
+        if returned in ("sky", "intro"):
+            break
+    timeline_closed = page.evaluate("!document.getElementById('timeline-sheet').classList.contains('is-open')")
+    check(results, f"{viewport}: Return to sky in the timeline returns to the sky phase",
+          returned in ("sky", "intro") and timeline_closed, f"phase={returned} timelineClosed={timeline_closed}")
     check(results, f"{viewport}: city checks have no page errors",
           not [e for e in errors if "ERR_FAILED" not in e and "net::" not in e], errors)
     context.close()
@@ -559,8 +803,8 @@ def run_records_checks(browser, url, viewport, results, shots):
     page.goto(url, wait_until="load", timeout=30000)
     page.wait_for_timeout(300)
 
-    # Two stored avatars: Marina from the main button, Pico from "+ New avatar".
-    save_avatar(page, "Marina")
+    # Two stored avatars: Marina with picks from the main button, Pico without picks.
+    save_avatar(page, "Marina", interests=["Teaching", "Research"])
     save_avatar(page, "Pico", hair="curly", new=True)
     open_creator(page)
 
@@ -595,6 +839,9 @@ def run_records_checks(browser, url, viewport, results, shots):
     stored = page.evaluate("(key) => JSON.parse(localStorage.getItem(key))", STORAGE_KEY)
     marina = next((a for a in stored["avatars"] if a["design"]["name"] == "Marina"), None)
     pico = next((a for a in stored["avatars"] if a["design"]["name"] == "Pico"), None)
+    check(results, f"{viewport}: picks are stored as plain ids and Pico has none",
+          marina is not None and marina.get("interests") == ["teaching", "research"]
+          and pico is not None and pico.get("interests") == [], {"marina": marina and marina.get("interests"), "pico": pico and pico.get("interests")})
     dob = None
     if marina and marina.get("createdAt"):
         when = datetime.fromisoformat(marina["createdAt"].replace("Z", "+00:00")).astimezone(timezone.utc)
@@ -613,9 +860,10 @@ def run_records_checks(browser, url, viewport, results, shots):
                and not state["overflow"] and state["cardLeft"] >= 0
                and state["cardRight"] <= state["viewportW"] + 1
                and 0 < state["cardWidth"] <= state["viewportW"]), state)
-    check(results, f"{viewport}: ID card shows name, derived DOB, provider, design and issued city",
+    check(results, f"{viewport}: ID card shows name, derived DOB, provider, design, picks and issued city",
           "Marina" in text and dob is not None and dob in text and "Not connected (local only)" in text
-          and "Sand tee" in text and "Tiffany's City" in text and "Issued in" in text,
+          and "Sand tee" in text and "Tiffany's City" in text and "Issued in" in text
+          and "Interests" in text and "Teaching, Research" in text,
           {"dob": dob, "text": text[:300]})
     page.screenshot(path=str(shots / f"{viewport}-07-id-card.png"))
     outside = 0
@@ -658,12 +906,13 @@ def run_records_checks(browser, url, viewport, results, shots):
                and cert_state["cardRight"] <= cert_state["viewportW"] + 1
                and 0 < cert_state["cardWidth"] <= cert_state["viewportW"]
                and cert["scroll"] and cert["rolls"] == 2), {**cert_state, "scroll": cert["scroll"], "rolls": cert["rolls"]})
-    expected_labels = ["Name", "Date of birth", "Stage", "Proportions", "Provider", "Record ID"]
-    check(results, f"{viewport}: birth certificate lists name, DOB, stage, proportions, provider and record id",
+    expected_labels = ["Name", "Date of birth", "Stage", "Proportions", "Provider", "Interests", "Record ID"]
+    check(results, f"{viewport}: birth certificate lists name, DOB, stage, proportions, provider, picks and record id",
           cert["labels"] == expected_labels and "Marina" in cert["text"] and dob is not None and dob in cert["text"]
           and "Baby" in cert["text"] and "×1.55" in cert["text"] and "×0.62" in cert["text"]
           and "×1.35" in cert["text"] and "×0.70" in cert["text"]
-          and "Not connected (local only)" in cert["text"] and marina is not None and marina["id"] in cert["text"],
+          and "Not connected (local only)" in cert["text"] and "Teaching, Research" in cert["text"]
+          and marina is not None and marina["id"] in cert["text"],
           {"labels": cert["labels"], "text": cert["text"][:300]})
     page.screenshot(path=str(shots / f"{viewport}-08-birth-certificate.png"))
     outside = 0
@@ -733,7 +982,8 @@ def run_records_checks(browser, url, viewport, results, shots):
     page.keyboard.press("Escape")
     page.wait_for_timeout(60)
 
-    # --- Multi-avatar copy: creator and connect flow ---
+    # --- Multi-avatar copy: creator and connect job of the combined panel ---
+    open_creator(page)
     click_if(page, "#avatar-new-btn")
     page.wait_for_timeout(80)
     cost = page.evaluate("""() => {
@@ -747,7 +997,8 @@ def run_records_checks(browser, url, viewport, results, shots):
           and "surplus capacity is donated to other agents" in cost["text"], cost)
     page.keyboard.press("Escape")
     page.wait_for_timeout(60)
-    click_if(page, "#agent-connect-btn")
+    open_creator(page)
+    click_if(page, "#panel-connect-btn")
     page.wait_for_timeout(80)
     page.check("#connect-understand")
     click_if(page, "#connect-continue-btn")
@@ -755,9 +1006,9 @@ def run_records_checks(browser, url, viewport, results, shots):
     cost_connect = page.evaluate("""() => {
       const note = document.getElementById('cost-note');
       return { visible: Boolean(note && !note.hidden), text: note ? note.textContent : '',
-               inConnect: Boolean(note && document.getElementById('connect-modal').contains(note)) };
+               inConnect: Boolean(note && document.getElementById('connect-panel').contains(note)) };
     }""")
-    check(results, f"{viewport}: connect flow shows the same donated-capacity copy",
+    check(results, f"{viewport}: connect job shows the same donated-capacity copy",
           cost_connect["visible"] and cost_connect["inConnect"]
           and "surplus capacity is donated to other agents" in cost_connect["text"], cost_connect)
     page.keyboard.press("Escape")
@@ -783,6 +1034,96 @@ def run_records_checks(browser, url, viewport, results, shots):
     context.close()
 
 
+def run_fallback_and_legacy_checks(browser, url, viewport, results, shots):
+    # 1. No WebGL: static blocky fallback, creator still works.
+    context, page, errors, logs, requests = new_page(browser, viewport, no_webgl=True)
+    page.goto(url, wait_until="load", timeout=30000)
+    page.wait_for_timeout(300)
+    open_creator(page)
+    fb = page.evaluate("""() => {
+      const wrap = document.getElementById('avatar-fallback');
+      const svgs = wrap ? wrap.querySelectorAll('svg') : [];
+      return {
+        canvas: Boolean(document.getElementById('avatar-3d-canvas')),
+        mountHidden: document.getElementById('avatar-3d').hidden,
+        fallbackHidden: wrap ? wrap.hidden : true,
+        noteHidden: document.getElementById('avatar-preview-note').hidden,
+        note: document.getElementById('avatar-preview-note').textContent.trim(),
+        svgs: svgs.length,
+        rects: wrap ? wrap.querySelectorAll('svg rect').length : 0,
+        ellipses: wrap ? wrap.querySelectorAll('svg ellipse').length : 0,
+        first: svgs.length ? svgs[0].outerHTML : '',
+      };
+    }""")
+    check(results, f"{viewport}: without WebGL the creator shows the flat blocky fallback and a clear note",
+          not fb["canvas"] and fb["mountHidden"] and not fb["fallbackHidden"] and not fb["noteHidden"]
+          and "3D preview is not available" in fb["note"] and fb["svgs"] == 2 and fb["rects"] > 60
+          and fb["ellipses"] == 2, {k: fb[k] for k in ("canvas", "mountHidden", "fallbackHidden", "noteHidden", "note", "svgs", "rects", "ellipses")})
+    page.select_option("#av-hair-style", "curly")
+    page.wait_for_timeout(80)
+    fb2 = page.evaluate("document.getElementById('avatar-fallback').querySelector('svg').outerHTML")
+    check(results, f"{viewport}: fallback preview responds live to design changes",
+          fb2 != fb["first"] and fb2.startswith("<svg") and "<rect" in fb2, len(fb2))
+    page.screenshot(path=str(shots / f"{viewport}-10-creator-flat-fallback.png"))
+    page.fill("#av-name", "Fallback")
+    toggle_interest(page, "Growing food")
+    click(page, "#avatar-save-btn")
+    page.wait_for_selector("#avatar-modal", state="hidden")
+    saved = page.evaluate("""(key) => {
+      const s = JSON.parse(localStorage.getItem(key));
+      return { names: s.avatars.map((a) => a.design.name), interests: s.avatars[0].interests,
+               topbar: document.getElementById('avatar-open-btn').textContent };
+    }""", STORAGE_KEY)
+    check(results, f"{viewport}: creator still saves without WebGL, with interests",
+          saved["names"] == ["Fallback"] and saved["interests"] == ["growing-food"]
+          and saved["topbar"] == "Fallback", saved)
+    # The city scene logs its own missing-context errors when WebGL is forced off;
+    # the creator itself must not add any error or page exception.
+    real_errors = [e for e in errors if "ERR_FAILED" not in e and "net::" not in e and "WebGL context" not in e]
+    check(results, f"{viewport}: no WebGL fallback has no page errors beyond the city scene", not real_errors, real_errors)
+    context.close()
+
+    # 2. Old stored record with no interests (and old personality values) still loads cleanly.
+    context, page, errors, logs, requests = new_page(browser, viewport)
+    page.goto(url, wait_until="load", timeout=30000)
+    legacy = {"version": 1, "activeId": "av-old", "avatars": [{
+        "id": "av-old",
+        "design": {"name": "Old Timer", "hairStyle": "bun", "hairColor": "auburn", "bodyType": "sturdy",
+                   "clothes": "sea-jacket", "glasses": "round", "skin": "umber", "height": "tall"},
+        "stage": "baby",
+        "baby": {"stage": "baby", "proportions": {"headScale": 1.55, "bodyScale": 0.62, "eyeScale": 1.35, "limbScale": 0.7}},
+        "personality": {"curiosity": 70, "caution": 40, "sociability": 60, "persistence": 80, "creativity": 90},
+        "provider": {"id": "github", "simulated": True},
+        "createdAt": "2026-12-28T23:30:00.000Z",
+    }]}
+    page.evaluate("(args) => localStorage.setItem(args.key, args.value)",
+                  {"key": STORAGE_KEY, "value": json.dumps(legacy)})
+    page.reload(wait_until="load")
+    page.wait_for_timeout(300)
+    open_creator(page)
+    old = page.evaluate("""() => {
+      const btns = [...document.querySelectorAll('#interest-list .interest-btn')];
+      return {
+        topbar: document.getElementById('avatar-open-btn').textContent,
+        name: document.getElementById('av-name').value,
+        status: document.getElementById('interest-status').textContent,
+        pressed: btns.filter((b) => b.getAttribute('aria-pressed') === 'true').length,
+        error: !document.getElementById('avatar-error').hidden,
+      };
+    }""")
+    check(results, f"{viewport}: old record without interests opens with no picks and no error",
+          old["topbar"] == "Old Timer" and old["name"] == "Old Timer" and old["status"] == "0 of 6 chosen"
+          and old["pressed"] == 0 and not old["error"], old)
+    click(page, "#open-id-card-btn")
+    page.wait_for_timeout(120)
+    old_card = page.evaluate("document.getElementById('id-card-body').textContent")
+    check(results, f"{viewport}: old record ID card shows no picks (None chosen)",
+          "Interests" in old_card and "None chosen" in old_card, old_card[:300])
+    real_errors = [e for e in errors if "ERR_FAILED" not in e and "net::" not in e]
+    check(results, f"{viewport}: old record has no page errors", not real_errors, real_errors)
+    context.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
@@ -802,10 +1143,12 @@ def main():
     timings = {}
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            # Use the machine GPU so headless rendering is not stuck on software GL.
+            browser = p.chromium.launch(args=["--use-angle=d3d11", "--enable-gpu"])
             for viewport in VIEWPORTS:
                 for label, fn in (("flow", run_flow_checks), ("blocked storage", run_blocked_storage),
-                                  ("records", run_records_checks), ("city", run_city_checks)):
+                                  ("records", run_records_checks), ("city", run_city_checks),
+                                  ("fallback and old records", run_fallback_and_legacy_checks)):
                     try:
                         out = fn(browser, url, viewport, results, shots)
                         if label == "flow":

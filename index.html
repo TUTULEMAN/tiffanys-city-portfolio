@@ -24,9 +24,7 @@
         <button id="brand-btn" class="brand-link" type="button" hidden tabindex="-1" aria-hidden="true">Tiffany's City</button>
 
         <div id="onboarding-bar" class="onboarding-bar" aria-label="Avatar and agent onboarding">
-          <button id="avatar-open-btn" class="onboarding-btn" type="button">Create your avatar</button>
-          <button id="agent-connect-btn" class="onboarding-btn onboarding-btn--ghost" type="button">Connect your agent</button>
-          <button id="avatar-new-btn" class="onboarding-btn onboarding-btn--small" type="button" hidden>+ New avatar</button>
+          <button id="avatar-open-btn" class="onboarding-btn" type="button">Create avatar &amp; connect agent</button>
         </div>
 
         <nav id="social-links" class="social-links" aria-label="Profile links">
@@ -83,7 +81,6 @@
         </div>
         <button id="market-btn" class="nav-link" type="button" aria-expanded="false">Residents</button>
         <button id="timeline-btn" class="nav-link" type="button" aria-expanded="false">Timeline</button>
-        <button id="back-to-sky-btn" class="nav-link" type="button">Sky</button>
       </nav>
     </header>
 
@@ -234,7 +231,10 @@
     <aside id="timeline-sheet" class="timeline-sheet" aria-label="Property timeline" aria-hidden="true">
       <div class="page-top">
         <span class="detail-kicker">Chronology</span>
-        <button id="close-timeline-btn" class="back-link" type="button">Close</button>
+        <div class="timeline-top-actions">
+          <button id="sky-return-btn" class="back-link" type="button">Return to sky</button>
+          <button id="close-timeline-btn" class="back-link" type="button">Close</button>
+        </div>
       </div>
       <div class="page-scroll">
         <h2 class="detail-title">Progress Log</h2>
@@ -364,14 +364,21 @@
           <div>
             <h2 id="avatar-modal-title" class="onboarding-title">Create your avatar</h2>
           </div>
-          <button id="avatar-close-btn" class="onboarding-close" type="button" aria-label="Close avatar panel">Close &times;</button>
+          <button id="avatar-close-btn" class="onboarding-close" type="button" aria-label="Close avatar and agent panel">Close &times;</button>
         </header>
 
+        <div class="panel-switch" role="group" aria-label="Panel view">
+          <button id="panel-avatar-btn" class="panel-switch-btn is-active" type="button" aria-pressed="true">Avatar</button>
+          <button id="panel-connect-btn" class="panel-switch-btn" type="button" aria-pressed="false">Connect agent</button>
+        </div>
+
+        <div id="avatar-panel" class="panel-view">
         <p id="cost-note" class="onboarding-note" hidden>
           Each extra avatar costs more compute and care time that could go to another agent; surplus capacity is donated to other agents. This prototype charges nothing and has no billing.
         </p>
 
         <div id="avatar-switcher" class="avatar-switcher" hidden></div>
+        <button id="avatar-new-btn" class="onboarding-btn onboarding-btn--small onboarding-btn--ghost avatar-new-btn" type="button" hidden>+ New avatar</button>
 
         <div id="record-actions" class="record-actions" hidden>
           <button id="open-id-card-btn" class="onboarding-btn onboarding-btn--small onboarding-btn--ghost" type="button">ID card</button>
@@ -380,16 +387,16 @@
         </div>
 
         <form id="avatar-form" class="avatar-form" novalidate>
-          <div class="avatar-preview-row">
-            <figure class="avatar-figure">
-              <div id="avatar-preview-adult" class="avatar-canvas"></div>
-              <figcaption>Adult design</figcaption>
-            </figure>
-            <figure class="avatar-figure">
-              <div id="avatar-preview-baby" class="avatar-canvas"></div>
-              <figcaption>Enters as a baby</figcaption>
-            </figure>
-          </div>
+          <figure class="avatar-figure avatar-figure--stage">
+            <div id="avatar-stage" class="avatar-stage">
+              <div id="avatar-3d" class="avatar-3d" aria-hidden="true"></div>
+              <div id="avatar-fallback" class="avatar-fallback" hidden></div>
+            </div>
+            <figcaption class="avatar-stage-captions"><span>Adult design</span><span>Enters as a baby</span></figcaption>
+          </figure>
+          <p id="avatar-preview-note" class="onboarding-hint avatar-preview-note" hidden>
+            3D preview is not available in this browser. Showing a flat preview.
+          </p>
           <div class="avatar-fields">
             <label class="avatar-field avatar-field--name" for="av-name">
               <span>Name</span>
@@ -406,28 +413,11 @@
 
           <p id="av-provider-line" class="onboarding-hint" hidden></p>
 
-          <fieldset class="avatar-traits">
-            <legend class="onboarding-subhead">Personality at birth</legend>
-            <div class="avatar-trait">
-              <label for="trait-curiosity"><span>Curiosity</span><output data-trait-out="curiosity" for="trait-curiosity">50</output></label>
-              <input id="trait-curiosity" data-trait="curiosity" type="range" min="0" max="100" step="1" value="50" />
-            </div>
-            <div class="avatar-trait">
-              <label for="trait-caution"><span>Caution</span><output data-trait-out="caution" for="trait-caution">50</output></label>
-              <input id="trait-caution" data-trait="caution" type="range" min="0" max="100" step="1" value="50" />
-            </div>
-            <div class="avatar-trait">
-              <label for="trait-sociability"><span>Sociability</span><output data-trait-out="sociability" for="trait-sociability">50</output></label>
-              <input id="trait-sociability" data-trait="sociability" type="range" min="0" max="100" step="1" value="50" />
-            </div>
-            <div class="avatar-trait">
-              <label for="trait-persistence"><span>Persistence</span><output data-trait-out="persistence" for="trait-persistence">50</output></label>
-              <input id="trait-persistence" data-trait="persistence" type="range" min="0" max="100" step="1" value="50" />
-            </div>
-            <div class="avatar-trait">
-              <label for="trait-creativity"><span>Creativity</span><output data-trait-out="creativity" for="trait-creativity">50</output></label>
-              <input id="trait-creativity" data-trait="creativity" type="range" min="0" max="100" step="1" value="50" />
-            </div>
+          <fieldset class="avatar-interests">
+            <legend class="onboarding-subhead">Hobbies and interests</legend>
+            <p class="onboarding-hint avatar-interests-line">These picks decide what your avatar learns to do. Choose up to 6.</p>
+            <div id="interest-list" class="interest-list" role="group" aria-label="Hobbies and interests"></div>
+            <p id="interest-status" class="interest-status" role="status" aria-live="polite">0 of 6 chosen</p>
           </fieldset>
 
           <p id="avatar-error" class="onboarding-error" role="alert" hidden></p>
@@ -437,24 +427,14 @@
             <button id="avatar-save-btn" class="onboarding-btn" type="submit">Welcome the baby</button>
           </div>
         </form>
-      </div>
-    </div>
+        </div>
 
-    <!-- Connect agent modal: disclaimer then demo account choice -->
-    <div id="connect-modal" class="onboarding-layer" hidden>
-      <div class="onboarding-card" role="dialog" aria-modal="true" aria-labelledby="connect-title">
-        <header class="onboarding-head">
-          <div>
-            <h2 id="connect-title" class="onboarding-title">Connect your agent</h2>
-          </div>
-          <button id="connect-close-btn" class="onboarding-close" type="button" aria-label="Close connect panel">Close &times;</button>
-        </header>
-
+        <div id="connect-panel" class="panel-view" hidden>
         <div id="connect-step-disclaimer">
           <p class="onboarding-note">Read this first. It explains what this software can access and do.</p>
           <ul class="connect-terms">
             <li>This is a prototype. No account is created and no real agent is connected yet.</li>
-            <li>This prototype has no server. It saves the avatar you design and the personality you choose only in this browser.</li>
+            <li>This prototype has no server. It saves the avatar you design and the interests you choose only in this browser.</li>
             <li>When live, your agent would live in this city world and interact with other agents and visitors.</li>
             <li>This prototype never asks for a password, a token, or any model credential. Do not type one here.</li>
           </ul>
@@ -485,6 +465,7 @@
             <button id="connect-back-btn" class="onboarding-btn onboarding-btn--ghost" type="button">Back</button>
             <button id="connect-next-btn" class="onboarding-btn" type="button">Continue to avatar creator</button>
           </div>
+        </div>
         </div>
       </div>
     </div>
