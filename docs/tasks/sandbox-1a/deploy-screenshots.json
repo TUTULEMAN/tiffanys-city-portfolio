@@ -1,0 +1,68 @@
+[
+  {
+    "file": "desktop-1440-900-01-fresh.png",
+    "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "utc": "2026-12-28T05:08:00Z",
+    "sha256": "931bc6fad26e34774c26ded245a8cdc166a0e11bfe10cbbc81dc243d5833a8c2",
+    "bytes": 336576
+  },
+  {
+    "file": "desktop-1440-900-02-creator.png",
+    "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "utc": "2026-12-28T05:08:10Z",
+    "sha256": "6312552e1f0cef52533af7e56b78bfafd7d28b8ad64f33e1b00ee30b31412850",
+    "bytes": 156192
+  },
+  {
+    "file": "desktop-1440-900-03-city.png",
+    "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "utc": "2026-12-28T05:09:42Z",
+    "sha256": "8efd81f07e9b0574efeb47d617b975c8ec37064f92b9d790a6b61533c8ab09a4",
+    "bytes": 732066
+  },
+  {
+    "file": "mobile-390-844-01-fresh.png",
+    "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "utc": "2026-12-28T05:09:47Z",
+    "sha256": "1986e44ec1390b4c0349bf8eef738a4baf2917ff1c49e26f9a56638fcf2159c8",
+    "bytes": 113749
+  },
+  {
+    "file": "mobile-390-844-02-creator.png",
+    "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "utc": "2026-12-28T05:09:50Z",
+    "sha256": "3d28c25d2a6d28bbc582df087537120301537e4872ab03a1eef4ed4fb9f93b60",
+    "bytes": 50981
+  },
+  {
+    "file": "mobile-390-844-03-city.png",
+    "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "utc": "2026-12-28T05:10:27Z",
+    "sha256": "f75d173bce1275e42c439e052c413a661bbc439e717368b631624a13c4eb2997",
+    "bytes": 116045
+  }
+]

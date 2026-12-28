@@ -1,0 +1,254 @@
+{
+  "checked_at_utc": "2026-12-28T05:10:29Z",
+  "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+  "build_check": {
+    "live_files": {
+      "index.html": "b50bac46de7431f76993cf69bd3b3d8a77e8ff5014d783630830efe70b82da0f",
+      "README.md": "7ab00be21f04e5c1b57b879382c4e6a026468f337c9afea47b29eba772f2314a",
+      "js/avatar-ui.js": "143852e228be82ecf090abb072b12c3973e58d5f9c0704f16be9b5ab9433a6d2",
+      "js/avatar.js": "e2748f2b9cec0e2d066a7136cb11b922f0a12cb777cda1d139662921943db939",
+      "styles.css": "9167120dce84bec545055f9e5a26fed1e31f165b1660443b9aa68b8f3b353f1d",
+      "app.js": "435c245d6e1db305bf815629126f4c0a7133f1cf529c8311631c3a2a6aff2b8a"
+    }
+  },
+  "manifest": [
+    {
+      "file": "desktop-1440-900-01-fresh.png",
+      "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "utc": "2026-12-28T05:08:00Z",
+      "sha256": "931bc6fad26e34774c26ded245a8cdc166a0e11bfe10cbbc81dc243d5833a8c2",
+      "bytes": 336576
+    },
+    {
+      "file": "desktop-1440-900-02-creator.png",
+      "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "utc": "2026-12-28T05:08:10Z",
+      "sha256": "6312552e1f0cef52533af7e56b78bfafd7d28b8ad64f33e1b00ee30b31412850",
+      "bytes": 156192
+    },
+    {
+      "file": "desktop-1440-900-03-city.png",
+      "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "utc": "2026-12-28T05:09:42Z",
+      "sha256": "8efd81f07e9b0574efeb47d617b975c8ec37064f92b9d790a6b61533c8ab09a4",
+      "bytes": 732066
+    },
+    {
+      "file": "mobile-390-844-01-fresh.png",
+      "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "utc": "2026-12-28T05:09:47Z",
+      "sha256": "1986e44ec1390b4c0349bf8eef738a4baf2917ff1c49e26f9a56638fcf2159c8",
+      "bytes": 113749
+    },
+    {
+      "file": "mobile-390-844-02-creator.png",
+      "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "utc": "2026-12-28T05:09:50Z",
+      "sha256": "3d28c25d2a6d28bbc582df087537120301537e4872ab03a1eef4ed4fb9f93b60",
+      "bytes": 50981
+    },
+    {
+      "file": "mobile-390-844-03-city.png",
+      "url": "https://tutuleman.github.io/tiffanys-city-portfolio/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "utc": "2026-12-28T05:10:27Z",
+      "sha256": "f75d173bce1275e42c439e052c413a661bbc439e717368b631624a13c4eb2997",
+      "bytes": 116045
+    }
+  ],
+  "total_checks": 31,
+  "passed": 31,
+  "failed": 0,
+  "results": [
+    {
+      "name": "live page title is the new build title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "live onboarding markup present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "live README has the new sandbox title/lead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900: fresh load 200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "desktop-1440x900: 'Create your avatar' visible on fresh load",
+      "ok": true,
+      "detail": "{'aText': 'Create your avatar', 'bText': 'Connect your agent', 'aVis': True, 'bVis': True, 'aTop': 32, 'aLeft': 44, 'bLeft': 229.546875, 'stored': None}"
+    },
+    {
+      "name": "desktop-1440x900: 'Connect your agent' visible on fresh load",
+      "ok": true,
+      "detail": "{'aText': 'Create your avatar', 'bText': 'Connect your agent', 'aVis': True, 'bVis': True, 'aTop': 32, 'aLeft': 44, 'bLeft': 229.546875, 'stored': None}"
+    },
+    {
+      "name": "desktop-1440x900: fresh storage is empty",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "desktop-1440x900: creator opens with previews and controls",
+      "ok": true,
+      "detail": "{'open': True, 'title': 'Create your avatar', 'adultSvg': True, 'babySvg': True, 'nameField': True, 'sliders': 5}"
+    },
+    {
+      "name": "desktop-1440x900: disclaimer blocks Continue until checked",
+      "ok": true,
+      "detail": "{'discOpen': True, 'continueDisabled': True, 'understandChecked': False, 'modalOpen': True, 'accountHidden': True}"
+    },
+    {
+      "name": "desktop-1440x900: Continue enables after checking disclaimer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900: demo providers show (GitHub and Google)",
+      "ok": true,
+      "detail": "[{'provider': 'github', 'text': 'Continue with GitHub', 'visible': True}, {'provider': 'google', 'text': 'Continue with Google', 'visible': True}]"
+    },
+    {
+      "name": "desktop-1440x900: save works and top-left button becomes avatar name",
+      "ok": true,
+      "detail": "{'topbar': 'Marina', 'connectHidden': False, 'connectVisible': True, 'connectText': 'Connect your agent', 'saveError': '', 'storedNames': ['Marina'], 'storedProviders': [{'id': 'github', 'simulated': True}]}"
+    },
+    {
+      "name": "desktop-1440x900: connect button stays visible after save",
+      "ok": true,
+      "detail": "{'topbar': 'Marina', 'connectHidden': False, 'connectVisible': True, 'connectText': 'Connect your agent', 'saveError': '', 'storedNames': ['Marina'], 'storedProviders': [{'id': 'github', 'simulated': True}]}"
+    },
+    {
+      "name": "desktop-1440x900: city loads (enters city phase)",
+      "ok": true,
+      "detail": "intro -> city"
+    },
+    {
+      "name": "desktop-1440x900: building click opens the field notebook",
+      "ok": true,
+      "detail": "point=(850,450) {'open': True, 'aria': 'false', 'title': 'Terraced Stone Villa'}"
+    },
+    {
+      "name": "desktop-1440x900: no page errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "desktop-1440x900: no console errors (excluding failed external resource loads)",
+      "ok": true,
+      "detail": "{'console_errors': [], 'page_errors': []}"
+    },
+    {
+      "name": "desktop-1440x900: recorded console errors",
+      "ok": true,
+      "kind": "log",
+      "detail": "{\"console\": [], \"page\": []}"
+    },
+    {
+      "name": "mobile-390x844: fresh load 200",
+      "ok": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "mobile-390x844: 'Create your avatar' visible on fresh load",
+      "ok": true,
+      "detail": "{'aText': 'Create your avatar', 'bText': 'Connect your agent', 'aVis': True, 'bVis': True, 'aTop': 20, 'aLeft': 22, 'bLeft': 175.296875, 'stored': None}"
+    },
+    {
+      "name": "mobile-390x844: 'Connect your agent' visible on fresh load",
+      "ok": true,
+      "detail": "{'aText': 'Create your avatar', 'bText': 'Connect your agent', 'aVis': True, 'bVis': True, 'aTop': 20, 'aLeft': 22, 'bLeft': 175.296875, 'stored': None}"
+    },
+    {
+      "name": "mobile-390x844: fresh storage is empty",
+      "ok": true,
+      "detail": "None"
+    },
+    {
+      "name": "mobile-390x844: creator opens with previews and controls",
+      "ok": true,
+      "detail": "{'open': True, 'title': 'Create your avatar', 'adultSvg': True, 'babySvg': True, 'nameField': True, 'sliders': 5}"
+    },
+    {
+      "name": "mobile-390x844: disclaimer blocks Continue until checked",
+      "ok": true,
+      "detail": "{'discOpen': True, 'continueDisabled': True, 'understandChecked': False, 'modalOpen': True, 'accountHidden': True}"
+    },
+    {
+      "name": "mobile-390x844: Continue enables after checking disclaimer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile-390x844: demo providers show (GitHub and Google)",
+      "ok": true,
+      "detail": "[{'provider': 'github', 'text': 'Continue with GitHub', 'visible': True}, {'provider': 'google', 'text': 'Continue with Google', 'visible': True}]"
+    },
+    {
+      "name": "mobile-390x844: save works and top-left button becomes avatar name",
+      "ok": true,
+      "detail": "{'topbar': 'Marina', 'connectHidden': False, 'connectVisible': True, 'connectText': 'Connect your agent', 'saveError': '', 'storedNames': ['Marina'], 'storedProviders': [{'id': 'github', 'simulated': True}]}"
+    },
+    {
+      "name": "mobile-390x844: connect button stays visible after save",
+      "ok": true,
+      "detail": "{'topbar': 'Marina', 'connectHidden': False, 'connectVisible': True, 'connectText': 'Connect your agent', 'saveError': '', 'storedNames': ['Marina'], 'storedProviders': [{'id': 'github', 'simulated': True}]}"
+    },
+    {
+      "name": "mobile-390x844: city loads (enters city phase)",
+      "ok": true,
+      "detail": "intro -> city"
+    },
+    {
+      "name": "mobile-390x844: building click opens the field notebook",
+      "ok": true,
+      "detail": "point=(95,260) {'open': True, 'aria': 'false', 'title': 'Atrium Commons Tower'}"
+    },
+    {
+      "name": "mobile-390x844: no page errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "mobile-390x844: no console errors (excluding failed external resource loads)",
+      "ok": true,
+      "detail": "{'console_errors': [], 'page_errors': []}"
+    },
+    {
+      "name": "mobile-390x844: recorded console errors",
+      "ok": true,
+      "kind": "log",
+      "detail": "{\"console\": [], \"page\": []}"
+    }
+  ]
+}
