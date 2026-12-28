@@ -1594,7 +1594,7 @@
   closeTimelineBtn.addEventListener('click', closeTimeline);
 
   viewport.addEventListener('click', (e) => {
-    if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.notebook-stage') || e.target.closest('.blueprint-overlay') || e.target.closest('#interior-bar')) return;
+    if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.notebook-stage') || e.target.closest('.blueprint-overlay') || e.target.closest('#interior-bar') || e.target.closest('.onboarding-layer')) return;
     if (phase === 'sky' || phase === 'intro') triggerDive();
   });
 
@@ -1605,6 +1605,7 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT') return;
+    if (e.target.closest && (e.target.closest('.onboarding-layer') || e.target.closest('.onboarding-bar'))) return;
     fpKeys.add(e.key.toLowerCase());
     if ((e.key === 'Enter' || e.key === ' ') && (phase === 'sky' || phase === 'intro')) {
       e.preventDefault(); triggerDive();

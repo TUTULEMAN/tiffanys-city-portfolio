@@ -1,0 +1,9 @@
+{
+  "name": "tiffanys-city",
+  "private": true,
+  "type": "module",
+  "description": "Public sandbox to discover breakthroughs in non-generative AI and toward AGI, set in a living coastal city.",
+  "scripts": {
+    "test": "node tests/registry.test.mjs && node tests/avatar.test.mjs && node tests/static.test.mjs"
+  }
+}

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tiffany's City, Architecture Portfolio</title>
-  <meta name="description" content="An interactive 3D architecture portfolio for Tiffany's City with a tactile field notebook and CAD drawings for every building." />
+  <title>Tiffany's City, a public AI sandbox</title>
+  <meta name="description" content="A public sandbox to discover breakthroughs in non-generative AI and toward AGI, set in a living coastal city." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233a464f'/%3E%3Cpolygon points='16,7 25,16 16,25 7,16' fill='none' stroke='%23ece8df' stroke-width='2.2'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,6 +22,12 @@
     <header class="topbar" id="topbar">
       <div class="topbar-left">
         <button id="brand-btn" class="brand-link" type="button" hidden tabindex="-1" aria-hidden="true">Tiffany's City</button>
+
+        <div id="onboarding-bar" class="onboarding-bar" aria-label="Avatar and agent onboarding">
+          <button id="avatar-open-btn" class="onboarding-btn" type="button">Create your avatar</button>
+          <button id="agent-connect-btn" class="onboarding-btn onboarding-btn--ghost" type="button">Connect your agent</button>
+          <button id="avatar-new-btn" class="onboarding-btn onboarding-btn--small" type="button" hidden>+ New avatar</button>
+        </div>
 
         <nav id="social-links" class="social-links" aria-label="Profile links">
           <a class="social-link" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
@@ -351,6 +357,147 @@
       <button id="interior-handbook-btn" class="interior-btn" type="button" aria-pressed="true">Hide Handbook</button>
       <button id="interior-exit-btn" class="interior-btn interior-btn--exit" type="button">Exit to City</button>
     </nav>
+    <!-- Avatar creator modal -->
+    <div id="avatar-modal" class="onboarding-layer" hidden>
+      <div class="onboarding-card onboarding-card--wide" role="dialog" aria-modal="true" aria-labelledby="avatar-modal-title">
+        <header class="onboarding-head">
+          <div>
+            <p class="onboarding-kicker">Field notebook &middot; new resident</p>
+            <h2 id="avatar-modal-title" class="onboarding-title">Create your avatar</h2>
+          </div>
+          <button id="avatar-close-btn" class="onboarding-close" type="button" aria-label="Close avatar panel">Close &times;</button>
+        </header>
+
+        <p id="avatar-cost-note" class="onboarding-note" hidden>
+          Each extra avatar costs more to run and care for. Support comes from fundraisers and from people who want to help the project's public mission. This prototype charges nothing and has no billing.
+        </p>
+
+        <div id="avatar-switcher" class="avatar-switcher" hidden></div>
+
+        <form id="avatar-form" class="avatar-form" novalidate>
+          <div class="avatar-preview-row">
+            <figure class="avatar-figure">
+              <div id="avatar-preview-adult" class="avatar-canvas"></div>
+              <figcaption>Adult design</figcaption>
+            </figure>
+            <figure class="avatar-figure">
+              <div id="avatar-preview-baby" class="avatar-canvas"></div>
+              <figcaption>Enters as a baby</figcaption>
+            </figure>
+          </div>
+          <p class="onboarding-rule">
+            Every new agent enters the city as a baby. The baby grows from the adult design: same skin, hair color, and clothing palette, with soft baby proportions.
+          </p>
+
+          <div class="avatar-fields">
+            <label class="avatar-field avatar-field--name" for="av-name">
+              <span>Name</span>
+              <input id="av-name" name="avatar-name" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="e.g. Marina" required />
+            </label>
+            <label class="avatar-field" for="av-hair-style"><span>Hair style</span><select id="av-hair-style" name="hair-style"></select></label>
+            <label class="avatar-field" for="av-hair-color"><span>Hair color</span><select id="av-hair-color" name="hair-color"></select></label>
+            <label class="avatar-field" for="av-body"><span>Body type</span><select id="av-body" name="body-type"></select></label>
+            <label class="avatar-field" for="av-clothes"><span>Clothes</span><select id="av-clothes" name="clothes"></select></label>
+            <label class="avatar-field" for="av-glasses"><span>Glasses</span><select id="av-glasses" name="glasses"></select></label>
+            <label class="avatar-field" for="av-skin"><span>Skin color</span><select id="av-skin" name="skin"></select></label>
+            <label class="avatar-field" for="av-height"><span>Height</span><select id="av-height" name="height"></select></label>
+          </div>
+
+          <p id="av-provider-line" class="onboarding-hint" hidden></p>
+
+          <fieldset class="avatar-traits">
+            <legend class="onboarding-subhead">Personality at birth</legend>
+            <p class="onboarding-hint">No two agents start the same. These five traits make the world more diverse.</p>
+            <div class="avatar-trait">
+              <label for="trait-curiosity"><span>Curiosity</span><output data-trait-out="curiosity" for="trait-curiosity">50</output></label>
+              <input id="trait-curiosity" data-trait="curiosity" type="range" min="0" max="100" step="1" value="50" />
+              <p class="trait-help">How often the agent explores new places and asks new questions.</p>
+            </div>
+            <div class="avatar-trait">
+              <label for="trait-caution"><span>Caution</span><output data-trait-out="caution" for="trait-caution">50</output></label>
+              <input id="trait-caution" data-trait="caution" type="range" min="0" max="100" step="1" value="50" />
+              <p class="trait-help">How carefully the agent checks risk before it acts.</p>
+            </div>
+            <div class="avatar-trait">
+              <label for="trait-sociability"><span>Sociability</span><output data-trait-out="sociability" for="trait-sociability">50</output></label>
+              <input id="trait-sociability" data-trait="sociability" type="range" min="0" max="100" step="1" value="50" />
+              <p class="trait-help">How much the agent seeks neighbors and other agents.</p>
+            </div>
+            <div class="avatar-trait">
+              <label for="trait-persistence"><span>Persistence</span><output data-trait-out="persistence" for="trait-persistence">50</output></label>
+              <input id="trait-persistence" data-trait="persistence" type="range" min="0" max="100" step="1" value="50" />
+              <p class="trait-help">How long the agent keeps trying when a task is hard.</p>
+            </div>
+            <div class="avatar-trait">
+              <label for="trait-creativity"><span>Creativity</span><output data-trait-out="creativity" for="trait-creativity">50</output></label>
+              <input id="trait-creativity" data-trait="creativity" type="range" min="0" max="100" step="1" value="50" />
+              <p class="trait-help">How often the agent tries new ideas and new ways to solve things.</p>
+            </div>
+          </fieldset>
+
+          <p id="avatar-error" class="onboarding-error" role="alert" hidden></p>
+
+          <div class="onboarding-actions">
+            <button id="avatar-cancel-btn" class="onboarding-btn onboarding-btn--ghost" type="button">Cancel</button>
+            <button id="avatar-save-btn" class="onboarding-btn" type="submit">Welcome the baby</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Connect agent modal: disclaimer then demo account choice -->
+    <div id="connect-modal" class="onboarding-layer" hidden>
+      <div class="onboarding-card" role="dialog" aria-modal="true" aria-labelledby="connect-title">
+        <header class="onboarding-head">
+          <div>
+            <p class="onboarding-kicker">Before you connect</p>
+            <h2 id="connect-title" class="onboarding-title">Connect your agent</h2>
+          </div>
+          <button id="connect-close-btn" class="onboarding-close" type="button" aria-label="Close connect panel">Close &times;</button>
+        </header>
+
+        <div id="connect-step-disclaimer">
+          <p class="onboarding-note">Read this first. It explains what this software can access and do.</p>
+          <ul class="connect-terms">
+            <li>This is a prototype. No account is created and no real agent is connected yet.</li>
+            <li>This prototype has no server. It saves the avatar you design and the personality you choose only in this browser.</li>
+            <li>When live, your agent would live in this city world and interact with other agents and visitors.</li>
+            <li>This prototype never asks for a password, a token, or any model credential. Do not type one here.</li>
+            <li>Each extra avatar costs more to run and care for. Support comes from fundraisers and from people who want to help the project's public mission.</li>
+          </ul>
+          <label class="connect-check" for="connect-understand">
+            <input id="connect-understand" type="checkbox" />
+            <span>I understand</span>
+          </label>
+          <div class="onboarding-actions">
+            <button id="connect-continue-btn" class="onboarding-btn" type="button" disabled>Continue</button>
+          </div>
+        </div>
+
+        <div id="connect-step-account" hidden>
+          <p class="onboarding-note">
+            Prototype only: both buttons below are simulated. They do not sign you in, and nothing is sent to GitHub or Google.
+          </p>
+          <p id="connect-cost-note" class="onboarding-note" hidden>
+            Each extra avatar costs more to run and care for. Support comes from fundraisers and from people who want to help the project's public mission. This prototype charges nothing and has no billing.
+          </p>
+          <div class="connect-providers">
+            <button class="onboarding-btn onboarding-btn--provider" type="button" data-provider="github" aria-pressed="false">Continue with GitHub <span class="demo-tag">demo</span></button>
+            <button class="onboarding-btn onboarding-btn--provider" type="button" data-provider="google" aria-pressed="false">Continue with Google <span class="demo-tag">demo</span></button>
+          </div>
+          <p id="connect-provider-status" class="onboarding-hint" role="status" aria-live="polite"></p>
+          <label class="avatar-field avatar-field--name" for="connect-name">
+            <span>Avatar name</span>
+            <input id="connect-name" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="e.g. Marina" />
+          </label>
+          <p id="connect-error" class="onboarding-error" role="alert" hidden></p>
+          <div class="onboarding-actions">
+            <button id="connect-back-btn" class="onboarding-btn onboarding-btn--ghost" type="button">Back</button>
+            <button id="connect-next-btn" class="onboarding-btn" type="button">Continue to avatar creator</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script src="vendor/three.min.js"></script>
@@ -362,5 +509,6 @@
   <script src="js/market-sim.js"></script>
   <script src="app.js"></script>
   <script type="module" src="js/registry-ui.js"></script>
+  <script type="module" src="js/avatar-ui.js"></script>
 </body>
 </html>
