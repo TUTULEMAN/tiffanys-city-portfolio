@@ -16,12 +16,19 @@ import socketserver
 import sys
 import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 STORAGE_KEY = "tiffanys-city.avatars.v1"
 VIEWPORTS = {"desktop": {"width": 1440, "height": 900}, "mobile": {"width": 390, "height": 844}}
+TIER_MARKERS = [
+    "Infant", "Toddler", "Adolescent", "Young adult", "Elder", "Grounded reflex",
+    "Verified tool-making", "Long-horizon planning", "Certified finite search",
+    "Combinatorial construction", "Algorithm discovery", "Open formal proof",
+    "Grounded lab campaign", "AGING_TIERS", "getAgingTier", "getAgentGateInput",
+]
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -41,8 +48,17 @@ def new_page(browser, viewport, blocked_storage=False):
     page = context.new_page()
     page.set_default_timeout(15000)
     errors = []
+    logs = []
+    requests = []
+
+    def on_console(msg):
+        logs.append(msg.text)
+        if msg.type == "error":
+            errors.append(msg.text)
+
     page.on("pageerror", lambda err: errors.append(str(err)))
-    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+    page.on("console", on_console)
+    page.on("request", lambda req: requests.append(req.url))
     # Block external requests (fonts) so runs are stable and offline.
     page.route("**/*", lambda route: route.continue_() if route.request.url.startswith("http://127.0.0.1")
                else route.abort())
@@ -53,7 +69,7 @@ def new_page(browser, viewport, blocked_storage=False):
             get() { throw new DOMException('blocked', 'SecurityError'); }
           });
         """)
-    return context, page, errors
+    return context, page, errors, logs, requests
 
 
 def check(results, name, ok, detail=""):
@@ -88,7 +104,39 @@ def active_in_modal(page, layer_id):
     return page.evaluate("""(layerId) => {
       const layer = document.getElementById(layerId);
       const a = document.activeElement;
-      return Boolean(a && layer.contains(a));
+      return Boolean(layer && a && layer.contains(a));
+    }""", layer_id)
+
+
+def click_if(page, selector):
+    return page.evaluate("""(sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return false;
+      el.focus();
+      el.click();
+      return true;
+    }""", selector)
+
+
+def layer_state(page, layer_id):
+    return page.evaluate("""(id) => {
+      const layer = document.getElementById(id);
+      if (!layer) return null;
+      const a = document.activeElement;
+      const card = layer.querySelector('.onboarding-card, .record-drawer');
+      const r = card ? card.getBoundingClientRect() : null;
+      return {
+        open: !layer.hidden,
+        focusInside: Boolean(a && layer.contains(a)),
+        activeId: a ? (a.id || a.tagName) : 'NONE',
+        inert: Array.from(layer.parentElement.children).filter((el) => el !== layer).every((el) => el.inert),
+        cardWidth: r ? Math.round(r.width) : 0,
+        cardLeft: r ? Math.round(r.left) : 0,
+        cardRight: r ? Math.round(r.right) : 0,
+        cardTop: r ? Math.round(r.top) : 0,
+        viewportW: window.innerWidth,
+        overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+      };
     }""", layer_id)
 
 
@@ -198,7 +246,7 @@ def slider_cost_check(page, viewport, results):
 
 
 def run_flow_checks(browser, url, viewport, results, shots):
-    context, page, errors = new_page(browser, viewport)
+    context, page, errors, logs, requests = new_page(browser, viewport)
     page.goto(url, wait_until="load", timeout=30000)
 
     # 1. Fresh state: both entry buttons visible, no horizontal overflow.
@@ -328,6 +376,22 @@ def run_flow_checks(browser, url, viewport, results, shots):
     check(results, f"{viewport}: clicking an avatar chip switches the active avatar immediately",
           switched["topbar"] == "Marina" and switched["storedActive"] == "Marina"
           and switched["pressed"] == "true" and switched["formName"] == "Marina", switched)
+    chip_focus = page.evaluate("""() => {
+      const a = document.activeElement;
+      const chip = [...document.querySelectorAll('.avatar-chip')].find((c) => c.textContent === 'Marina');
+      const modal = document.getElementById('avatar-modal');
+      return { tag: a ? a.tagName : 'NONE', text: a ? a.textContent : '', isChip: a === chip,
+               inside: Boolean(a && modal.contains(a)) };
+    }""")
+    check(results, f"{viewport}: chip switch keeps focus on the chosen chip (D-1)",
+          chip_focus["isChip"] and chip_focus["inside"] and chip_focus["text"] == "Marina", chip_focus)
+    outside_after_switch = 0
+    for _ in range(10):
+        page.keyboard.press("Tab")
+        if not active_in_modal(page, "avatar-modal"):
+            outside_after_switch += 1
+    check(results, f"{viewport}: Tab after chip switch stays inside #avatar-modal (D-1)",
+          outside_after_switch == 0, f"outside={outside_after_switch}")
     click(page, "#avatar-close-btn")
     page.wait_for_selector("#avatar-modal", state="hidden")
     check(results, f"{viewport}: switched avatar stays active after closing the panel",
@@ -390,7 +454,7 @@ def run_flow_checks(browser, url, viewport, results, shots):
 
 
 def run_blocked_storage(browser, url, viewport, results, shots):
-    context, page, errors = new_page(browser, viewport, blocked_storage=True)
+    context, page, errors, logs, requests = new_page(browser, viewport, blocked_storage=True)
     page.goto(url, wait_until="load", timeout=30000)
     state = page.evaluate("""() => ({
       openVisible: document.getElementById('avatar-open-btn').getBoundingClientRect().width > 0,
@@ -444,7 +508,7 @@ def wait_sheet(page, open_expected=True, timeout_ms=8000):
 
 
 def run_city_checks(browser, url, viewport, results, shots):
-    context, page, errors = new_page(browser, viewport)
+    context, page, errors, logs, requests = new_page(browser, viewport)
     page.goto(url, wait_until="load", timeout=30000)
     page.wait_for_timeout(600)
     phase0 = page.evaluate("document.getElementById('viewport').dataset.phase")
@@ -490,6 +554,235 @@ def run_city_checks(browser, url, viewport, results, shots):
     context.close()
 
 
+def run_records_checks(browser, url, viewport, results, shots):
+    context, page, errors, logs, requests = new_page(browser, viewport)
+    page.goto(url, wait_until="load", timeout=30000)
+    page.wait_for_timeout(300)
+
+    # Two stored avatars: Marina from the main button, Pico from "+ New avatar".
+    save_avatar(page, "Marina")
+    save_avatar(page, "Pico", hair="curly", new=True)
+    open_creator(page)
+
+    # D-1: switch to Marina with the keyboard. Focus must land on that chip.
+    page.evaluate("""() => {
+      const chip = [...document.querySelectorAll('.avatar-chip')].find((c) => c.textContent === 'Marina');
+      if (chip) chip.focus();
+    }""")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(80)
+    keyboard_switch = page.evaluate("""() => {
+      const a = document.activeElement;
+      const chip = [...document.querySelectorAll('.avatar-chip')].find((c) => c.textContent === 'Marina');
+      return { isChip: a === chip, tag: a ? a.tagName : 'NONE', text: a ? a.textContent : '',
+               pressed: chip ? chip.getAttribute('aria-pressed') : null,
+               topbar: document.getElementById('avatar-open-btn').textContent };
+    }""")
+    check(results, f"{viewport}: Enter on a chip switches avatar and focus lands on that chip (D-1)",
+          keyboard_switch["isChip"] and keyboard_switch["pressed"] == "true"
+          and keyboard_switch["topbar"] == "Marina", keyboard_switch)
+
+    record_buttons = page.evaluate("""() => {
+      const bar = document.getElementById('record-actions');
+      const vis = (id) => { const el = document.getElementById(id); if (!el) return false;
+        const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+      return { bar: Boolean(bar && !bar.hidden), id: vis('open-id-card-btn'),
+               cert: vis('open-certificate-btn'), tree: vis('open-tree-btn') };
+    }""")
+    check(results, f"{viewport}: existing avatar shows ID card, birth certificate and relationships buttons",
+          all(record_buttons.values()), record_buttons)
+
+    stored = page.evaluate("(key) => JSON.parse(localStorage.getItem(key))", STORAGE_KEY)
+    marina = next((a for a in stored["avatars"] if a["design"]["name"] == "Marina"), None)
+    pico = next((a for a in stored["avatars"] if a["design"]["name"] == "Pico"), None)
+    dob = None
+    if marina and marina.get("createdAt"):
+        when = datetime.fromisoformat(marina["createdAt"].replace("Z", "+00:00")).astimezone(timezone.utc)
+        dob = f"{when.day} {when.strftime('%B')} {when.year}"
+
+    # --- ID card drawer ---
+    clicked = click_if(page, "#open-id-card-btn")
+    page.wait_for_timeout(100)
+    state = layer_state(page, "id-card-modal")
+    text = page.evaluate("""() => {
+      const body = document.getElementById('id-card-body');
+      return body ? body.textContent : '';
+    }""")
+    check(results, f"{viewport}: ID card drawer opens from the avatar and fits the viewport",
+          bool(clicked and state and state["open"] and state["focusInside"] and state["inert"]
+               and not state["overflow"] and state["cardLeft"] >= 0
+               and state["cardRight"] <= state["viewportW"] + 1
+               and 0 < state["cardWidth"] <= state["viewportW"]), state)
+    check(results, f"{viewport}: ID card shows name, derived DOB, provider, design and issued city",
+          "Marina" in text and dob is not None and dob in text and "Not connected (local only)" in text
+          and "Sand tee" in text and "Tiffany's City" in text and "Issued in" in text,
+          {"dob": dob, "text": text[:300]})
+    page.screenshot(path=str(shots / f"{viewport}-07-id-card.png"))
+    outside = 0
+    for key in (["Tab"] * 5 + ["Shift+Tab"] * 3):
+        page.keyboard.press(key)
+        if not active_in_modal(page, "id-card-modal"):
+            outside += 1
+    check(results, f"{viewport}: focus stays in the ID card drawer (Tab/Shift+Tab)", outside == 0, f"outside={outside}")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(60)
+    after = page.evaluate("""() => {
+      const cardLayer = document.getElementById('id-card-modal');
+      return {
+        idHidden: !cardLayer || cardLayer.hidden,
+        avatarHidden: document.getElementById('avatar-modal').hidden,
+        focus: document.activeElement ? document.activeElement.id : 'NONE',
+        inert: document.getElementById('topbar').inert,
+      };
+    }""")
+    check(results, f"{viewport}: Escape closes the ID card and returns focus to its button",
+          after["idHidden"] and not after["avatarHidden"] and after["focus"] == "open-id-card-btn"
+          and not after["inert"], after)
+
+    # --- Birth certificate scroll ---
+    click_if(page, "#open-certificate-btn")
+    page.wait_for_timeout(100)
+    cert_state = layer_state(page, "certificate-modal")
+    cert = page.evaluate("""() => {
+      const body = document.getElementById('certificate-body');
+      return {
+        scroll: Boolean(document.querySelector('.certificate-scroll')),
+        rolls: document.querySelectorAll('.certificate-roll').length,
+        labels: body ? [...body.querySelectorAll('dt')].map((n) => n.textContent) : [],
+        text: body ? body.textContent : '',
+      };
+    }""")
+    check(results, f"{viewport}: birth certificate opens as a scroll and fits the viewport",
+          bool(cert_state and cert_state["open"] and cert_state["focusInside"] and cert_state["inert"]
+               and not cert_state["overflow"] and cert_state["cardLeft"] >= 0
+               and cert_state["cardRight"] <= cert_state["viewportW"] + 1
+               and 0 < cert_state["cardWidth"] <= cert_state["viewportW"]
+               and cert["scroll"] and cert["rolls"] == 2), {**cert_state, "scroll": cert["scroll"], "rolls": cert["rolls"]})
+    expected_labels = ["Name", "Date of birth", "Stage", "Proportions", "Provider", "Record ID"]
+    check(results, f"{viewport}: birth certificate lists name, DOB, stage, proportions, provider and record id",
+          cert["labels"] == expected_labels and "Marina" in cert["text"] and dob is not None and dob in cert["text"]
+          and "Baby" in cert["text"] and "×1.55" in cert["text"] and "×0.62" in cert["text"]
+          and "×1.35" in cert["text"] and "×0.70" in cert["text"]
+          and "Not connected (local only)" in cert["text"] and marina is not None and marina["id"] in cert["text"],
+          {"labels": cert["labels"], "text": cert["text"][:300]})
+    page.screenshot(path=str(shots / f"{viewport}-08-birth-certificate.png"))
+    outside = 0
+    for key in (["Tab"] * 4 + ["Shift+Tab"] * 2):
+        page.keyboard.press(key)
+        if not active_in_modal(page, "certificate-modal"):
+            outside += 1
+    check(results, f"{viewport}: focus stays in the birth certificate", outside == 0, f"outside={outside}")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(60)
+    after_cert = page.evaluate("""() => {
+      const certLayer = document.getElementById('certificate-modal');
+      return {
+        hidden: !certLayer || certLayer.hidden,
+        avatarHidden: document.getElementById('avatar-modal').hidden,
+        focus: document.activeElement ? document.activeElement.id : 'NONE',
+      };
+    }""")
+    check(results, f"{viewport}: Escape closes the birth certificate and returns focus to its button",
+          after_cert["hidden"] and not after_cert["avatarHidden"] and after_cert["focus"] == "open-certificate-btn",
+          after_cert)
+
+    # --- Relationship tree ---
+    click_if(page, "#open-tree-btn")
+    page.wait_for_timeout(100)
+    tree_state = layer_state(page, "relationship-modal")
+    tree = page.evaluate("""() => {
+      const body = document.getElementById('relationship-body');
+      const note = document.getElementById('relationship-note');
+      return {
+        cards: body ? body.querySelectorAll('.rel-card').length : 0,
+        unknown: body ? body.querySelectorAll('.rel-fact.is-unknown').length : 0,
+        knownLinks: body ? body.querySelectorAll('.rel-children').length : 0,
+        text: body ? body.textContent : '',
+        note: note ? note.textContent : '',
+      };
+    }""")
+    check(results, f"{viewport}: relationship tree shows both avatars and marks unstored links not known",
+          bool(tree_state and tree_state["open"] and tree_state["focusInside"] and tree_state["inert"]
+               and not tree_state["overflow"] and tree_state["cardLeft"] >= 0
+               and tree_state["cardRight"] <= tree_state["viewportW"] + 1)
+          and tree["cards"] == 2 and tree["unknown"] == 6 and tree["knownLinks"] == 0
+          and "Marina" in tree["text"] and "Pico" in tree["text"]
+          and tree["text"].count("Not known") == 6
+          and "No creator, parent or caregiver links are stored" in tree["note"],
+          {**(tree_state or {}), **{k: tree[k] for k in ("cards", "unknown", "knownLinks", "note")}})
+    page.screenshot(path=str(shots / f"{viewport}-09-relationships.png"))
+    outside = 0
+    for key in (["Tab"] * 4 + ["Shift+Tab"] * 2):
+        page.keyboard.press(key)
+        if not active_in_modal(page, "relationship-modal"):
+            outside += 1
+    check(results, f"{viewport}: focus stays in the relationship tree", outside == 0, f"outside={outside}")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(60)
+    after_tree = page.evaluate("""() => {
+      const relLayer = document.getElementById('relationship-modal');
+      return {
+        hidden: !relLayer || relLayer.hidden,
+        avatarHidden: document.getElementById('avatar-modal').hidden,
+        focus: document.activeElement ? document.activeElement.id : 'NONE',
+      };
+    }""")
+    check(results, f"{viewport}: Escape closes the relationship tree and returns focus to its button",
+          after_tree["hidden"] and not after_tree["avatarHidden"] and after_tree["focus"] == "open-tree-btn",
+          after_tree)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(60)
+
+    # --- Multi-avatar copy: creator and connect flow ---
+    click_if(page, "#avatar-new-btn")
+    page.wait_for_timeout(80)
+    cost = page.evaluate("""() => {
+      const note = document.getElementById('cost-note');
+      return { visible: Boolean(note && !note.hidden), text: note ? note.textContent : '',
+               inAvatar: Boolean(note && document.getElementById('avatar-modal').contains(note)) };
+    }""")
+    check(results, f"{viewport}: extra avatar copy names the agent cost and donated capacity",
+          cost["visible"] and cost["inAvatar"]
+          and "compute and care time that could go to another agent" in cost["text"]
+          and "surplus capacity is donated to other agents" in cost["text"], cost)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(60)
+    click_if(page, "#agent-connect-btn")
+    page.wait_for_timeout(80)
+    page.check("#connect-understand")
+    click_if(page, "#connect-continue-btn")
+    page.wait_for_timeout(80)
+    cost_connect = page.evaluate("""() => {
+      const note = document.getElementById('cost-note');
+      return { visible: Boolean(note && !note.hidden), text: note ? note.textContent : '',
+               inConnect: Boolean(note && document.getElementById('connect-modal').contains(note)) };
+    }""")
+    check(results, f"{viewport}: connect flow shows the same donated-capacity copy",
+          cost_connect["visible"] and cost_connect["inConnect"]
+          and "surplus capacity is donated to other agents" in cost_connect["text"], cost_connect)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(60)
+
+    # --- No aging ladder data reaches the page, DOM, console, network or stored record ---
+    page_text = page.evaluate("document.body.innerText")
+    blob = page.evaluate("""(key) => ({
+      storage: localStorage.getItem(key) || '',
+      globals: Object.keys(window).filter((k) => /aging|tier/i.test(k)),
+    })""", STORAGE_KEY)
+    console_text = "\n".join(logs)
+    page_hits = [m for m in TIER_MARKERS if m in page_text]
+    storage_hits = [m for m in TIER_MARKERS if m in blob["storage"]]
+    console_hits = [m for m in TIER_MARKERS if m in console_text]
+    script_requests = [r for r in requests if "aging" in r.lower()]
+    check(results, f"{viewport}: no aging ladder text in the page, DOM, console or stored record",
+          not page_hits and not storage_hits and not console_hits and not script_requests and not blob["globals"],
+          {"page": page_hits, "storage": storage_hits, "console": console_hits,
+           "requests": script_requests, "globals": blob["globals"]})
+    real_errors = [e for e in errors if "ERR_FAILED" not in e and "net::" not in e]
+    check(results, f"{viewport}: records checks have no page errors", not real_errors, real_errors)
+    context.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
@@ -512,7 +805,7 @@ def main():
             browser = p.chromium.launch()
             for viewport in VIEWPORTS:
                 for label, fn in (("flow", run_flow_checks), ("blocked storage", run_blocked_storage),
-                                  ("city", run_city_checks)):
+                                  ("records", run_records_checks), ("city", run_city_checks)):
                     try:
                         out = fn(browser, url, viewport, results, shots)
                         if label == "flow":

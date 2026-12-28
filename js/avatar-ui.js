@@ -6,6 +6,10 @@ import {
   clampPersonality, createAvatar, loadStore, saveStore, upsertAvatar, activeAvatar,
   setActiveAvatar,
 } from "./avatar.js";
+import {
+  UNKNOWN_RELATION, NOT_RECORDED, providerLabel, buildIdCard, buildCertificate,
+  buildRelationshipTree,
+} from "./records.js";
 
 // --- DOM references ---
 const openBtn = document.getElementById("avatar-open-btn");
@@ -47,6 +51,27 @@ const connectError = document.getElementById("connect-error");
 const connectBackBtn = document.getElementById("connect-back-btn");
 const connectNextBtn = document.getElementById("connect-next-btn");
 
+const recordActions = document.getElementById("record-actions");
+const openIdCardBtn = document.getElementById("open-id-card-btn");
+const openCertificateBtn = document.getElementById("open-certificate-btn");
+const openTreeBtn = document.getElementById("open-tree-btn");
+
+const idCardModal = document.getElementById("id-card-modal");
+const idCardCloseBtn = document.getElementById("id-card-close-btn");
+const idCardBody = document.getElementById("id-card-body");
+
+const certificateModal = document.getElementById("certificate-modal");
+const certificateCloseBtn = document.getElementById("certificate-close-btn");
+const certificateBody = document.getElementById("certificate-body");
+
+const relationshipModal = document.getElementById("relationship-modal");
+const relationshipCloseBtn = document.getElementById("relationship-close-btn");
+const relationshipNote = document.getElementById("relationship-note");
+const relationshipBody = document.getElementById("relationship-body");
+
+// Topmost first: record views open over the avatar panel, which opens over connect.
+const modalLayers = [idCardModal, certificateModal, relationshipModal, avatarModal, connectModal];
+
 const designFields = new Set([
   hairStyleSelect, hairColorSelect, bodySelect, clothesSelect, glassesSelect, skinSelect, heightSelect,
 ]);
@@ -67,10 +92,10 @@ function getStorage() {
 }
 
 let store = loadStore(getStorage());
-let editing = null; // { id: string|null, provider: object|null, createdAt: string|null }
+let editing = null; // { id: string|null, provider: object|null, createdAt: string|null, relations: object|null }
 let draftDesign = defaultDesign();
 let chosenProvider = null;
-let lastFocus = null;
+const focusStack = [];
 let inerted = [];
 let switcherKey = null;
 let draftPersonality = clampPersonality();
@@ -78,7 +103,12 @@ let draftPersonality = clampPersonality();
 // --- Small helpers ---
 const round = (v) => Math.round(v * 10) / 10;
 const preset = (list, id) => list.find((item) => item.id === id) || list[0];
-const providerLabel = (id) => (id === "github" ? "GitHub" : id === "google" ? "Google" : "");
+const el = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
 const storageMessage = () => (getStorage()
   ? "Could not save to this browser. Local storage may be full or blocked."
   : "Local storage is unavailable in this browser, so this avatar cannot be saved.");
@@ -109,11 +139,11 @@ function setBackgroundInert(layer) {
 function showModal(layer, focusTarget, { keepFocus = false } = {}) {
   if (!keepFocus) {
     const active = document.activeElement;
-    lastFocus = active instanceof HTMLElement && active !== document.body ? active : null;
+    if (active instanceof HTMLElement && active !== document.body) focusStack.push(active);
   }
   layer.hidden = false;
   setBackgroundInert(layer);
-  const card = layer.querySelector(".onboarding-card");
+  const card = layer.querySelector(".onboarding-card, .record-drawer");
   if (card) card.scrollTop = 0;
   if (focusTarget) focusTarget.focus({ preventScroll: true });
 }
@@ -121,15 +151,12 @@ function showModal(layer, focusTarget, { keepFocus = false } = {}) {
 function closeModal(layer, { restoreFocus = true, keepFocus = false } = {}) {
   layer.hidden = true;
   clearBackgroundInert();
-  const target = lastFocus;
-  if (!keepFocus) lastFocus = null;
+  const target = keepFocus ? null : focusStack.pop();
   if (restoreFocus && target && document.contains(target)) target.focus();
 }
 
 function openLayer() {
-  if (!avatarModal.hidden) return avatarModal;
-  if (!connectModal.hidden) return connectModal;
-  return null;
+  return modalLayers.find((layer) => !layer.hidden) || null;
 }
 
 function focusableIn(layer) {
@@ -355,10 +382,18 @@ function setProviderLine(provider) {
   providerLine.textContent = provider ? `Connected with ${providerLabel(provider.id)} (simulated). No real login.` : "";
 }
 
+// Rebuild the chips only when the avatar set changes. When only the active id
+// changes, update aria-pressed in place so the focused chip stays in the DOM.
 function renderSwitcher(activeId) {
   const show = Boolean(editing && editing.id) && store.avatars.length > 1;
-  const key = show ? `${activeId}|${store.avatars.map((avatar) => `${avatar.id}:${avatar.design.name}`).join("|")}` : "";
-  if (key === switcherKey) return;
+  const key = show ? store.avatars.map((avatar) => `${avatar.id}:${avatar.design.name}`).join("|") : "";
+  if (key === switcherKey) {
+    avatarSwitcher.hidden = !show;
+    for (const chip of avatarSwitcher.querySelectorAll("[data-avatar-id]")) {
+      chip.setAttribute("aria-pressed", String(chip.dataset.avatarId === activeId));
+    }
+    return;
+  }
   switcherKey = key;
   avatarSwitcher.hidden = !show;
   avatarSwitcher.replaceChildren();
@@ -381,13 +416,16 @@ function renderSwitcher(activeId) {
 function loadExistingIntoPanel(avatarId) {
   const avatar = store.avatars.find((item) => item.id === avatarId);
   if (!avatar) return;
-  editing = { id: avatar.id, provider: avatar.provider, createdAt: avatar.createdAt };
+  editing = {
+    id: avatar.id, provider: avatar.provider, createdAt: avatar.createdAt, relations: avatar.relations || null,
+  };
   draftDesign = { ...avatar.design };
   draftPersonality = clampPersonality(avatar.personality);
   avatarTitle.textContent = "Your avatar";
   avatarSaveBtn.textContent = "Save changes";
   placeCostNote(avatarSwitcher, false);
   setProviderLine(avatar.provider);
+  recordActions.hidden = false;
   renderSwitcher(avatar.id);
   writeForm();
   setAvatarError("");
@@ -397,13 +435,14 @@ function openCreator({ avatarId = null, provider = null, name = "" } = {}, { kee
   if (avatarId && store.avatars.some((item) => item.id === avatarId)) {
     loadExistingIntoPanel(avatarId);
   } else {
-    editing = { id: null, provider, createdAt: null };
+    editing = { id: null, provider, createdAt: null, relations: null };
     draftDesign = { ...defaultDesign(), name };
     draftPersonality = clampPersonality();
     avatarTitle.textContent = "Create your avatar";
     avatarSaveBtn.textContent = "Welcome the baby";
     placeCostNote(avatarSwitcher, store.avatars.length > 0);
     setProviderLine(provider);
+    recordActions.hidden = true;
     renderSwitcher(null);
     writeForm();
     setAvatarError("");
@@ -416,6 +455,9 @@ function selectAvatar(avatarId) {
   store = setActiveAvatar(store, avatarId);
   loadExistingIntoPanel(avatarId);
   if (!saveStore(getStorage(), store)) setAvatarError(storageMessage());
+  const chip = Array.from(avatarSwitcher.querySelectorAll("[data-avatar-id]"))
+    .find((item) => item.dataset.avatarId === avatarId);
+  (chip || nameInput).focus({ preventScroll: true });
   renderTopbar();
 }
 
@@ -434,6 +476,7 @@ function saveFromCreator() {
       personality: readFormPersonality(),
       provider: editing.provider,
       createdAt: editing.createdAt,
+      relations: editing.relations,
       now: Date.now(),
     });
   } catch (err) {
@@ -448,6 +491,136 @@ function saveFromCreator() {
   store = next;
   renderTopbar();
   closeModal(avatarModal);
+}
+
+// --- Records: ID card drawer, birth certificate scroll, relationship tree ---
+function factList(rows) {
+  const list = el("dl", "record-facts");
+  for (const [label, value] of rows) {
+    const row = el("div", "record-fact");
+    row.append(el("dt", "", label), el("dd", "", value));
+    list.appendChild(row);
+  }
+  return list;
+}
+
+function existingAvatar() {
+  if (!editing || !editing.id) return null;
+  return store.avatars.find((item) => item.id === editing.id) || null;
+}
+
+function renderIdCard(avatar, card) {
+  const article = el("article", "id-card");
+  const band = el("header", "id-card-band");
+  band.append(el("span", "id-card-city", card.issuedIn), el("span", "id-card-kind", "Avatar ID"));
+  const main = el("div", "id-card-main");
+  const portrait = el("div", "id-card-portrait");
+  portrait.setAttribute("aria-hidden", "true");
+  portrait.innerHTML = buildAvatarSvg(avatar.design, avatar.stage === "baby" ? "baby" : "adult");
+  main.append(portrait, factList([
+    ["Name", card.name],
+    ["Date of birth", card.dateOfBirth ? card.dateOfBirth.label : NOT_RECORDED],
+    ["Provider", card.provider],
+    ["Design", card.design],
+    ["Issued in", card.issuedIn],
+  ]));
+  article.append(band, main, el("footer", "id-card-foot", `Record ${card.recordId}`));
+  idCardBody.replaceChildren(article);
+}
+
+function renderCertificate(cert) {
+  const scroll = el("article", "certificate-scroll");
+  const paper = el("div", "certificate-paper");
+  paper.append(
+    el("p", "certificate-city", cert.issuedIn),
+    el("p", "certificate-lead", "This scroll certifies the first record of a new resident."),
+  );
+  const rows = el("dl", "certificate-rows");
+  for (const { label, value } of cert.rows) {
+    const row = el("div", "certificate-row");
+    row.append(el("dt", "", label), el("dd", "", value));
+    rows.appendChild(row);
+  }
+  paper.append(rows, el("span", "certificate-seal"));
+  scroll.append(el("div", "certificate-roll"), paper, el("div", "certificate-roll"));
+  certificateBody.replaceChildren(scroll);
+}
+
+function relationRow(label, value, known) {
+  const row = el("div", known ? "rel-fact" : "rel-fact is-unknown");
+  row.append(el("dt", "", label), el("dd", "", known ? value : UNKNOWN_RELATION));
+  return row;
+}
+
+function treeBranch(node, byId, childrenByParent) {
+  const branch = el("li", "rel-branch");
+  const card = el("article", "rel-card");
+  const head = el("header", "rel-card-head");
+  head.append(el("strong", "", node.name), el("span", "rel-stage", node.stage));
+  const facts = el("dl", "rel-facts");
+  facts.append(
+    relationRow("Creator", null, false),
+    relationRow("Parent", node.parentName, Boolean(node.parentId)),
+    relationRow("Caregiver", node.caregiverName, Boolean(node.caregiverId)),
+  );
+  card.append(head, facts);
+  branch.appendChild(card);
+  const childIds = childrenByParent.get(node.id) || [];
+  if (childIds.length) {
+    const children = el("ul", "rel-children");
+    for (const childId of childIds) children.appendChild(treeBranch(byId.get(childId), byId, childrenByParent));
+    branch.appendChild(children);
+  }
+  return branch;
+}
+
+function renderRelationshipTree() {
+  const tree = buildRelationshipTree(store);
+  if (!tree.nodes.length) {
+    relationshipNote.textContent = "No avatars are saved yet.";
+    relationshipBody.replaceChildren();
+    return;
+  }
+  relationshipNote.textContent = tree.hasKnownLinks
+    ? "Lines show links that are stored in the records. Missing links are not known."
+    : "No creator, parent or caregiver links are stored for these avatars. Each one is shown as not known.";
+  const byId = new Map(tree.nodes.map((node) => [node.id, node]));
+  const childrenByParent = new Map();
+  const roots = [];
+  for (const node of tree.nodes) {
+    if (node.parentId) {
+      const list = childrenByParent.get(node.parentId) || [];
+      list.push(node.id);
+      childrenByParent.set(node.parentId, list);
+    } else {
+      roots.push(node.id);
+    }
+  }
+  const forest = el("ul", "rel-tree");
+  for (const rootId of roots) forest.appendChild(treeBranch(byId.get(rootId), byId, childrenByParent));
+  relationshipBody.replaceChildren(forest);
+}
+
+function openIdCard() {
+  const avatar = existingAvatar();
+  const card = avatar ? buildIdCard(avatar) : null;
+  if (!card) return;
+  renderIdCard(avatar, card);
+  showModal(idCardModal, idCardCloseBtn);
+}
+
+function openCertificate() {
+  const avatar = existingAvatar();
+  const cert = avatar ? buildCertificate(avatar) : null;
+  if (!cert) return;
+  renderCertificate(cert);
+  showModal(certificateModal, certificateCloseBtn);
+}
+
+function openRelationship() {
+  if (!existingAvatar()) return;
+  renderRelationshipTree();
+  showModal(relationshipModal, relationshipCloseBtn);
 }
 
 // --- Top-left buttons ---
@@ -553,6 +726,13 @@ function init() {
   avatarCloseBtn.addEventListener("click", () => closeModal(avatarModal));
   avatarCancelBtn.addEventListener("click", () => closeModal(avatarModal));
 
+  openIdCardBtn.addEventListener("click", openIdCard);
+  openCertificateBtn.addEventListener("click", openCertificate);
+  openTreeBtn.addEventListener("click", openRelationship);
+  idCardCloseBtn.addEventListener("click", () => closeModal(idCardModal));
+  certificateCloseBtn.addEventListener("click", () => closeModal(certificateModal));
+  relationshipCloseBtn.addEventListener("click", () => closeModal(relationshipModal));
+
   avatarSwitcher.addEventListener("click", (event) => {
     const chip = event.target.closest("[data-avatar-id]");
     if (chip) selectAvatar(chip.dataset.avatarId);
@@ -587,7 +767,7 @@ function init() {
     });
   }
 
-  for (const layer of [avatarModal, connectModal]) {
+  for (const layer of modalLayers) {
     layer.addEventListener("click", (event) => {
       if (event.target === layer) closeModal(layer);
     });

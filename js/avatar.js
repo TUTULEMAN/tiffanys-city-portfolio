@@ -165,19 +165,35 @@ export function normalizeProvider(provider) {
   return { id: provider.id, simulated: true };
 }
 
-export function createAvatar({ id, design, personality, provider = null, now = Date.now(), createdAt = null }) {
+// Optional stored relations keep only non-empty target ids that are not the avatar itself.
+function normalizeRelations(raw, selfId) {
+  if (!isPlainObject(raw)) return null;
+  const out = {};
+  for (const field of ["parentId", "caregiverId"]) {
+    const value = typeof raw[field] === "string" ? raw[field].trim() : "";
+    out[field] = value && value !== selfId ? value : null;
+  }
+  return out.parentId || out.caregiverId ? out : null;
+}
+
+export function createAvatar({
+  id, design, personality, provider = null, now = Date.now(), createdAt = null, relations = null,
+}) {
   if (typeof id !== "string" || id.trim() === "") throw new Error("Avatar id is required.");
   const checked = validateDesign(design);
   if (!checked.ok) throw new Error(checked.errors.join(" "));
   const stamp = typeof createdAt === "string" && createdAt !== "" ? createdAt : new Date(now).toISOString();
+  const cleanId = id.trim();
+  const cleanRelations = normalizeRelations(relations, cleanId);
   return {
-    id: id.trim(),
+    id: cleanId,
     design: checked.design,
     stage: "baby",
     baby: deriveBaby(checked.design),
     personality: clampPersonality(personality),
     provider: normalizeProvider(provider),
     createdAt: stamp,
+    ...(cleanRelations ? { relations: cleanRelations } : {}),
   };
 }
 
@@ -193,14 +209,17 @@ export function normalizeStoredAvatar(raw) {
   } catch {
     return null;
   }
+  const cleanId = raw.id.trim();
+  const relations = normalizeRelations(raw.relations, cleanId);
   return {
-    id: raw.id.trim(),
+    id: cleanId,
     design: checked.design,
     stage: "baby",
     baby: deriveBaby(checked.design),
     personality: clampPersonality(raw.personality),
     provider,
     createdAt: typeof raw.createdAt === "string" ? raw.createdAt : "",
+    ...(relations ? { relations } : {}),
   };
 }
 
@@ -217,6 +236,17 @@ function cleanStore(store) {
     if (!avatar || seen.has(avatar.id)) continue;
     seen.add(avatar.id);
     avatars.push(avatar);
+  }
+  // Stored relations must point at another avatar kept in this store.
+  for (const avatar of avatars) {
+    if (!avatar.relations) continue;
+    const keep = {};
+    for (const field of ["parentId", "caregiverId"]) {
+      const target = avatar.relations[field];
+      keep[field] = target && target !== avatar.id && seen.has(target) ? target : null;
+    }
+    if (keep.parentId || keep.caregiverId) avatar.relations = keep;
+    else delete avatar.relations;
   }
   const activeId = typeof store.activeId === "string" && seen.has(store.activeId)
     ? store.activeId

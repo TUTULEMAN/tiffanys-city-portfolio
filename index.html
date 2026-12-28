@@ -368,10 +368,16 @@
         </header>
 
         <p id="cost-note" class="onboarding-note" hidden>
-          Each extra avatar costs more to run and care for. Support comes from fundraisers and from people who want to help the project's public mission. This prototype charges nothing and has no billing.
+          Each extra avatar costs more compute and care time that could go to another agent; surplus capacity is donated to other agents. This prototype charges nothing and has no billing.
         </p>
 
         <div id="avatar-switcher" class="avatar-switcher" hidden></div>
+
+        <div id="record-actions" class="record-actions" hidden>
+          <button id="open-id-card-btn" class="onboarding-btn onboarding-btn--small onboarding-btn--ghost" type="button">ID card</button>
+          <button id="open-certificate-btn" class="onboarding-btn onboarding-btn--small onboarding-btn--ghost" type="button">Birth certificate</button>
+          <button id="open-tree-btn" class="onboarding-btn onboarding-btn--small onboarding-btn--ghost" type="button">Relationships</button>
+        </div>
 
         <form id="avatar-form" class="avatar-form" novalidate>
           <div class="avatar-preview-row">
@@ -480,6 +486,40 @@
             <button id="connect-next-btn" class="onboarding-btn" type="button">Continue to avatar creator</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- ID card drawer -->
+    <div id="id-card-modal" class="onboarding-layer record-layer--drawer" hidden>
+      <aside class="record-drawer" role="dialog" aria-modal="true" aria-labelledby="id-card-title">
+        <header class="onboarding-head">
+          <h2 id="id-card-title" class="onboarding-title">ID card</h2>
+          <button id="id-card-close-btn" class="onboarding-close" type="button" aria-label="Close ID card">Close &times;</button>
+        </header>
+        <div id="id-card-body"></div>
+      </aside>
+    </div>
+
+    <!-- Birth certificate scroll -->
+    <div id="certificate-modal" class="onboarding-layer" hidden>
+      <div class="onboarding-card record-card" role="dialog" aria-modal="true" aria-labelledby="certificate-title">
+        <header class="onboarding-head">
+          <h2 id="certificate-title" class="onboarding-title">Birth certificate</h2>
+          <button id="certificate-close-btn" class="onboarding-close" type="button" aria-label="Close birth certificate">Close &times;</button>
+        </header>
+        <div id="certificate-body"></div>
+      </div>
+    </div>
+
+    <!-- Relationship tree -->
+    <div id="relationship-modal" class="onboarding-layer" hidden>
+      <div class="onboarding-card record-card" role="dialog" aria-modal="true" aria-labelledby="relationship-title">
+        <header class="onboarding-head">
+          <h2 id="relationship-title" class="onboarding-title">Relationships</h2>
+          <button id="relationship-close-btn" class="onboarding-close" type="button" aria-label="Close relationships">Close &times;</button>
+        </header>
+        <p id="relationship-note" class="onboarding-hint"></p>
+        <div id="relationship-body"></div>
       </div>
     </div>
   </main>
