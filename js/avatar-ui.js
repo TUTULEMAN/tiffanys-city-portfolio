@@ -15,7 +15,7 @@ import {
   UNKNOWN_RELATION, NOT_RECORDED, providerLabel, buildIdCard, buildCertificate,
   buildRelationshipTree,
 } from "./records.js";
-import { createInertLock } from "./inert.js";
+import { createInertLock, trapTab } from "./inert.js";
 
 // --- DOM references ---
 const openBtn = document.getElementById("avatar-open-btn");
@@ -161,29 +161,6 @@ function closeModal(layer, { restoreFocus = true, keepFocus = false } = {}) {
 
 function openLayer() {
   return modalLayers.find((layer) => !layer.hidden) || null;
-}
-
-function focusableIn(layer) {
-  return Array.from(layer.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'))
-    .filter((el) => !el.disabled && el.getClientRects().length > 0);
-}
-
-function trapTab(event, layer) {
-  const items = focusableIn(layer);
-  if (!items.length) return;
-  const first = items[0];
-  const last = items[items.length - 1];
-  const active = document.activeElement;
-  if (!layer.contains(active)) {
-    event.preventDefault();
-    (event.shiftKey ? last : first).focus();
-  } else if (event.shiftKey && active === first) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && active === last) {
-    event.preventDefault();
-    first.focus();
-  }
 }
 
 function newAvatarId() {

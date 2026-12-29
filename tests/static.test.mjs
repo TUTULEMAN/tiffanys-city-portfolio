@@ -333,8 +333,11 @@ assert.ok(/function setNameBtn\(/.test(cityLifeSource) && !/dom\.nameBtn\.style\
 
 // --- Second fix pass: council focus trap, overlay string cache, frame budget, roles startup retry ---
 assert.ok(/id="council-sheet"[^>]*role="dialog" aria-modal="true"/.test(html), "council sheet is marked as a modal dialog");
-assert.ok(rolesUiSource.includes("event.key !== \"Tab\"") && rolesUiSource.includes("councilSheet.contains(active)"),
-  "council sheet traps Tab inside the open sheet");
+assert.ok(rolesUiSource.includes("event.key !== \"Tab\"") && rolesUiSource.includes("trapTab(event, councilSheet)")
+  && uiSource.includes("trapTab(event, layer)")
+  && inertSource.includes("export function focusableIn(") && inertSource.includes("export function trapTab(")
+  && !rolesUiSource.includes("councilFocusables") && !uiSource.includes("function focusableIn("),
+  "both modal and council sheet share the trapTab helper from js/inert.js");
 assert.ok(rolesUiSource.includes("createInertLock(") && rolesUiSource.includes("councilInert.set(councilSheet)")
   && rolesUiSource.includes("councilInert.clear()"),
   "council sheet makes the page behind it inert while open");
@@ -349,6 +352,14 @@ assert.ok(/function setNameBtn\(hidden, text, x, y\)/.test(cityLifeSource)
   && cityLifeSource.includes("placeOverlay(dom.nameBtn, nameBtnView, x, y)")
   && cityLifeSource.includes("placeOverlay(el, speechView, x, y)"),
   "both overlays go through the change-guarded overlay writer");
+const buildFigureBody = fnBody(cityLifeSource, "buildFigure");
+assert.ok(buildFigureBody && /!global\.CityInterior\s*\|\|\s*typeof global\.CityInterior\.createGuideFigure\s*!==\s*['"]function['"]/.test(buildFigureBody)
+  && buildFigureBody.includes("if (!figure) return null;"),
+  "buildFigure fails closed when CityInterior.createGuideFigure is missing");
+assert.ok(/function createState[\s\S]*?if \(!figure\) return null;/.test(cityLifeSource)
+  && /if \(!nextFigure\) return;/.test(cityLifeSource)
+  && /if \(!state\) return;/.test(cityLifeSource),
+  "city-life callers guard null figures returned by buildFigure");
 const browserSource = read("tests/browser_check.py");
 assert.ok(browserSource.includes("def frame_budget(") && browserSource.includes("p95FrameMs")
   && browserSource.includes("longFramesOver50") && browserSource.includes("rafJsP95")

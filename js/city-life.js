@@ -138,7 +138,9 @@
 
   // Reuse the guide figure from the interior module and recolor it to the avatar design.
   function buildFigure(palette) {
+    if (!global.CityInterior || typeof global.CityInterior.createGuideFigure !== 'function') return null;
     const figure = global.CityInterior.createGuideFigure(three);
+    if (!figure) return null;
     const swaps = new Map();
     const hides = new Set();
     const recolor = (orig) => {
@@ -271,6 +273,7 @@
     const homePlot = homePlotFor(spec.avatar.id);
     const home = yardPoint(homePlot, -1);
     const figure = buildFigure(spec.avatar.palette);
+    if (!figure) return null;
     figure.position.set(home.x, HOME_Y, home.z);
     ctx.scene.add(figure);
     return {
@@ -305,10 +308,12 @@
       state.introSeen = spec.introSeen === true;
       const key = paletteKey(spec.avatar.palette);
       if (key !== state.paletteKey) {
+        const nextFigure = buildFigure(spec.avatar.palette);
+        if (!nextFigure) return;
         ctx.scene.remove(state.figure);
         state.palette = spec.avatar.palette;
         state.paletteKey = key;
-        state.figure = buildFigure(spec.avatar.palette);
+        state.figure = nextFigure;
         state.figure.position.copy(state.pos);
         state.figure.rotation.y = state.rot;
         ctx.scene.add(state.figure);
@@ -317,6 +322,7 @@
     }
     removeAvatar();
     state = createState(spec, spec.introSeen);
+    if (!state) return;
     if (!state.introSeen) requestIntro();
     else startLife();
   }
@@ -386,6 +392,7 @@
     officerStates = [];
     rolesData.residents.forEach((def, index) => {
       const figure = buildFigure(def.palette);
+      if (!figure) return;
       const home = rolePoint(def.homePlot, -1);
       const work = rolePoint(def.workPlot, 1);
       figure.position.set(home.x, HOME_Y, home.z);
@@ -398,6 +405,7 @@
     });
     rolesData.officers.forEach((def) => {
       const figure = buildFigure(def.palette);
+      if (!figure) return;
       const start = rolePoint(def.route[0], 0);
       figure.position.set(start.x, HOME_Y, start.z);
       ctx.scene.add(figure);

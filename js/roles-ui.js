@@ -5,7 +5,7 @@ import {
   WALK_SPEED, WORK_SECONDS, HOME_SECONDS, OFFICER_SPEED, RESPOND_SECONDS,
   councilState,
 } from "./roles.js";
-import { createInertLock } from "./inert.js";
+import { createInertLock, trapTab } from "./inert.js";
 
 const councilBtn = document.getElementById("council-btn");
 const councilSheet = document.getElementById("council-sheet");
@@ -62,11 +62,6 @@ function syncDrawer() {
 
 let councilOpener = null;
 const councilInert = createInertLock();
-
-function councilFocusables() {
-  return Array.from(councilSheet.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'))
-    .filter((el) => !el.disabled && el.getClientRects().length > 0);
-}
 
 function openCouncil() {
   if (!councilSheet) return;
@@ -132,20 +127,6 @@ window.addEventListener("keydown", (event) => {
     return;
   }
   if (event.key !== "Tab") return;
-  const items = councilFocusables();
-  if (!items.length) return;
-  const first = items[0];
-  const last = items[items.length - 1];
-  const active = document.activeElement;
-  if (!councilSheet.contains(active)) {
-    event.preventDefault();
-    (event.shiftKey ? last : first).focus();
-  } else if (event.shiftKey && active === first) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && active === last) {
-    event.preventDefault();
-    first.focus();
-  }
+  trapTab(event, councilSheet);
 });
 if (!sendRoles()) window.addEventListener("load", sendRoles);

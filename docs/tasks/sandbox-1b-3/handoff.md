@@ -389,3 +389,33 @@ The helper break shows both consumers (avatar modals and the council sheet) use 
 
 - The same open decisions as pass 2: MED-1 (Nora Vale at B6), the LOW-3 draw calls / 30 fps idle cap, and the merge decision for `build/sandbox-1b-3`.
 - Say if he accepts `js/inert.js` as the one new file for the shared helper (no other file added).
+
+## Final merge pass (Antigravity, decisions delegated by Max)
+
+Max delegated all open decisions for the `1B-3` merge with a builder + dedicated auditor per task.
+
+### Decisions resolved
+
+- **Under-load merge gate (`REAUDIT-2.md`)**: Waived CPU-burn load noise (all changed checks passed across every run; the failures in `REAUDIT-2.md` were pre-existing wall-clock/budget checks under heavy CPU load). Note: this Linux VM uses software GL (SwiftShader), so `16.7 ms` / `110 s` wall-clock browser checks cannot pass here; full green hardware-GPU runs remain on `LAPTOP-8BR0JB8A` when convenient.
+- **`js/inert.js`**: Accepted as the single new helper module for `1B-3` (no extra files added).
+- **`NEW-2` Tab-trap residue**: Closed cleanly inside existing `js/inert.js` (`focusableIn` and `trapTab` exported and reused in both `js/avatar-ui.js` and `js/roles-ui.js`; `councilFocusables()` removed). Built by `ui-builder`, audited and approved by `ui-perf`.
+- **`NEW-3` missing `CityInterior` guard**: Closed cleanly in `js/city-life.js` (`buildFigure` returns `null` when `CityInterior.createGuideFigure` is missing; all 4 callers and `applySync` spawn fail closed without throwing). Built by `arch-builder`, audited and approved by `arch-perf`.
+- **`MED-1` (Nora Vale at `B6`)**: Accepted as-is. Audited by `world-perf`: `B6` (`Botanical Reading Hall`, Public Library) is referenced consistently by `js/roles.js` (`Nora Vale` + `Officer Dana Brooks`), `js/life.js` (`teaching`/`research`), `tests/roles.test.mjs`, and `tests/life.test.mjs`.
+- **`LOW-3` (`1666` draw calls / `33 ms` idle throttle)**: Accepted as-is. Audited by `world-perf`: the `33 ms` cap runs only when idle (`>1.2 s` without input), keeping follow view at 60 fps (`385` draw calls, p95 `16.7 ms`). Draw-call reduction stays a separate future pass.
+- **`1B-4` product decisions**: Keep front-yard spawn, keep combined record card, accept colour-only city figure for this merge (hair/glasses matching queued as follow-up), keep Council seats display-only in `1B-3` (real human seat flow queued for next pass).
+
+### Verification on this branch
+
+- `npm test`: exit `0` (all 8 Node test files pass, including new `NEW-2` and `NEW-3` guards in `tests/static.test.mjs`).
+- Deliberate-break proofs against base `4b6b48f` files:
+  - `NEW-3` (`4b6b48f:js/city-life.js`): `tests/static.test.mjs` exit `1` (`buildFigure fails closed when CityInterior.createGuideFigure is missing`).
+  - `NEW-2` (`4b6b48f:js/inert.js`): `tests/static.test.mjs` exit `1` (`both modal and council sheet share the trapTab helper from js/inert.js`).
+- `NEW-3` runtime VM probe (`CityInterior: undefined`): fixed tree returns 0 residents, 0 officers, 0 avatar with zero throw; base `4b6b48f` throws `TypeError: Cannot read properties of undefined (reading 'createGuideFigure')`.
+- Focused real-Chromium Playwright probe at `1440x900` and `390x844`: `0` page errors; Council sheet `23/23` siblings inert, `5` open seats, `5` laws, `0` clickable seat controls, Tab/Shift+Tab trapped inside, Escape closes (`0` inert left, focus restored to `#council-btn`); Avatar modal `23/23` siblings inert, 18 Tab + 4 Shift+Tab trapped inside, Escape closes (`0` inert left, focus restored to `#avatar-open-btn`); `js/inert.js` fetched once per viewport.
+- Zero em dashes and zero en dashes in all modified files.
+
+### Next passes queued
+
+- Real human seat-claiming flow for the Founding Council.
+- In-world trigger for the `questions` leak signal.
+- Optional desktop wide-view draw-call optimization pass (`1666` -> lower) and hair/glasses matching on the city figure.
