@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { roleLines } from "../js/roles.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => readFileSync(path.join(root, rel), "utf8");
@@ -268,5 +269,44 @@ for (const gone of ["buildAvatarSvg", "setInterval"]) {
 const scripts = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
 assert.ok(!scripts.some((s) => /three.*(examples|addons|GLTF)/i.test(s)), "no new three addons");
 assert.deepEqual(Object.keys(JSON.parse(read("package.json"))).sort(), ["description", "name", "private", "scripts", "type"], "no new dependencies");
+
+// --- Pass 1B-3: world roles ---
+const rolesSource = read("js/roles.js");
+const rolesUiSource = read("js/roles-ui.js");
+assert.ok(scripts.includes("js/roles-ui.js"), "index.html loads the roles UI module");
+assert.ok(scripts.indexOf("js/roles-ui.js") > scripts.indexOf("js/avatar-ui.js"), "roles UI loads after avatar UI");
+for (const id of ["council-btn", "council-sheet", "close-council-btn", "council-seats", "council-laws", "resident-speech", "officer-speech"]) {
+  assert.equal((html.match(new RegExp(`id="${id}"`, "g")) || []).length, 1, `index.html has one id="${id}"`);
+}
+assert.equal((html.match(/governance/gi) || []).length, 1, "the word governance appears once in the page");
+assert.ok(html.includes("City governance"), "the council sheet names governance");
+assert.ok(html.indexOf("City governance") > html.indexOf('id="council-sheet"') && html.indexOf("City governance") < html.indexOf('id="council-seats"'),
+  "governance heading sits inside the council sheet only");
+for (const file of ["styles.css", "app.js", "js/roles.js", "js/roles-ui.js", "js/city-life.js", "js/avatar-ui.js", "js/registry-ui.js"]) {
+  assert.ok(!/governance/i.test(read(file)), `no governance wording in ${file}`);
+}
+for (const source of [rolesSource, rolesUiSource]) {
+  assert.ok(!/\bconsole\s*\./.test(source), "no console output from roles modules");
+  assert.ok(!/\bAGI\b|sandbox/i.test(source), "no mission wording in roles modules");
+}
+const seatList = html.match(/<ul id="council-seats"[\s\S]*?<\/ul>/);
+assert.ok(seatList && !/<(button|input|select|textarea|a)\b|tabindex/i.test(seatList[0]), "council seats list has no controls in the page");
+for (const match of rolesUiSource.matchAll(/getElementById\("([^"]+)"\)/g)) {
+  assert.ok(html.includes(`id="${match[1]}"`), `index.html has id="${match[1]}" used by roles-ui.js`);
+}
+assert.ok(roleLines().length >= 9, "role lines are exported for the text scan");
+assert.ok(/export const RESIDENTS = Object\.freeze\(\[/.test(rolesSource) && /export const OFFICERS = Object\.freeze\(\[/.test(rolesSource),
+  "residents and officers are frozen data");
+assert.ok(/export const LEAKS = Object\.freeze\(\{/.test(rolesSource) && /export const COUNCIL_SEATS = Object\.freeze\(\[/.test(rolesSource),
+  "leak lines and founding seats are frozen data");
+assert.ok(appSource.includes("window.CityLife.handleCanvasClick(raycaster)"), "canvas clicks pick residents and officers");
+assert.ok(appSource.includes("closest('#council-sheet')"), "council sheet clicks do not dive the sky camera");
+assert.ok(cityLifeSource.includes("function setRoles(") && cityLifeSource.includes("function reportLeak(") && cityLifeSource.includes("function handleCanvasClick("),
+  "city life accepts role data, leak reports and figure picks");
+assert.ok(cityLifeSource.includes("advancePath(") && cityLifeSource.split("function advancePath(").length === 2,
+  "one shared path walker serves avatar, residents and officers");
+assert.ok(html.indexOf("id=\"council-btn\"") > html.indexOf("id=\"timeline-btn\""), "council button sits with the city navigation");
+assert.ok(css.includes(".council-sheet") && css.includes(".role-speech") && !/\.council-seat\b[^{]*\{[^}]*cursor:\s*pointer/.test(css),
+  "council sheet and role bubbles are styled and seats do not invite clicks");
 
 console.log("all static checks pass");

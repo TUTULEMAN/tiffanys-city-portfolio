@@ -81,6 +81,7 @@
         </div>
         <button id="market-btn" class="nav-link" type="button" aria-expanded="false">Residents</button>
         <button id="timeline-btn" class="nav-link" type="button" aria-expanded="false">Timeline</button>
+        <button id="council-btn" class="nav-link" type="button" aria-expanded="false">Council</button>
       </nav>
     </header>
 
@@ -243,6 +244,21 @@
       </div>
     </aside>
 
+    <!-- Founding council seats and city laws -->
+    <aside id="council-sheet" class="council-sheet" aria-label="Founding council" aria-hidden="true">
+      <div class="page-top">
+        <span class="detail-kicker">City governance</span>
+        <button id="close-council-btn" class="back-link" type="button">Close</button>
+      </div>
+      <div class="page-scroll">
+        <h2 class="detail-title">Founding Council</h2>
+        <p class="detail-desc">Five founding seats make the city's laws. Every seat is held by a human founder. Residents and agents cannot take a seat.</p>
+        <ul id="council-seats" class="council-seats" aria-label="Founding seats"></ul>
+        <h3 class="sheet-heading">Notice board: current laws</h3>
+        <ol id="council-laws" class="council-laws"></ol>
+      </div>
+    </aside>
+
     <!-- Resident Registry Smartphone (Phase 1 demo, market display shelved) -->
     <aside id="market-sheet" class="phone-sheet" aria-label="Resident Registry phone app" aria-hidden="true">
       <div class="phone-frame">
@@ -366,6 +382,15 @@
     <button id="follow-leave-btn" class="follow-leave-btn" type="button" hidden>Leave</button>
 
     <!-- Avatar creator modal -->
+    <div id="resident-speech" class="role-speech" role="status" aria-live="polite" hidden>
+      <span class="role-speech-name"></span>
+      <span class="role-speech-text"></span>
+    </div>
+    <div id="officer-speech" class="role-speech role-speech--officer" role="status" aria-live="polite" hidden>
+      <span class="role-speech-name"></span>
+      <span class="role-speech-text"></span>
+    </div>
+
     <div id="avatar-modal" class="onboarding-layer" hidden>
       <div class="onboarding-card onboarding-card--wide" role="dialog" aria-modal="true" aria-labelledby="avatar-modal-title">
         <header class="onboarding-head">
@@ -542,5 +567,6 @@
   <script src="app.js"></script>
   <script type="module" src="js/registry-ui.js"></script>
   <script type="module" src="js/avatar-ui.js"></script>
+  <script type="module" src="js/roles-ui.js"></script>
 </body>
 </html>

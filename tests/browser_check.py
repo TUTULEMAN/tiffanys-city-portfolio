@@ -13,6 +13,7 @@ import http.server
 import json
 import math
 import os
+import re
 import socketserver
 import sys
 import threading
@@ -1540,6 +1541,292 @@ def run_avatar_world_checks(browser, url, viewport, results, shots):
     return {"intro": intro_cost, "follow": follow_cost}
 
 
+def roles_state(page):
+    s = city_state(page)
+    return s.get("roles") if s else None
+
+
+def wait_roles_ready(page, timeout_s=15):
+    deadline = time.time() + timeout_s
+    roles = None
+    while time.time() < deadline:
+        roles = roles_state(page)
+        if roles and roles.get("residents") and roles.get("officers"):
+            return roles
+        page.wait_for_timeout(200)
+    return roles
+
+
+def role_speech_dom(page, el_id):
+    return page.evaluate("""(id) => {
+      const el = document.getElementById(id);
+      const r = el.getBoundingClientRect();
+      return { hidden: el.hidden, name: el.querySelector('.role-speech-name').textContent,
+               text: el.querySelector('.role-speech-text').textContent, w: r.width };
+    }""", el_id)
+
+
+def wait_officers_free(page, timeout_s=30):
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        roles = roles_state(page)
+        if roles and all(o["mode"] in ("patrol", "return") for o in roles["officers"]):
+            return True
+        page.wait_for_timeout(200)
+    return False
+
+
+def wait_talk_end(page, timeout_s=12):
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        roles = roles_state(page)
+        if roles and all(o["mode"] in ("patrol", "return") for o in roles["officers"]):
+            return True
+        page.wait_for_timeout(200)
+    return False
+
+
+def run_world_roles_checks(browser, url, viewport, results, shots):
+    context, page, errors, logs, requests = new_page(browser, viewport)
+    page.goto(url, wait_until="load", timeout=30000)
+    page.wait_for_timeout(500)
+    phase = enter_city(page)
+    roles = wait_roles_ready(page)
+    check(results, f"{viewport}: residents and officers are in the city scene",
+          bool(phase == "city" and roles and len(roles["residents"]) == 4 and len(roles["officers"]) == 2
+               and all(r["inScene"] for r in roles["residents"]) and all(o["inScene"] for o in roles["officers"])),
+          roles and {"residents": [(r["id"], r["mode"]) for r in roles["residents"]], "officers": [(o["id"], o["mode"]) for o in roles["officers"]]})
+    wave = page.evaluate("async () => (await import('./js/roles.js')).roleLines()")
+    leaks = page.evaluate("async () => (await import('./js/roles.js')).LEAKS")
+    check(results, f"{viewport}: at least one role is on screen in the free city view",
+          bool(roles and any(r["screen"]["visible"] for r in roles["residents"] + roles["officers"])),
+          roles and {r["id"]: r["screen"] for r in roles["residents"]})
+
+    # All role lines and tooltips are free of secret and test wording.
+    secret_re = re.compile(r"\b(?:sandbox|experiment\w*|mission|tier\w*|verifier\w*)\b", re.I)
+    bad_lines = [line for line in wave if secret_re.search(line["speaker"] + " " + line["text"])]
+    title_texts = page.evaluate("() => [...document.querySelectorAll('[title]')].map((n) => n.getAttribute('title'))")
+    bubble_texts = []
+
+    # A. The resident daily loop reaches home, toWork, work and toHome.
+    loop_started = time.time()
+    seen = {r["id"]: set() for r in roles["residents"]}
+    deadline = time.time() + 110
+    while time.time() < deadline:
+        cur = roles_state(page)
+        if cur:
+            for r in cur["residents"]:
+                seen.setdefault(r["id"], set()).add(r["mode"])
+        if all({"home", "toWork", "work", "toHome"} <= modes for modes in seen.values()):
+            break
+        page.wait_for_timeout(200)
+    loop_seconds = round(time.time() - loop_started, 1)
+    missing = {rid: sorted({"home", "toWork", "work", "toHome"} - modes) for rid, modes in seen.items()
+               if not {"home", "toWork", "work", "toHome"} <= modes}
+    check(results, f"{viewport}: every resident daily loop reaches home, toWork, work and toHome",
+          len(seen) == 4 and not missing, {"seconds": loop_seconds, "missing": missing})
+
+    # A resident speaks a short greeting in their own voice when clicked.
+    greeted = None
+    deadline = time.time() + 30
+    while time.time() < deadline and not greeted:
+        cur = roles_state(page)
+        cand = None
+        for r in (cur or {}).get("residents", []):
+            sc = r["screen"]
+            if sc["visible"] and 120 < sc["x"] < VIEWPORTS[viewport]["width"] - 120 and 150 < sc["y"] < VIEWPORTS[viewport]["height"] - 150:
+                cand = r
+                break
+        if cand:
+            page.mouse.click(cand["screen"]["x"], cand["screen"]["y"])
+            page.wait_for_timeout(250)
+            sp = role_speech_dom(page, "resident-speech")
+            if not sp["hidden"]:
+                greeted = (cand, sp)
+                break
+        page.wait_for_timeout(300)
+    if greeted:
+        cand, sp = greeted
+        bubble_texts.append(sp["name"] + " " + sp["text"])
+        expected = any(line["speaker"] == cand["name"] and line["text"] == sp["text"] for line in wave)
+        check(results, f"{viewport}: clicking a resident shows their greeting in their own name",
+              sp["name"] == cand["name"] and expected and sp["w"] > 0, sp)
+        page.screenshot(path=str(shots / f"{viewport}-31-resident-greeting.jpg"), type="jpeg", quality=80, timeout=30000)
+        hid = False
+        deadline = time.time() + 8
+        while time.time() < deadline:
+            if role_speech_dom(page, "resident-speech")["hidden"]:
+                hid = True
+                break
+            page.wait_for_timeout(200)
+        check(results, f"{viewport}: the resident greeting bubble clears on its own", hid, hid)
+    else:
+        check(results, f"{viewport}: clicking a resident shows their greeting in their own name", False, "no clickable resident found in view")
+
+    # B. Each leak signal sends the nearest free officer: respond, move, say the plain line, then return.
+    bad_kinds = page.evaluate("() => [window.CityLife.reportLeak('nope', 0, 0), window.CityLife.reportLeak('visitor', NaN, 0)]")
+    check(results, f"{viewport}: leak reports with a bad kind or position are refused", bad_kinds == [False, False], bad_kinds)
+    leak_report = {}
+    for kind in ("locked-door", "questions", "visitor"):
+        free = wait_officers_free(page, 30)
+        before = roles_state(page)
+        if not free or not before:
+            leak_report[kind] = {"ok": False, "why": "officer not free"}
+            continue
+        start = {o["id"]: (o["world"]["x"], o["world"]["z"]) for o in before["officers"]}
+        first = next((o for o in before["officers"] if o["screen"]["visible"]), before["officers"][0])
+        point = {"kind": kind, "x": first["world"]["x"] + 4.0, "z": first["world"]["z"] + 0.5}
+        accepted = page.evaluate("(a) => window.CityLife.reportLeak(a.kind, a.x, a.z)", point)
+        saw_respond = False
+        talk = None
+        deadline = time.time() + 25
+        while time.time() < deadline:
+            cur = roles_state(page)
+            if cur:
+                if any(o["mode"] == "respond" for o in cur["officers"]):
+                    saw_respond = True
+                sp = cur["speech"]["officer"]
+                if sp and any(o["mode"] == "talk" and o["name"] == sp["name"] for o in cur["officers"]):
+                    talk = sp
+                    break
+            page.wait_for_timeout(120)
+        if not talk:
+            leak_report[kind] = {"ok": False, "why": "no officer spoke", "respond": saw_respond}
+            continue
+        now = roles_state(page)
+        speaker = next(o for o in now["officers"] if o["name"] == talk["name"])
+        moved = math.hypot(speaker["world"]["x"] - start[speaker["id"]][0], speaker["world"]["z"] - start[speaker["id"]][1])
+        dom = role_speech_dom(page, "officer-speech")
+        bubble_texts.append(dom["name"] + " " + dom["text"])
+        line_ok = talk["text"] == leaks[kind]["line"] and dom["name"] == speaker["name"] and dom["text"] == leaks[kind]["line"]
+        if kind == "locked-door":
+            page.screenshot(path=str(shots / f"{viewport}-32-officer-leak.jpg"), type="jpeg", quality=80, timeout=30000)
+        returned = wait_talk_end(page, 12)
+        leak_report[kind] = {"ok": accepted and saw_respond and moved > 2 and line_ok and not dom["hidden"] and dom["w"] > 0 and returned,
+                             "respond": saw_respond, "moved": round(moved, 2), "line": line_ok, "domHidden": dom["hidden"], "returned": returned,
+                             "screenVisible": speaker["screen"]["visible"]}
+    for kind, report in leak_report.items():
+        check(results, f"{viewport}: officer reacts to the {kind} leak signal and returns to patrol", report["ok"], report)
+
+    # C. Founding council: seats are open, human held only, and a click cannot take one.
+    click(page, "#council-btn")
+    page.wait_for_timeout(750)
+    council = page.evaluate("""() => {
+      const sheet = document.getElementById('council-sheet');
+      const seats = [...document.querySelectorAll('#council-seats .council-seat')].map((li) => ({
+        seat: li.dataset.seat, title: li.querySelector('.council-seat-title').textContent,
+        status: li.querySelector('.council-seat-status').textContent,
+        interactive: li.querySelectorAll('button, input, select, textarea, a, [tabindex], [role="button"]').length,
+      }));
+      const rect = sheet.getBoundingClientRect();
+      return { open: sheet.classList.contains('is-open'), aria: sheet.getAttribute('aria-hidden'),
+               drawer: document.getElementById('viewport').dataset.drawer || '',
+               kicker: sheet.querySelector('.detail-kicker').textContent,
+               seats, laws: [...document.querySelectorAll('#council-laws li')].map((li) => li.textContent),
+               focusables: sheet.querySelectorAll('#council-seats button, #council-seats input, #council-seats a, #council-seats [tabindex]').length,
+               overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+               inView: rect.left >= -1 && rect.right <= window.innerWidth + 1 && rect.width > 100 };
+    }""")
+    check(results, f"{viewport}: council sheet opens with open seats and a law notice board",
+          council["open"] and council["aria"] == "false" and council["drawer"] == "open"
+          and council["kicker"].lower() == "city governance" and len(council["seats"]) == 5
+          and all(s["status"] == "Open" and s["interactive"] == 0 and len(s["title"]) > 4 for s in council["seats"])
+          and council["focusables"] == 0 and len(council["laws"]) >= 3 and not council["overflowX"] and council["inView"],
+          {k: council[k] for k in ("open", "aria", "drawer", "kicker", "laws", "focusables", "overflowX", "inView")}
+          | {"seats": [(s["title"], s["status"], s["interactive"]) for s in council["seats"]]})
+    seat_box = page.evaluate("() => { const r = document.querySelector('#council-seats .council-seat').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }")
+    page.mouse.click(seat_box["x"], seat_box["y"])
+    page.wait_for_timeout(200)
+    after_seat = page.evaluate("""() => ({
+      open: document.getElementById('council-sheet').classList.contains('is-open'),
+      statuses: [...document.querySelectorAll('#council-seats .council-seat-status')].map((n) => n.textContent),
+      focusInSeats: Boolean(document.activeElement && document.activeElement.closest && document.activeElement.closest('#council-seats')),
+    })""")
+    rule = page.evaluate("""async () => {
+      const r = await import('./js/roles.js');
+      return {
+        resident: r.isHumanFounder({ kind: 'resident', name: 'Nora Vale' }),
+        agent: r.isHumanFounder({ kind: 'agent', name: 'Mira' }),
+        plain: r.isHumanFounder({ kind: 'human' }),
+        human: r.isHumanFounder({ kind: 'human', founder: true }),
+        openAfterAttempts: r.councilState([{ kind: 'resident', seatId: 'charter', name: 'Nora Vale' }, { kind: 'agent', seatId: 'works', name: 'Mira' }]).every((s) => s.open),
+      };
+    }""")
+    check(results, f"{viewport}: no resident or agent can take a council seat, in UI or rule",
+          after_seat["open"] and after_seat["statuses"] == ["Open"] * 5 and not after_seat["focusInSeats"]
+          and rule["resident"] is False and rule["agent"] is False and rule["plain"] is False
+          and rule["human"] is True and rule["openAfterAttempts"] is True, {**after_seat, **rule})
+    page.screenshot(path=str(shots / f"{viewport}-33-council.jpg"), type="jpeg", quality=80, timeout=30000)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    closed = page.evaluate("""() => ({
+      open: document.getElementById('council-sheet').classList.contains('is-open'),
+      aria: document.getElementById('council-sheet').getAttribute('aria-hidden'),
+      drawer: document.getElementById('viewport').dataset.drawer || '',
+      btn: document.getElementById('council-btn').getAttribute('aria-expanded'),
+    })""")
+    check(results, f"{viewport}: Escape closes the council sheet and clears the drawer state",
+          not closed["open"] and closed["aria"] == "true" and closed["drawer"] == "" and closed["btn"] == "false", closed)
+    click(page, "#council-btn")
+    page.wait_for_timeout(300)
+    click(page, "#close-council-btn")
+    page.wait_for_timeout(300)
+    reclosed = page.evaluate("document.getElementById('council-sheet').classList.contains('is-open')")
+    check(results, f"{viewport}: the council Close button shuts the sheet", reclosed is False, reclosed)
+
+    # Every role line and spoken bubble scanned clean.
+    bad_bubbles = [t for t in bubble_texts + title_texts if secret_re.search(t or "")]
+    check(results, f"{viewport}: every resident and officer line is free of sandbox, experiment, mission, tier and verifier wording",
+          not bad_lines and not bad_bubbles and len(bubble_texts) >= 2, {"lines": len(wave), "badLines": bad_lines, "badBubbles": bad_bubbles})
+
+    # Frame cost with residents and officers active in the city view.
+    page.wait_for_timeout(400)
+    city_cost = render_cost(page, 1000)
+    active_roles = roles_state(page)
+    check(results, f"{viewport}: city stays within the frame budget with residents and officers active",
+          bool(city_cost["frames"] >= 20 and 0 < city_cost["meanFrameMs"] < 16.7 and active_roles
+               and len(active_roles["residents"]) == 4 and len(active_roles["officers"]) == 2),
+          {**city_cost, "residents": 4, "officers": 2})
+
+    # D. Residents and officers stay live in the follow camera; existing avatar flow still works.
+    create_linked_avatar(page, "Mira", ["Care"])
+    page.wait_for_timeout(150)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(250)
+    page.wait_for_timeout(400)
+    click(page, "#avatar-name-btn")
+    page.wait_for_timeout(800)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    follow = city_state(page)
+    f1 = roles_state(page)
+    page.wait_for_timeout(1300)
+    f2 = roles_state(page)
+    moved_roles = 0
+    if f1 and f2:
+        for a, b in zip(f1["residents"] + f1["officers"], f2["residents"] + f2["officers"]):
+            if a["mode"] != b["mode"] or math.hypot(a["world"]["x"] - b["world"]["x"], a["world"]["z"] - b["world"]["z"]) > 0.2:
+                moved_roles += 1
+    check(results, f"{viewport}: residents and officers stay live in the follow camera",
+          bool(follow and follow["following"] and follow["phase"] == "follow" and f1 and f2
+               and all(r["inScene"] for r in f2["residents"] + f2["officers"]) and moved_roles >= 1),
+          {"following": bool(follow and follow["following"]), "phase": follow and follow["phase"], "moved": moved_roles})
+    follow_cost = render_cost(page, 900)
+    check(results, f"{viewport}: follow camera stays within the frame budget with roles active",
+          follow_cost["frames"] >= 20 and 0 < follow_cost["meanFrameMs"] < 16.7, follow_cost)
+    page.screenshot(path=str(shots / f"{viewport}-34-follow-roles.jpg"), type="jpeg", quality=80, timeout=30000)
+    click(page, "#follow-leave-btn")
+    page.wait_for_timeout(200)
+    left = city_state(page)
+    check(results, f"{viewport}: existing avatar flow still leaves the follow camera cleanly",
+          bool(left and not left["following"] and left["phase"] == "city"), left and {"following": left["following"], "phase": left["phase"]})
+
+    real_errors = [e for e in errors if "ERR_FAILED" not in e and "net::" not in e]
+    check(results, f"{viewport}: world roles checks have no page errors", not real_errors, real_errors)
+    context.close()
+    return {"cityRoles": city_cost, "followRoles": follow_cost, "loopSeconds": loop_seconds}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
@@ -1561,7 +1848,7 @@ def main():
     groups = (("flow", run_flow_checks), ("blocked storage", run_blocked_storage),
               ("records", run_records_checks), ("city", run_city_checks),
               ("fallback and old records", run_fallback_and_legacy_checks),
-              ("avatar world", run_avatar_world_checks))
+              ("avatar world", run_avatar_world_checks), ("world roles", run_world_roles_checks))
     only = [g.strip() for g in args.only.split(",") if g.strip()]
     if only:
         groups = tuple(g for g in groups if g[0] in only)
@@ -1573,7 +1860,7 @@ def main():
                 for label, fn in groups:
                     try:
                         out = fn(browser, url, viewport, results, shots)
-                        if label in ("flow", "avatar world"):
+                        if label in ("flow", "avatar world", "world roles"):
                             timings[f"{viewport}:{label}"] = out
                     except Exception as err:  # noqa: BLE001 - report the first failure per group
                         check(results, f"{viewport}: {label} checks complete", False, str(err)[:200])

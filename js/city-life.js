@@ -31,6 +31,16 @@
   let confettiGeo = null;
   let confettiMats = null;
 
+  // World roles: residents, officers and leak response. Data and lines come from js/roles.js.
+  let rolesData = null;
+  let residentStates = [];
+  let officerStates = [];
+  let leakQueue = [];
+  let residentBubble = null;
+  let officerBubble = null;
+  let doorTimer = 20;
+  let visitorTimer = 0;
+
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -79,6 +89,33 @@
     let total = 0;
     for (let i = 1; i < points.length; i++) total += Math.hypot(points[i].x - points[i - 1].x, points[i].z - points[i - 1].z);
     return total;
+  }
+
+  // Advance an entity along its path. Returns true when the last point is reached.
+  function advancePath(entity, speed, dt) {
+    let remaining = speed * dt;
+    let arrived = entity.pathIndex >= entity.path.length;
+    while (remaining > 0 && entity.pathIndex < entity.path.length) {
+      const next = entity.path[entity.pathIndex];
+      const dx = next.x - entity.pos.x;
+      const dz = next.z - entity.pos.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist <= remaining) {
+        entity.pos.x = next.x;
+        entity.pos.z = next.z;
+        remaining -= dist;
+        entity.pathIndex += 1;
+        if (dist > 0.001) entity.rot = Math.atan2(dx, dz);
+        arrived = entity.pathIndex >= entity.path.length;
+      } else {
+        entity.pos.x += (dx / dist) * remaining;
+        entity.pos.z += (dz / dist) * remaining;
+        entity.rot = Math.atan2(dx, dz);
+        remaining = 0;
+        arrived = false;
+      }
+    }
+    return arrived;
   }
 
   function buildPath(from, to) {
@@ -292,6 +329,8 @@
       speechName: document.querySelector('#avatar-speech .avatar-speech-name'),
       speechText: document.querySelector('#avatar-speech .avatar-speech-text'),
       leaveBtn: document.getElementById('follow-leave-btn'),
+      residentSpeech: document.getElementById('resident-speech'),
+      officerSpeech: document.getElementById('officer-speech'),
     };
     if (dom.nameBtn) {
       dom.nameBtn.addEventListener('click', () => {
@@ -301,11 +340,282 @@
       });
     }
     if (dom.leaveBtn) dom.leaveBtn.addEventListener('click', () => leaveFollow());
+    if (rolesData) buildRoles();
     if (pendingSync) {
       const spec = pendingSync;
       pendingSync = null;
       applySync(spec);
     }
+  }
+
+  // --- World roles: residents with a daily loop, officers on patrol, leak response ---
+  function setRoles(data) {
+    rolesData = data || null;
+    if (!ctx || !rolesData) return;
+    clearRoles();
+    buildRoles();
+  }
+
+  function rolePoint(plotId, side) {
+    const plot = plotById(plotId);
+    return plot ? yardPoint(plot, side) : { x: 0, z: 0 };
+  }
+
+  function beginPath(entity, target, mode) {
+    entity.path = buildPath({ x: entity.pos.x, z: entity.pos.z }, target);
+    entity.pathIndex = 1;
+    if (mode) entity.mode = mode;
+  }
+
+  function clearRoles() {
+    for (const r of residentStates) ctx.scene.remove(r.figure);
+    for (const o of officerStates) ctx.scene.remove(o.figure);
+    residentStates = [];
+    officerStates = [];
+    leakQueue = [];
+    residentBubble = null;
+    officerBubble = null;
+    if (dom.residentSpeech) dom.residentSpeech.hidden = true;
+    if (dom.officerSpeech) dom.officerSpeech.hidden = true;
+  }
+
+  function buildRoles() {
+    residentStates = [];
+    officerStates = [];
+    rolesData.residents.forEach((def, index) => {
+      const figure = buildFigure(def.palette);
+      const home = rolePoint(def.homePlot, -1);
+      const work = rolePoint(def.workPlot, 1);
+      figure.position.set(home.x, HOME_Y, home.z);
+      ctx.scene.add(figure);
+      residentStates.push({
+        def, figure, home, work,
+        pos: new three.Vector3(home.x, HOME_Y, home.z),
+        rot: 0, mode: 'home', timer: 1 + index * 1.5, path: [], pathIndex: 0,
+      });
+    });
+    rolesData.officers.forEach((def) => {
+      const figure = buildFigure(def.palette);
+      const start = rolePoint(def.route[0], 0);
+      figure.position.set(start.x, HOME_Y, start.z);
+      ctx.scene.add(figure);
+      const officer = {
+        def, figure,
+        pos: new three.Vector3(start.x, HOME_Y, start.z),
+        rot: 0, mode: 'patrol', routeIndex: 0, path: [], pathIndex: 0, timer: 0, leak: null,
+      };
+      beginPath(officer, start, 'patrol');
+      officerStates.push(officer);
+    });
+  }
+
+  function updateResidents(dt) {
+    const timing = rolesData.timing;
+    for (const r of residentStates) {
+      if (r.mode === 'home') {
+        r.timer -= dt;
+        if (r.timer <= 0) beginPath(r, r.work, 'toWork');
+        r.figure.position.set(r.pos.x, HOME_Y, r.pos.z);
+      } else if (r.mode === 'work') {
+        r.timer -= dt;
+        r.figure.position.set(r.pos.x, HOME_Y + Math.abs(Math.sin(performance.now() * 0.006)) * 0.025, r.pos.z);
+        if (r.timer <= 0) beginPath(r, r.home, 'toHome');
+      } else if (r.mode === 'door') {
+        r.timer -= dt;
+        if (r.timer <= 0) {
+          reportLeak('locked-door', r.pos.x, r.pos.z);
+          beginPath(r, r.home, 'toHome');
+        }
+      } else {
+        const arrived = advancePath(r, timing.walkSpeed, dt);
+        r.figure.position.set(r.pos.x, HOME_Y + Math.abs(Math.sin(performance.now() * 0.008)) * 0.04, r.pos.z);
+        if (arrived) {
+          if (r.mode === 'toWork') { r.mode = 'work'; r.timer = timing.workSeconds; }
+          else if (r.mode === 'toDoor') { r.mode = 'door'; r.timer = 1.4; }
+          else { r.mode = 'home'; r.timer = timing.homeSeconds; }
+          r.path = [];
+        }
+      }
+      r.figure.rotation.y = r.rot;
+    }
+  }
+
+  function officerRoutePoint(officer, index) {
+    const route = officer.def.route;
+    return rolePoint(route[index % route.length], 0);
+  }
+
+  function startOfficerTalk(officer) {
+    officer.mode = 'talk';
+    officer.timer = rolesData.timing.respondSeconds;
+    const text = rolesData.leaks[officer.leak.kind].line;
+    officer.leak = null;
+    officerBubble = { officer, text, remaining: rolesData.timing.respondSeconds };
+  }
+
+  function dispatchOfficer(officer, leak) {
+    officer.mode = 'respond';
+    officer.leak = leak;
+    beginPath(officer, { x: leak.x, z: leak.z });
+  }
+
+  function reportLeak(kind, x, z) {
+    if (!ctx || !rolesData || !rolesData.leaks[kind]) return false;
+    if (typeof x !== 'number' || typeof z !== 'number' || !Number.isFinite(x) || !Number.isFinite(z)) return false;
+    const leak = { kind, x, z };
+    const free = officerStates.filter((o) => o.mode === 'patrol' || o.mode === 'return');
+    if (!free.length) {
+      if (leakQueue.length < 4) leakQueue.push(leak);
+      return true;
+    }
+    let best = free[0];
+    let bestDist = Infinity;
+    for (const o of free) {
+      const dist = Math.hypot(o.pos.x - x, o.pos.z - z);
+      if (dist < bestDist) { best = o; bestDist = dist; }
+    }
+    dispatchOfficer(best, leak);
+    return true;
+  }
+
+  function updateOfficers(dt) {
+    const timing = rolesData.timing;
+    for (const o of officerStates) {
+      if (o.mode === 'talk') {
+        o.timer -= dt;
+        if (o.timer <= 0) {
+          if (leakQueue.length) {
+            dispatchOfficer(o, leakQueue.shift());
+          } else {
+            o.routeIndex = (o.routeIndex + 1) % o.def.route.length;
+            beginPath(o, officerRoutePoint(o, o.routeIndex), 'return');
+          }
+        }
+      } else {
+        const speed = o.mode === 'respond' ? timing.officerSpeed * 1.5 : timing.officerSpeed;
+        if (advancePath(o, speed, dt)) {
+          if (o.mode === 'respond') {
+            startOfficerTalk(o);
+          } else if (o.mode === 'return') {
+            o.mode = 'patrol';
+            o.routeIndex = (o.routeIndex + 1) % o.def.route.length;
+            beginPath(o, officerRoutePoint(o, o.routeIndex), 'patrol');
+          } else {
+            o.routeIndex = (o.routeIndex + 1) % o.def.route.length;
+            beginPath(o, officerRoutePoint(o, o.routeIndex), 'patrol');
+          }
+          o.path = [];
+        }
+      }
+      const walking = o.mode === 'patrol' || o.mode === 'respond' || o.mode === 'return';
+      o.figure.position.set(o.pos.x, HOME_Y + (walking ? Math.abs(Math.sin(performance.now() * 0.008)) * 0.035 : 0), o.pos.z);
+      o.figure.rotation.y = o.rot;
+    }
+  }
+
+  function updateRoles(dt) {
+    if (!rolesData || !ctx) return;
+    const phase = ctx.getPhase();
+    const active = phase === 'city' || phase === 'focused' || phase === 'follow' || phase === 'avatar-intro';
+    if (active) {
+      updateResidents(dt);
+      updateOfficers(dt);
+      doorTimer -= dt;
+      if (doorTimer <= 0 && residentStates.length) {
+        doorTimer = 50;
+        const door = rolePoint(rolesData.serviceDoor.plotId, rolesData.serviceDoor.side);
+        const tugger = residentStates.find((r) => r.def.id === 'tomas' && r.mode === 'home')
+          || residentStates.find((r) => r.mode === 'home');
+        if (tugger) beginPath(tugger, door, 'toDoor');
+      }
+      // A visitor who pulls the camera far out is watching the city from outside.
+      visitorTimer = Math.hypot(ctx.camera.position.x, ctx.camera.position.z) > 165 ? visitorTimer + dt : 0;
+      if (visitorTimer > 2) {
+        visitorTimer = -8;
+        const spot = nearestCrossing({ x: ctx.camera.position.x, z: ctx.camera.position.z });
+        reportLeak('visitor', spot.x, spot.z);
+      }
+    }
+    updateRoleBubbles(dt, active);
+  }
+
+  function setRoleBubble(el, name, text, wx, wy, wz) {
+    if (!el) return;
+    const nameEl = el.querySelector('.role-speech-name');
+    const textEl = el.querySelector('.role-speech-text');
+    if (nameEl.textContent !== name) nameEl.textContent = name;
+    if (textEl.textContent !== text) textEl.textContent = text;
+    el.hidden = false;
+    positionAbove(wx, wy, wz, el);
+  }
+
+  function updateRoleBubbles(dt, active) {
+    if (residentBubble) {
+      residentBubble.remaining -= dt;
+      const r = residentBubble.resident;
+      if (residentBubble.remaining <= 0 || !active) {
+        residentBubble = null;
+        if (dom.residentSpeech) dom.residentSpeech.hidden = true;
+      } else {
+        setRoleBubble(dom.residentSpeech, r.def.name, r.def.greeting, r.pos.x, r.pos.y + 2.0, r.pos.z);
+      }
+    }
+    if (officerBubble) {
+      officerBubble.remaining -= dt;
+      const o = officerBubble.officer;
+      if (officerBubble.remaining <= 0 || !active) {
+        officerBubble = null;
+        if (dom.officerSpeech) dom.officerSpeech.hidden = true;
+      } else {
+        setRoleBubble(dom.officerSpeech, o.def.name, officerBubble.text, o.pos.x, o.pos.y + 2.0, o.pos.z);
+      }
+    }
+  }
+
+  function greetRole(resident, officer) {
+    if (resident) residentBubble = { resident, remaining: 4.5 };
+    else if (officer) officerBubble = { officer, text: officer.def.greeting, remaining: 4.5 };
+  }
+
+  function handleCanvasClick(raycaster) {
+    if (!rolesData || (!residentStates.length && !officerStates.length)) return false;
+    const roots = residentStates.map((r) => r.figure).concat(officerStates.map((o) => o.figure));
+    const hits = raycaster.intersectObjects(roots, true);
+    if (hits.length) {
+      let node = hits[0].object;
+      while (node && !roots.includes(node)) node = node.parent;
+      const resident = residentStates.find((r) => r.figure === node);
+      const officer = officerStates.find((o) => o.figure === node);
+      if (resident || officer) {
+        greetRole(resident, officer);
+        return true;
+      }
+    }
+    // Figures are only a few pixels wide in the wide city view, so accept a nearby click too.
+    const probe = raycaster.ray.origin.clone().add(raycaster.ray.direction.clone().multiplyScalar(200)).project(ctx.camera);
+    const cx = (probe.x * 0.5 + 0.5) * global.innerWidth;
+    const cy = (-probe.y * 0.5 + 0.5) * global.innerHeight;
+    const radius = Math.max(16, Math.min(32, global.innerWidth * 0.014));
+    let bestResident = null;
+    let bestOfficer = null;
+    let bestDist = radius;
+    for (const r of residentStates) {
+      const s = roleScreen(r);
+      if (!s.visible) continue;
+      const dist = Math.hypot(s.x - cx, s.y - cy);
+      if (dist < bestDist) { bestDist = dist; bestResident = r; bestOfficer = null; }
+    }
+    for (const o of officerStates) {
+      const s = roleScreen(o);
+      if (!s.visible) continue;
+      const dist = Math.hypot(s.x - cx, s.y - cy);
+      if (dist < bestDist) { bestDist = dist; bestResident = null; bestOfficer = o; }
+    }
+    if (bestResident || bestOfficer) {
+      greetRole(bestResident, bestOfficer);
+      return true;
+    }
+    return false;
   }
 
   function sync(spec) {
@@ -462,27 +772,9 @@
   function updateLife(dt) {
     if (!state) return;
     if (state.mode === 'walk') {
-      let remaining = WALK_SPEED * dt;
-      while (remaining > 0 && state.pathIndex < state.path.length) {
-        const next = state.path[state.pathIndex];
-        const dx = next.x - state.pos.x;
-        const dz = next.z - state.pos.z;
-        const dist = Math.hypot(dx, dz);
-        if (dist <= remaining) {
-          state.pos.x = next.x;
-          state.pos.z = next.z;
-          remaining -= dist;
-          state.pathIndex += 1;
-          if (dist > 0.001) state.rot = Math.atan2(dx, dz);
-        } else {
-          state.pos.x += (dx / dist) * remaining;
-          state.pos.z += (dz / dist) * remaining;
-          state.rot = Math.atan2(dx, dz);
-          remaining = 0;
-        }
-      }
+      const arrived = advancePath(state, WALK_SPEED, dt);
       state.figure.position.set(state.pos.x, HOME_Y + Math.abs(Math.sin(performance.now() * 0.008)) * 0.045, state.pos.z);
-      if (state.pathIndex >= state.path.length) {
+      if (arrived) {
         state.mode = 'work';
         state.workT = 0;
         state.path = [];
@@ -614,7 +906,9 @@
   function positionAbove(wx, wy, wz, el) {
     const p = projectToScreen(wx, wy, wz);
     if (!p.visible) { el.hidden = true; return; }
-    const x = clamp(p.x, 70, Math.max(90, global.innerWidth - 70));
+    // Keep the whole bubble on screen, so narrow viewports do not clip the text.
+    const half = Math.min(global.innerWidth * 0.5 - 4, Math.max(70, (el.offsetWidth || 140) * 0.5));
+    const x = clamp(p.x, half, Math.max(half, global.innerWidth - half));
     const y = clamp(p.y, 78, global.innerHeight - 60);
     el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
   }
@@ -665,7 +959,38 @@
     }
     if (follow) updateFollow(dt);
     if (fx && !(intro && intro.stage === 'spiral')) updateFx(dt);
+    if (rolesData) updateRoles(dt);
     updateOverlays();
+  }
+
+  function roleScreen(entity) {
+    const v = new three.Vector3(entity.pos.x, entity.pos.y + 1.9, entity.pos.z).project(ctx.camera);
+    return {
+      x: Math.round((v.x * 0.5 + 0.5) * global.innerWidth),
+      y: Math.round((-v.y * 0.5 + 0.5) * global.innerHeight),
+      visible: v.z > -1 && v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1,
+    };
+  }
+
+  function rolesState() {
+    if (!rolesData || !ctx) return null;
+    return {
+      residents: residentStates.map((r) => ({
+        id: r.def.id, name: r.def.name, mode: r.mode, homePlot: r.def.homePlot, workPlot: r.def.workPlot,
+        job: r.def.job, inScene: r.figure.parent === ctx.scene,
+        world: { x: Math.round(r.pos.x * 100) / 100, z: Math.round(r.pos.z * 100) / 100 }, screen: roleScreen(r),
+      })),
+      officers: officerStates.map((o) => ({
+        id: o.def.id, name: o.def.name, mode: o.mode, routeIndex: o.routeIndex, speech: officerBubble && officerBubble.officer === o ? officerBubble.text : null,
+        inScene: o.figure.parent === ctx.scene,
+        world: { x: Math.round(o.pos.x * 100) / 100, z: Math.round(o.pos.z * 100) / 100 }, screen: roleScreen(o),
+      })),
+      queuedLeaks: leakQueue.length,
+      speech: {
+        resident: residentBubble ? { name: residentBubble.resident.def.name, text: residentBubble.resident.def.greeting, visible: Boolean(dom.residentSpeech && !dom.residentSpeech.hidden) } : null,
+        officer: officerBubble ? { name: officerBubble.officer.def.name, text: officerBubble.text, visible: Boolean(dom.officerSpeech && !dom.officerSpeech.hidden) } : null,
+      },
+    };
   }
 
   function getState() {
@@ -686,12 +1011,16 @@
       fx: fx ? { smoke: fx.smoke.length, confetti: fx.confetti.length } : { smoke: 0, confetti: 0 },
       activities: activityCount,
       camera: ctx ? { x: ctx.camera.position.x, y: ctx.camera.position.y, z: ctx.camera.position.z } : null,
+      roles: rolesState(),
     };
   }
 
   global.CityLife = {
     attach,
     sync,
+    setRoles,
+    reportLeak,
+    handleCanvasClick,
     update,
     getState,
     isIntro,

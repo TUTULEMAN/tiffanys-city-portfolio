@@ -4,6 +4,6 @@
   "type": "module",
   "description": "Public sandbox to discover breakthroughs in non-generative AI and toward AGI, set in a living coastal city.",
   "scripts": {
-    "test": "node tests/registry.test.mjs && node tests/avatar.test.mjs && node tests/records.test.mjs && node tests/aging.test.mjs && node tests/interests.test.mjs && node tests/life.test.mjs && node tests/static.test.mjs"
+    "test": "node tests/registry.test.mjs && node tests/avatar.test.mjs && node tests/records.test.mjs && node tests/aging.test.mjs && node tests/interests.test.mjs && node tests/life.test.mjs && node tests/roles.test.mjs && node tests/static.test.mjs"
   }
 }

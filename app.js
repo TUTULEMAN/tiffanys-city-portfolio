@@ -1566,6 +1566,8 @@
     ptr.y = -(e.clientY / height) * 2 + 1;
     raycaster.setFromCamera(ptr, camera);
 
+    if (window.CityLife && window.CityLife.handleCanvasClick(raycaster)) return;
+
     if (exteriorGuide && phase === 'focused') {
       const gHits = raycaster.intersectObject(exteriorGuide, true);
       if (gHits.length > 0) {
@@ -1609,7 +1611,7 @@
 
   viewport.addEventListener('click', (e) => {
     if (window.CityLife && window.CityLife.isIntro()) { window.CityLife.skipIntro(); e.stopPropagation(); return; }
-    if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.notebook-stage') || e.target.closest('.blueprint-overlay') || e.target.closest('#interior-bar') || e.target.closest('.onboarding-layer')) return;
+    if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.notebook-stage') || e.target.closest('.blueprint-overlay') || e.target.closest('#council-sheet') || e.target.closest('#interior-bar') || e.target.closest('.onboarding-layer')) return;
     if (phase === 'sky' || phase === 'intro') triggerDive();
   });
 
