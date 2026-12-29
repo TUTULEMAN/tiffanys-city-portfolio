@@ -4,6 +4,7 @@
 
 - **Fix pass:** a follow-up commit on this branch (`80a1d1e`) fixes H1 (follow exit), M1 (intro replay on reload), the three audit lows, and adds checks for each. The full browser check then passed 263/263 in one run. See the fix-pass section.
 - **Second fix pass:** commit `989a0e4` answers the independent 1B-3 audit (MED-2, LOW-1, LOW-2, LOW-3, LOW-4): per-frame sweep sampling, deadline follow wait, council focus trap and focus restore, change-guarded overlay strings, rule v127 frame budgets, and a retrying roles startup wait with diagnostics. The full browser check passed 271/271 in one run. See the last section.
+- **Third fix pass:** commit `5e72774` answers the re-audit of `3bc8482` (NEW-1, NEW-2 only): the council sheet slide is awaited by a bounding-rect condition instead of a fixed 750 ms sleep, and one shared `js/inert.js` helper replaces the duplicated inert code in `avatar-ui.js` and `roles-ui.js`. The full browser check passed 271/271 in a normal run and 271/271 in a busy run. See the last section.
 - **State:** complete. Node tests pass and the full headless browser check passed 228/229 with one timeout in the existing `flow` group on mobile. That group passed 82/82 when run alone (see Commands). The `world roles` group passed 38/38 on both viewports. The code commit is on `build/sandbox-1b-3`; this handoff and the screenshots are the next commit on the same branch.
 - **Outcome:** the city is not empty any more.
   - **Seed residents.** Four named residents live in existing built houses and work at existing buildings: Nora Vale (R1 to B6, Botanical Reading Hall library, librarian), Tomas Reed (A2 to M1, Glass Horizon shops, shop clerk), Ines Marlowe (C2 to B4, Atrium Commons Tower, office clerk) and Caleb Shore (S1 to B2, Curved Glass Pavilion cafe, cafe cook). Each walks the roads from home to work, works, and walks home in a loop. Clicking a resident shows a short greeting in their own name. All lines are ordinary in-world lines.
@@ -327,3 +328,64 @@ The sweep and follow breaks keep `node tests/static.test.mjs` passing (they chan
 3. Accept the LOW-3 frame thresholds (desktop free city p95 33.3 ms and 1666 draw calls pass; the 30 fps idle cap stays). If 60 fps in the desktop free city view matters, that needs a separate draw-call pass (not in this pass).
 4. Accept the test-server change to `ThreadingHTTPServer` (test-only) and the LOW-4 evidence.
 5. Give the merge decision for `build/sandbox-1b-3`; nothing was merged or pushed by this pass.
+
+## Third fix pass on top of `3bc84821aa11187818088e3e0888e9b182156178`
+
+- **Base:** `3bc84821aa11187818088e3e0888e9b182156178` (`build/sandbox-1b-3` remote tip after pass 2).
+- **Code and test commit:** `5e7277456fc9757d9d3fee279659213966017f61` - "Fix pass 3 on the 1B-3 re-audit: council sheet slide wait and shared inert helper".
+- **Handoff commit / branch tip:** this file only, next commit on the same branch (on top of `5e72774`).
+- **Scope:** only the two re-audit items were changed (NEW-1 test-only, NEW-2 duplicate inert code). The 1666 draw calls / 30 fps idle cap (LOW-3), the missing `CityInterior` guard at `js/city-life.js:141` (NEW-3, pre-existing), Nora Vale's workplace at B6 (MED-1), and the city, houses, buildings, interiors and frontend are unchanged.
+
+### Changed paths
+
+| Path | Change |
+|---|---|
+| `js/inert.js` (new) | One shared helper, `createInertLock()`, with `set(layer)` (clear the old lock, then make every sibling of `layer` inert) and `clear()`. It holds the inerted element list. |
+| `js/avatar-ui.js` | Replaced `let inerted`, `clearBackgroundInert()` and `setBackgroundInert(layer)` with `const backgroundInert = createInertLock()`; `showModal` calls `backgroundInert.set(layer)`, `closeModal` calls `backgroundInert.clear()`. Behavior is the same. |
+| `js/roles-ui.js` | Replaced `let councilInerted`, `clearCouncilInert()` and `setCouncilInert(layer)` with `const councilInert = createInertLock()`; `openCouncil` calls `councilInert.set(councilSheet)`, `closeCouncil` calls `councilInert.clear()`. Behavior is the same. Focus trap, opener store, inert, `syncDrawer()` order and focus restore are unchanged. |
+| `tests/browser_check.py` | NEW-1: new `wait_council_in_view(page, timeout_s=6)` polls `#council-sheet`'s bounding rect every 60 ms until `left >= -1`, `right <= innerWidth + 1` and `width > 100` (6 s deadline). It replaces the fixed `page.wait_for_timeout(750)` after the Council click; the check now also requires the wait result and reports `sheetWait` (`ready`, `tries`, `rect`). Same pattern as `wait_follow_close`. |
+| `tests/static.test.mjs` | Assertions follow the moved inert code (helper holds `el.inert = true`, avatar UI uses `backgroundInert.set(layer)`, roles UI uses `councilInert.set(councilSheet)` / `councilInert.clear()`); helper and roles UI are in the import-exists list; new assertion that the council slide uses `wait_council_in_view` and not the fixed 750 ms sleep. |
+
+### Commands and results (tree at code commit `5e72774`)
+
+```text
+npm test                                                  -> exit 0
+  all registry / deep model / audit regression / avatar / records / aging / interest /
+  life / roles / static checks pass
+
+python tests/browser_check.py --shots %TEMP%/1b3-pass3-normal-shots     (normal run)
+  -> 271/271 checks passed, exit 0, no FAIL lines.
+     Council sheet wait: desktop tries 7 (rect left 960.30, right 1440.30, width 480);
+     mobile tries 7 (rect left 0.44, right 390.44, width 390).
+
+python tests/browser_check.py --shots %TEMP%/1b3-pass3-busy-shots       (busy run)
+  with 6 background `python -c "while True: pass"` CPU loops
+  CPU load: 49 % before, 57 % after (Get-CimInstance Win32_Processor LoadPercentage average)
+  -> 271/271 checks passed, exit 0, no FAIL lines.
+     Council sheet wait: desktop tries 8 (rect left 960.00, right 1440.00, width 480);
+     mobile tries 7 (rect left 0.44, right 390.44, width 390).
+  All 6 CPU loops were stopped after the run (0 python processes remained).
+```
+
+The normal run also passed the existing council focus/inert/Tab/Escape/Close checks and the avatar modal inert checks on both viewports, so the shared helper passes the same checks as before the extraction.
+
+### Deliberate-break proofs (separate copies in `%TEMP%`, made from `git archive 3bc8482` plus the pass-3 working files; branch never touched)
+
+| Break (in the copy only) | Command | Result | Failed check |
+|---|---|---|---|
+| NEW-1 condition wait: `wait_council_in_view` returns after the first rect read with no polling (`return True, rect, tries` in place of the condition) | `python tests/browser_check.py --root <copy> --only "world roles"` | 42/44, exit 1 | `desktop: council sheet opens with open seats and a law notice board :: inView False, sheetWait tries 1, rect left 1459.2 right 1939.2`; `mobile: ... inView False, tries 1, rect left 405.6 right 795.6`. No other world roles check failed. |
+| NEW-2 shared helper: `js/inert.js` `set()` loops over `[]` instead of `layer.parentElement.children` (so it sets nothing) | `python tests/browser_check.py --root <copy> --only "world roles"` | 42/44, exit 1 | `desktop` and `mobile`: `the council sheet traps focus and makes the page behind it inert :: inertSiblings False, topbarInert False` (focus was still on `close-council-btn`). No other world roles check failed. |
+| same helper break | `python tests/browser_check.py --root <copy> --only "flow"` | 78/82, exit 1 | `desktop` and `mobile`: `background is inert while #avatar-modal is open :: count 23, inert 0, topbarInert False` (twice per viewport). No other flow check failed. |
+
+The helper break shows both consumers (avatar modals and the council sheet) use the shared helper.
+
+### Not run / not verified
+
+- No real phone, touch device, Safari, Firefox or screen reader; headless Chromium at 1440x900 and 390x844 only.
+- No new frame measurements and no frame-budget changes in this pass; the 1666 draw calls / 30 fps idle cap (LOW-3), the `CityInterior` guard (NEW-3) and Nora Vale's B6 workplace (MED-1) were left as instructed.
+- The break copies and temp screenshots/logs are in `%TEMP%` only; the tracked screenshots in `docs/tasks/sandbox-1b-3/screenshots/` were not changed.
+
+### Needs from Max
+
+- The same open decisions as pass 2: MED-1 (Nora Vale at B6), the LOW-3 draw calls / 30 fps idle cap, and the merge decision for `build/sandbox-1b-3`.
+- Say if he accepts `js/inert.js` as the one new file for the shared helper (no other file added).
