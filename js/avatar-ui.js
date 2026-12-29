@@ -817,12 +817,15 @@ function init() {
     });
   }
 
-  // City avatar events: intro seen once, finished tasks feed the stats, name button opens records.
-  window.addEventListener("citylife:introdone", (event) => {
+  // City avatar events: intro seen once (stored at intro start, so a reload mid-intro never replays it),
+  // finished tasks feed the stats, name button opens records.
+  const markSeenFromEvent = (event) => {
     const id = event.detail && event.detail.avatarId;
     if (!id || lifeFor(life, id).introSeen) return;
     saveLifeStore(markIntroSeen(life, id));
-  });
+  };
+  window.addEventListener("citylife:introstart", markSeenFromEvent);
+  window.addEventListener("citylife:introdone", markSeenFromEvent);
   window.addEventListener("citylife:activity", (event) => {
     const detail = event.detail || {};
     if (!detail.avatarId || !detail.interestId) return;

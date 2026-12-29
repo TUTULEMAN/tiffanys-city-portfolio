@@ -309,4 +309,23 @@ assert.ok(html.indexOf("id=\"council-btn\"") > html.indexOf("id=\"timeline-btn\"
 assert.ok(css.includes(".council-sheet") && css.includes(".role-speech") && !/\.council-seat\b[^{]*\{[^}]*cursor:\s*pointer/.test(css),
   "council sheet and role bubbles are styled and seats do not invite clicks");
 
+// --- Fix pass on the 1B-4 audit items (H1, M1, three lows) ---
+const fnBody = (src, name) => {
+  const start = src.indexOf(`function ${name}(`);
+  if (start < 0) return "";
+  const next = src.indexOf("\n  function ", start + 1);
+  return src.slice(start, next < 0 ? src.length : next);
+};
+assert.ok(/if \(restore\) \{\s*ctx\.camera\.position\.copy\(saved\.savedPos\);\s*ctx\.controls\.target\.copy\(saved\.savedTarget\);\s*\}\s*ctx\.controls\.enabled = true;\s*ctx\.setPhase\(/.test(fnBody(cityLifeSource, "leaveFollow")),
+  "leaveFollow always turns the city controls and phase back on");
+assert.ok(cityLifeSource.includes("citylife:introstart") && uiSource.includes("citylife:introstart"),
+  "the intro is marked seen when it starts, so a reload during it never replays it");
+assert.ok(/function removeAvatar\(\)[\s\S]*?activityCount = 0;/.test(cityLifeSource), "the activity counter resets with the avatar");
+assert.ok(cityLifeSource.includes("projected.behind = v.z > 1") && /function updateOverlays\(\)[\s\S]*?p\.behind/.test(cityLifeSource),
+  "the name button hides when the avatar is behind the camera");
+assert.ok(!/new three\.Vector3/.test(fnBody(cityLifeSource, "updateFollow")), "the follow camera step allocates nothing per frame");
+assert.ok(!/dom\.leaveBtn/.test(fnBody(cityLifeSource, "updateOverlays")), "the Leave button is not written every frame");
+assert.ok(/function setNameBtn\(/.test(cityLifeSource) && !/dom\.nameBtn\.style\.transform\s*=/.test(fnBody(cityLifeSource, "updateOverlays")),
+  "the name button DOM is written only when it changes");
+
 console.log("all static checks pass");

@@ -18,6 +18,7 @@ import socketserver
 import sys
 import threading
 import time
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -528,7 +529,18 @@ def run_flow_checks(browser, url, viewport, results, shots):
     click(page, "#connect-next-btn")
     page.wait_for_selector("#avatar-panel:not([hidden])")
     click(page, "#avatar-save-btn")
-    page.wait_for_selector("#avatar-modal", state="hidden")
+    try:
+        page.wait_for_selector("#avatar-modal", state="hidden")
+    except Exception as err:
+        diag = page.evaluate("""() => ({
+          error: document.getElementById('avatar-error').textContent,
+          errorHidden: document.getElementById('avatar-error').hidden,
+          name: document.getElementById('av-name').value,
+          title: document.getElementById('avatar-modal-title').textContent,
+          avatarPanelHidden: document.getElementById('avatar-panel').hidden,
+          store: localStorage.getItem('tiffanys-city.avatars.v1'),
+        })""")
+        raise AssertionError(f"avatar panel did not close after save: {diag} errors={errors[-3:]} id={err}") from err
     focus_after_save = page.evaluate("document.activeElement && document.activeElement.id")
     check(results, f"{viewport}: Save after connect->avatar returns focus to the combined button",
           focus_after_save == "avatar-open-btn", focus_after_save)
@@ -1434,6 +1446,23 @@ def run_avatar_world_checks(browser, url, viewport, results, shots):
     if city_state(page)["following"]:
         page.keyboard.press("Escape")
         page.wait_for_timeout(100)
+
+    # The activity counter belongs to the current avatar and resets when another avatar enters.
+    mira_activities = (city_state(page) or {}).get("activities", 0)
+    create_linked_avatar(page, "Nia", ["Care"])
+    page.wait_for_timeout(150)
+    nia_state = city_state(page)
+    check(results, f"{viewport}: the activity counter resets for each avatar",
+          bool(mira_activities >= 1 and nia_state and nia_state["name"] == "Nia"
+               and nia_state["intro"] in ("spiral", "speech") and nia_state["activities"] == 0),
+          {"mira": mira_activities, "nia": nia_state and {k: nia_state[k] for k in ("name", "intro", "activities")}})
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(150)
+    open_creator(page)
+    page.evaluate("() => { const el = [...document.querySelectorAll('.avatar-chip')].find((c) => c.textContent === 'Mira'); el.focus(); el.click(); }")
+    page.wait_for_timeout(150)
+    click(page, "#avatar-close-btn")
+    page.wait_for_timeout(200)
     stored = page.evaluate("""(id) => {
       const life = JSON.parse(localStorage.getItem('tiffanys-city.life.v1') || '{}');
       return life.avatars && life.avatars[id] ? life.avatars[id].stats : null;
@@ -1527,6 +1556,104 @@ def run_avatar_world_checks(browser, url, viewport, results, shots):
                and kai_after["intro"] == "none" and kai_after["phase"] == "city"
                and abs(kai_after["position"]["y"] - 0.08) < 0.05),
           {"before": kai_intro and kai_intro["intro"], "after": kai_after and {k: kai_after[k] for k in ("name", "intro", "phase")}})
+
+    # Reload during the intro: an avatar that already started its intro never sees it again.
+    create_linked_avatar(page, "Noa", ["Music"])
+    page.wait_for_timeout(350)
+    noa_mid = city_state(page)
+    noa_id = noa_mid["avatarId"] if noa_mid else None
+    noa_life_mid = page.evaluate("() => JSON.parse(localStorage.getItem('tiffanys-city.life.v1') || '{}')")
+    page.reload(wait_until="load", timeout=30000)
+    page.wait_for_timeout(500)
+    noa_phase = enter_city(page)
+    noa_replays = []
+    for _ in range(13):
+        s = city_state(page)
+        if s and s["intro"] != "none":
+            noa_replays.append(s["intro"])
+        page.wait_for_timeout(100)
+    noa_after = city_state(page)
+    check(results, f"{viewport}: an intro cut by a reload never plays again",
+          bool(noa_mid and noa_mid["intro"] in ("spiral", "speech") and noa_mid["phase"] == "avatar-intro"
+               and noa_life_mid.get("avatars", {}).get(noa_id, {}).get("introSeen") is True
+               and noa_phase == "city" and noa_after and noa_after["name"] == "Noa"
+               and noa_after["intro"] == "none" and noa_after["phase"] == "city" and not noa_replays),
+          {"mid": noa_mid and noa_mid["intro"], "stored": noa_life_mid.get("avatars", {}).get(noa_id),
+           "phase": noa_phase, "replays": noa_replays, "after": noa_after and noa_after["intro"]})
+
+    # The name button hides when the avatar is behind the camera (focus a far plot until it is).
+    landing_screen = (city_state(page) or {}).get("avatarScreen") or {}
+    landing_btn = page.evaluate("() => ({ hidden: document.getElementById('avatar-name-btn').hidden })")
+    behind_seen = None
+    behind_trace = []
+    for plot_id in ("A1", "B4", "S1", "C2", "S2", "B2", "A2", "B6", "R1", "M1"):
+        page.evaluate("""(pid) => {
+          const input = document.getElementById('property-search');
+          input.focus();
+          input.value = pid;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        }""", plot_id)
+        deadline = time.time() + 12
+        cur = None
+        while time.time() < deadline:
+            cur = city_state(page)
+            if cur and cur["phase"] == "focused":
+                break
+            page.wait_for_timeout(150)
+        page.wait_for_timeout(300)
+        cur = city_state(page)
+        btn = page.evaluate("() => ({ hidden: document.getElementById('avatar-name-btn').hidden })")
+        screen = (cur or {}).get("avatarScreen") or {}
+        behind_trace.append({"plot": plot_id, "behind": screen.get("behind"), "btnHidden": btn["hidden"]})
+        if screen.get("behind"):
+            behind_seen = {"plot": plot_id, "btn": btn, "screen": screen}
+            break
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(150)
+    check(results, f"{viewport}: the name button hides when the avatar is behind the camera",
+          bool(not landing_btn["hidden"] and behind_seen and behind_seen["btn"]["hidden"] is True),
+          {"landing": {**landing_btn, "screen": landing_screen}, "behind": behind_seen,
+           "trace": [] if behind_seen else behind_trace})
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(150)
+    click(page, '.district-btn[data-district="all"]')
+    deadline = time.time() + 6
+    while time.time() < deadline:
+        cur = city_state(page)
+        if cur and cur["phase"] == "city":
+            break
+        page.wait_for_timeout(150)
+
+    # Removing the followed avatar (switch to the local-only avatar) brings the controls and Escape back.
+    click(page, "#avatar-name-btn")
+    page.wait_for_timeout(300)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(150)
+    follow_before = city_state(page)
+    open_creator(page)
+    page.evaluate("() => { const chip = [...document.querySelectorAll('.avatar-chip')].find((c) => c.textContent === 'Solo'); chip.focus(); chip.click(); }")
+    page.wait_for_timeout(200)
+    click(page, "#avatar-close-btn")
+    page.wait_for_timeout(250)
+    removed = city_state(page)
+    click(page, "#timeline-btn")
+    page.wait_for_timeout(300)
+    sheet_open = page.evaluate("document.getElementById('timeline-sheet').classList.contains('is-open')")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    after_esc = page.evaluate("""() => ({ timelineOpen: document.getElementById('timeline-sheet').classList.contains('is-open'),
+      leaveHidden: document.getElementById('follow-leave-btn').hidden })""")
+    esc_state = city_state(page)
+    check(results, f"{viewport}: removing the followed avatar brings the city controls and Escape back",
+          bool(follow_before and follow_before["following"] and follow_before["phase"] == "follow"
+               and removed and not removed["present"] and not removed["following"]
+               and removed["phase"] == "city" and removed.get("controlsEnabled") is True
+               and sheet_open and not after_esc["timelineOpen"] and after_esc["leaveHidden"]
+               and esc_state and esc_state["phase"] == "city" and esc_state.get("controlsEnabled") is True),
+          {"before": follow_before and {k: follow_before[k] for k in ("following", "phase")},
+           "removed": removed and {k: removed.get(k) for k in ("present", "following", "phase", "controlsEnabled")},
+           "escape": after_esc, "sheetOpened": sheet_open})
 
     # In-world avatar text never mentions the mission, tiers or hidden checks.
     page_text = page.evaluate("document.body.innerText")
@@ -1863,6 +1990,7 @@ def main():
                         if label in ("flow", "avatar world", "world roles"):
                             timings[f"{viewport}:{label}"] = out
                     except Exception as err:  # noqa: BLE001 - report the first failure per group
+                        traceback.print_exc()
                         check(results, f"{viewport}: {label} checks complete", False, str(err)[:200])
             browser.close()
     finally:

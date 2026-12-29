@@ -259,6 +259,7 @@
     cancelCamera();
     if (state && state.figure) ctx.scene.remove(state.figure);
     state = null;
+    activityCount = 0;
     hideOverlays();
   }
 
@@ -323,6 +324,7 @@
   function attach(context) {
     ctx = context;
     three = ctx.THREE;
+    screenVec = new three.Vector3();
     dom = {
       nameBtn: document.getElementById('avatar-name-btn'),
       speech: document.getElementById('avatar-speech'),
@@ -633,6 +635,9 @@
 
   function startIntro() {
     pendingIntro = false;
+    // The intro counts as seen the moment it starts, so a reload during it never replays it.
+    state.introSeen = true;
+    global.dispatchEvent(new CustomEvent('citylife:introstart', { detail: { avatarId: state.id } }));
     const home = state.home;
     const target = new three.Vector3(home.x, HOME_Y + 0.95, home.z);
     const dx = ctx.camera.position.x - target.x;
@@ -809,26 +814,26 @@
       savedPhase: ctx.getPhase(),
       pos: ctx.camera.position.clone(),
       target: new three.Vector3(state.pos.x, HOME_Y + 0.95, state.pos.z),
+      desired: new three.Vector3(),
+      lookAt: new three.Vector3(),
     };
     controlsOff();
+    if (dom.leaveBtn) dom.leaveBtn.hidden = false;
     ctx.setPhase('follow');
     return true;
   }
 
   function updateFollow(dt) {
     if (!follow || !state) return;
-    const desired = new three.Vector3(
-      state.pos.x + FOLLOW_OFFSET.x,
-      HOME_Y + FOLLOW_OFFSET.y,
-      state.pos.z + FOLLOW_OFFSET.z,
-    );
+    const desired = follow.desired.set(state.pos.x + FOLLOW_OFFSET.x, HOME_Y + FOLLOW_OFFSET.y, state.pos.z + FOLLOW_OFFSET.z);
     const k = clamp(dt * 5, 0, 1);
     follow.pos.lerp(desired, k);
-    follow.target.lerp(new three.Vector3(state.pos.x, HOME_Y + 0.95, state.pos.z), k);
+    follow.target.lerp(follow.lookAt.set(state.pos.x, HOME_Y + 0.95, state.pos.z), k);
     ctx.camera.position.copy(follow.pos);
     ctx.camera.lookAt(follow.target);
   }
 
+  // Leaves the follow camera. The city controls and phase always come back, even when the camera position is not restored.
   function leaveFollow(options) {
     if (!follow) return false;
     const restore = !options || options.restore !== false;
@@ -839,10 +844,10 @@
     if (restore) {
       ctx.camera.position.copy(saved.savedPos);
       ctx.controls.target.copy(saved.savedTarget);
-      ctx.controls.enabled = true;
-      ctx.setPhase(saved.savedPhase === 'focused' ? 'focused' : 'city');
-      ctx.camera.lookAt(ctx.controls.target);
     }
+    ctx.controls.enabled = true;
+    ctx.setPhase(saved.savedPhase === 'focused' ? 'focused' : 'city');
+    if (restore) ctx.camera.lookAt(ctx.controls.target);
     return true;
   }
 
@@ -894,9 +899,11 @@
     if (dom.leaveBtn) dom.leaveBtn.hidden = true;
   }
 
-  const projected = { x: 0, y: 0, visible: false };
+  const projected = { x: 0, y: 0, visible: false, behind: false };
+  let screenVec = null;
   function projectToScreen(wx, wy, wz) {
-    const v = new three.Vector3(wx, wy, wz).project(ctx.camera);
+    const v = screenVec.set(wx, wy, wz).project(ctx.camera);
+    projected.behind = v.z > 1;
     projected.visible = v.z > -1 && v.z < 1 && Math.abs(v.x) <= 1.05 && Math.abs(v.y) <= 1.1;
     projected.x = (v.x * 0.5 + 0.5) * global.innerWidth;
     projected.y = (-v.y * 0.5 + 0.5) * global.innerHeight;
@@ -913,34 +920,48 @@
     el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
   }
 
+  // The name button DOM is written only when its text, place or visibility changes.
+  const nameBtnView = { text: '', transform: '' };
+  function setNameBtn(hidden, text, transform) {
+    if (dom.nameBtn.hidden !== hidden) dom.nameBtn.hidden = hidden;
+    if (hidden) return;
+    if (nameBtnView.text !== text) {
+      nameBtnView.text = text;
+      dom.nameBtn.textContent = text;
+      dom.nameBtn.setAttribute('aria-label', `Open records for ${text}`);
+    }
+    if (nameBtnView.transform !== transform) {
+      nameBtnView.transform = transform;
+      dom.nameBtn.style.transform = transform;
+    }
+  }
+
   function updateOverlays() {
     if (!dom.nameBtn) return;
     const phase = ctx.getPhase();
-    if (dom.leaveBtn) dom.leaveBtn.hidden = !follow;
     if (!state) {
-      dom.nameBtn.hidden = true;
+      setNameBtn(true);
       return;
     }
     if (intro) {
-      if (dom.nameBtn) dom.nameBtn.hidden = true;
+      setNameBtn(true);
       if (dom.speech && !dom.speech.hidden) positionAbove(state.pos.x, state.pos.y + 2.05, state.pos.z, dom.speech);
       return;
     }
     const inCity = phase === 'city' || phase === 'focused' || phase === 'follow';
     if (!inCity) {
-      dom.nameBtn.hidden = true;
+      setNameBtn(true);
       return;
     }
-    if (dom.nameBtn.textContent !== state.name) {
-      dom.nameBtn.textContent = state.name;
-      dom.nameBtn.setAttribute('aria-label', `Open records for ${state.name}`);
-    }
     const p = projectToScreen(state.pos.x, state.pos.y + 1.9, state.pos.z);
-    // The name button stays reachable: on the avatar, or pinned to the screen edge when the avatar is out of view.
+    // Keep the button reachable when the avatar is off to a side, but hide it when the avatar is behind the camera.
+    if (p.behind) {
+      setNameBtn(true);
+      return;
+    }
     const x = clamp(p.x, 70, Math.max(90, global.innerWidth - 70));
     const y = clamp(p.y, 90, Math.max(100, global.innerHeight - 70));
-    dom.nameBtn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
-    dom.nameBtn.hidden = false;
+    setNameBtn(false, state.name, `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`);
   }
 
   // --- Per-frame update, called by app.js from the main render loop ---
@@ -964,12 +985,18 @@
   }
 
   function roleScreen(entity) {
-    const v = new three.Vector3(entity.pos.x, entity.pos.y + 1.9, entity.pos.z).project(ctx.camera);
+    const v = screenVec.set(entity.pos.x, entity.pos.y + 1.9, entity.pos.z).project(ctx.camera);
     return {
       x: Math.round((v.x * 0.5 + 0.5) * global.innerWidth),
       y: Math.round((-v.y * 0.5 + 0.5) * global.innerHeight),
       visible: v.z > -1 && v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1,
     };
+  }
+
+  function avatarScreen() {
+    if (!ctx || !state) return null;
+    const p = projectToScreen(state.pos.x, state.pos.y + 1.9, state.pos.z);
+    return { x: Math.round(p.x), y: Math.round(p.y), visible: p.visible, behind: p.behind };
   }
 
   function rolesState() {
@@ -1010,6 +1037,8 @@
       phase,
       fx: fx ? { smoke: fx.smoke.length, confetti: fx.confetti.length } : { smoke: 0, confetti: 0 },
       activities: activityCount,
+      controlsEnabled: ctx ? ctx.controls.enabled === true : false,
+      avatarScreen: avatarScreen(),
       camera: ctx ? { x: ctx.camera.position.x, y: ctx.camera.position.y, z: ctx.camera.position.z } : null,
       roles: rolesState(),
     };
