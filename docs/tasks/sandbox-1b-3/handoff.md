@@ -2,7 +2,8 @@
 
 ## Outcome and state
 
-- **Fix pass:** a follow-up commit on this branch (`80a1d1e`) fixes H1 (follow exit), M1 (intro replay on reload), the three audit lows, and adds checks for each. The full browser check then passed 263/263 in one run. See the last section.
+- **Fix pass:** a follow-up commit on this branch (`80a1d1e`) fixes H1 (follow exit), M1 (intro replay on reload), the three audit lows, and adds checks for each. The full browser check then passed 263/263 in one run. See the fix-pass section.
+- **Second fix pass:** commit `989a0e4` answers the independent 1B-3 audit (MED-2, LOW-1, LOW-2, LOW-3, LOW-4): per-frame sweep sampling, deadline follow wait, council focus trap and focus restore, change-guarded overlay strings, rule v127 frame budgets, and a retrying roles startup wait with diagnostics. The full browser check passed 271/271 in one run. See the last section.
 - **State:** complete. Node tests pass and the full headless browser check passed 228/229 with one timeout in the existing `flow` group on mobile. That group passed 82/82 when run alone (see Commands). The `world roles` group passed 38/38 on both viewports. The code commit is on `build/sandbox-1b-3`; this handoff and the screenshots are the next commit on the same branch.
 - **Outcome:** the city is not empty any more.
   - **Seed residents.** Four named residents live in existing built houses and work at existing buildings: Nora Vale (R1 to B6, Botanical Reading Hall library, librarian), Tomas Reed (A2 to M1, Glass Horizon shops, shop clerk), Ines Marlowe (C2 to B4, Atrium Commons Tower, office clerk) and Caleb Shore (S1 to B2, Curved Glass Pavilion cafe, cafe cook). Each walks the roads from home to work, works, and walks home in a loop. Clicking a resident shows a short greeting in their own name. All lines are ordinary in-world lines.
@@ -218,3 +219,111 @@ python tests/browser_check.py --root <copy> --only "avatar world"  -> exit 1, 62
 - The same review as before on residents, officers and the Council sheet, then the merge decision for `build/sandbox-1b-3`.
 - A quick manual look at the fixed paths: follow camera -> open creator -> pick the saved local-only avatar -> drag/zoom the city and press Escape; reload the page during an intro; focus a far house so the avatar is behind the camera and confirm the name button is gone.
 - Say if he accepts the `flow` timeout as an unexplained timing flake with the new diagnostics, or wants it investigated further before merge.
+## Second fix pass on top of `fa34246` (audit `docs/tasks/sandbox-1b-3-audit/AUDIT.md`)
+
+- **Base:** `fa34246abba88bd56d22a7d8264c9dcb296d07a8` (`build/sandbox-1b-3` before this pass).
+- **Code and test commit:** `989a0e45b5432c941123ca2ab4c0abb84c027b45` - "Fix pass 2 on the 1B-3 audit: timing checks, council focus trap, overlays, budgets".
+- **Handoff commit:** this file only, next commit on the same branch.
+- **Untouched:** `data/city-plots.json`, residents, officers, laws, `main` (`8dfc8d0`), `build/sandbox-1b-4` (`748ae06`). MED-1 (Nora Vale at B6, `in-progress`) was left alone as instructed. The tracked screenshots were not changed; this pass wrote its screenshots to a temp folder.
+
+### What changed
+
+| Audit item | Change |
+|---|---|
+| MED-2 sweep check | `tests/browser_check.py` installs an in-page `requestAnimationFrame` sampler right after the linked avatar is created and collects the camera angle around the avatar on every animation frame while `intro === "spiral"`. The check reads that array once and requires at least 6 angle buckets (each 22.5 degrees) and at least 5.5 rad of unwrapped sweep. No Playwright sleep polling. |
+| MED-2 follow check | `wait_follow_close()` polls `CityLife.getState()` until the follow camera distance is under 11 m, with an 8 s deadline (80 ms poll step), instead of a fixed 1200 ms wait. The threshold is still `< 11`. |
+| LOW-1 council sheet | `js/roles-ui.js`: when the sheet opens it stores the opener, makes the sibling elements of `#council-sheet` inert, moves focus to `#close-council-btn`, and traps `Tab` / `Shift+Tab` inside the sheet. On close (Escape or Close) it clears inert, runs `syncDrawer()` first (the nav links are hidden while `data-drawer="open"`), then restores focus to the opener. `index.html`: `#council-sheet` gets `role="dialog" aria-modal="true"`. `tests/roles.test.mjs`: the old seat check forbade the word `tabindex` anywhere in `roles-ui.js`; it now checks that the only tags the module creates are `div`, `li`, `p`, `span`, `strong` and that it adds no `tabindex`, `role` or `innerHTML`. Seat list stays plain and non-interactive. |
+| LOW-2 overlay strings | `js/city-life.js`: new `placeOverlay(el, view, x, y)` rounds to 0.1 px and returns before building `translate3d(...)` or calling `toFixed` when the rounded place is unchanged. Both the name button (`nameBtnView`) and the speech bubble (`speechView`) use it. `setNameBtn(hidden, text, x, y)` takes numbers now; `updateOverlays` has no template string, `toFixed` or `translate3d`. |
+| LOW-3 frame budgets | `tests/browser_check.py`: `render_cost()` is replaced by `frame_budget(page, 1200)` and `frame_budget_problem()`. The init script wraps `requestAnimationFrame` and records per animation frame: callback JS ms, city renders, render ms, `renderer.info.render.calls` and triangles. Each budget check reports frames, p50/p95/max frame interval, frames over 25 ms, frames over 50 ms (limit = max(2, 5 % of rendered frames)), p95 per-frame JS ms, p95 city render ms, p95 draw calls and triangles. Limits: frames >= 20, p95 frame time <= 50 ms for intro / free city and <= 40 ms for follow, p95 JS <= 20 ms, p95 draw calls <= 1800 for intro / free city and <= 1200 for follow. No mean render time and no average fps are used as a verdict. Applied to the intro, avatar follow, free city with roles and follow with roles checks. |
+| LOW-4 roles startup | `wait_roles_ready()` retries every 250 ms for 15 s until there are 4 residents and 2 officers and returns the try count; it no longer returns an empty object. On give-up the group fails with one clear check whose detail is JSON: message, phase, page errors, the full roles state and an environment fingerprint (`env_fingerprint()`: viewport, UTC time, user agent, platform, cores, memory, languages, DPR, time zone), then closes cleanly (no `IndexError`). The leak loop also guards `before["officers"]`. |
+| Test server | `serve()` now uses `QuietServer(http.server.ThreadingHTTPServer)` with `daemon_threads = True` and `request_queue_size = 128` instead of single-threaded `socketserver.TCPServer` (backlog 5). Cold loads fetch many files at once; the single-threaded server could refuse or drop a request under load. This pass captured the likely result once (see base proof below): `global.CityInterior` was undefined when roles were built, which fits `js/interior.js` not executing. After this change no proof or full run hit it again. This is the test server only; the product code is unchanged. |
+
+New checks: 8 in total, 4 per viewport: `the name button builds no transform strings while the avatar stands still` (avatar world), and in world roles `the council sheet traps focus and makes the page behind it inert`, `Tab from the last council control wraps to the first and Shift+Tab back`, `closing the council sheet restores focus and clears inert`; the existing Escape check now also requires focus on `#council-btn`. Static tests add 9 assertions (council dialog markup, Tab trap, inert, focus restore, overlay guard, no strings in `updateOverlays`, both overlays use `placeOverlay`, browser uses p95/long/JS/draw calls and no `render_cost(`, roles retry + fingerprint, threaded server).
+
+### Commands and results (working tree at code commit `989a0e4`)
+
+```text
+npm test                                             -> exit 0
+  all registry / deep model / audit regression / avatar / records / aging / interest / life /
+  roles / static checks pass
+
+python tests/browser_check.py --shots %TEMP%/1b3-pass2-shots
+  -> 271/271 checks passed, exit 0, no FAIL lines, one run.
+     desktop 136, mobile 135: flow 41 each, avatar world 36 each, world roles 22 each.
+     Sweep check: desktop angleBuckets=17 sweepRadians=6.32 samples=163; mobile 17 / 6.32 / 166.
+     Follow distance check: desktop 9.94 m; mobile 9.83 m.
+     Overlay string check: desktop toFixedCalls=2 in 32 frames (limit 6); mobile 0 in 31 frames.
+     Council focus/inert/Tab/Escape/Close checks pass on both viewports.
+     Roles ready on first try on both viewports.
+```
+
+### Frame numbers (full run above, rule v127; headless Chromium with `--use-angle=d3d11 --enable-gpu`, same busy machine as the audit; no idle machine)
+
+| Case (1.2 s sample) | Frames | p50 / p95 / max frame ms | >25 ms / >50 ms | JS ms p50 / p95 | City render p95 ms | Draw calls p95 | Triangles p95 |
+|---|---|---|---|---|---|---|---|
+| Desktop 1440x900, free city view with roles | 36 | 16.7 / **33.3** / 33.4 | 5 / **0** | 6.9 / 11.4 | 12.3 | **1666** | 142,549 |
+| Desktop 1440x900, follow view with roles | 74 | 16.7 / **16.7** / 16.8 | 0 / **0** | 3.2 / 4.1 | 3.9 | 385 | 121,645 |
+| Mobile 390x844, free city view with roles | 36 | 16.7 / **16.7** / 16.8 | 0 / **0** | 0.1 / 7.0 | 7.0 | 881 | 130,295 |
+| Mobile 390x844, follow view with roles | 73 | 16.7 / **16.8** / 16.8 | 0 / **0** | 3.0 / 4.5 | 4.3 | 295 | 120,507 |
+
+Other budget checks in the same run: intro (desktop p95 16.7 ms, JS p95 5.1 ms, 507 draw calls; mobile p95 16.8 ms, JS p95 4.4 ms, 418 draw calls); avatar-world follow (desktop p95 16.8 ms, JS p95 5.7 ms, 605 draw calls; mobile p95 16.8 ms, JS p95 4.8 ms, 333 draw calls). The desktop free city view keeps its 30 renders/s from the app idle throttle (`app.js:1675`, audit LOW-3); that is why its p95 frame interval is 33.3 ms and its frame count is 36, with 0 frames over 50 ms. Draw calls on desktop free city are unchanged at 1666 (audit measured 1666). No draw-call reduction was done in this pass.
+
+### Base-tree proof (copy of `fa34246` from `git archive`, new tests copied in, old JS kept)
+
+```text
+node tests/static.test.mjs                           -> exit 1
+  AssertionError [ERR_ASSERTION]: council sheet is marked as a modal dialog
+
+python tests/browser_check.py --root <copy> --only "world roles"  -> exit 1, 18/23 checks passed
+  FAIL desktop: residents and officers are in the city scene ::
+    {"message": "roles did not build after 57 tries in 15.1 s", "phase": "city",
+     "pageErrors": ["Cannot read properties of undefined (reading 'createGuideFigure')"],
+     "roles": {"residents": [], "officers": [], "queuedLeaks": 0, "speech": {"resident": null, "officer": null}},
+     "env": {"viewport": {"width": 1440, "height": 900}, "time": "2026-12-29T07:49:31Z",
+             "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... HeadlessChrome/156.0.8078.4 ...",
+             "platform": "Win32", "cores": 16, "memoryGb": 16, "languages": ["en-US"],
+             "dpr": 1, "tz": "America/Chicago"}}
+  FAIL mobile: the council sheet traps focus and makes the page behind it inert
+    (activeId BODY, inside false, inertSiblings false, topbarInert false, role null, modal null)
+  FAIL mobile: Tab from the last council control wraps to the first and Shift+Tab back
+    (Tab: DIV, BODY, avatar-open-btn; Shift+Tab: enter-cta, A)
+  FAIL mobile: Escape closes the council sheet and clears the drawer state (activeId BODY, not council-btn)
+  FAIL mobile: closing the council sheet restores focus and clears inert (activeId close-council-btn)
+  The desktop council checks did not run after the startup give-up; the old test would have raised
+  IndexError there instead of reporting. This base run also caught the LOW-4 cold-load anomaly once,
+  and the new detail names the page error and the missing global.
+
+python tests/browser_check.py --root <copy> --only "avatar world"  -> exit 1, 70/72 checks passed
+  FAIL desktop: the name button builds no transform strings while the avatar stands still
+    (frames 31, toFixedCalls 64)
+  FAIL mobile:  the name button builds no transform strings while the avatar stands still
+    (frames 31, toFixedCalls 62)
+  The new per-frame sweep check (17 buckets, 6.32 rad) and deadline follow check passed on the old
+  tree, as expected: those repair check timing, not product behaviour.
+```
+
+### Deliberate-break proofs (separate `git archive` copies of `989a0e4` in `%TEMP%`, branch never touched; each ran `--only "avatar world"`)
+
+| Break (in the copy only) | Result | Failed check |
+|---|---|---|
+| Sweep: `placeSpiralCamera` angle fixed at `intro.theta0` (`const theta = intro.theta0;`) | 70/72, exit 1 | `desktop: the intro camera sweeps around the avatar :: angleBuckets=1 sweepRadians=0.55 samples=163`; `mobile: ... angleBuckets=1 sweepRadians=0.55 samples=166`. No other avatar-world check failed. |
+| Follow distance: `FOLLOW_OFFSET` 1.8x (`{ x: 7.56, y: 4.86, z: 8.64 }`, about 12.5 m) | 70/72, exit 1 | `desktop: follow camera moves in close to the avatar :: 12.47`; `mobile: ... 11.53`. No other avatar-world check failed. |
+| Overlay cache: removed `if (view.x === rx && view.y === ry) return;` in `placeOverlay` | 70/72, exit 1; `node tests/static.test.mjs` exit 1 | `desktop: the name button builds no transform strings while the avatar stands still :: frames 31, toFixedCalls 62`; `mobile: ... frames 31, toFixedCalls 62`. Static: `overlay transforms are built only when the rounded place changes`. No other browser check failed. |
+
+The sweep and follow breaks keep `node tests/static.test.mjs` passing (they change behaviour, not the guarded code the static test reads).
+
+### Not verified
+
+- Headless Chromium only (desktop 1440x900, mobile 390x844); no real phone, Safari or Firefox; no real screen readers. The council sheet has one focusable control (`#close-council-btn`), so the Tab wrap check is close -> close; there are no other controls in the sheet to walk between. Shift+Tab back is checked the same way.
+- Focus restore is checked with DOM focus after clicking the seat/Close via the test click helper and after a real Playwright Escape key. The test server change (threaded) removes a test-side load failure but does not prove the product has no cold-load issue on a real server.
+- The LOW-4 page error `CityInterior` undefined points to a script load failure; the cause was not proven beyond the evidence above.
+- Frame numbers are from one full run on a busy machine (same machine as the audit). They are not idle or low-end hardware numbers. The 30 fps desktop free-city cap is the app idle throttle, not measured on a quiet machine.
+- Screenshots in `docs/tasks/sandbox-1b-3/screenshots/` were not retaken for this pass (new shots went to a temp folder), because no product visual changed except the council sheet's modal semantics.
+
+### Needs from Max
+
+1. Decide MED-1 (Nora Vale at B6, `status: "in-progress"`): accept it or ask for a built venue. It was not changed.
+2. Accept the LOW-1 council sheet as a focus-trapped modal dialog with inert background and focus returning to the Council button.
+3. Accept the LOW-3 frame thresholds (desktop free city p95 33.3 ms and 1666 draw calls pass; the 30 fps idle cap stays). If 60 fps in the desktop free city view matters, that needs a separate draw-call pass (not in this pass).
+4. Accept the test-server change to `ThreadingHTTPServer` (test-only) and the LOW-4 evidence.
+5. Give the merge decision for `build/sandbox-1b-3`; nothing was merged or pushed by this pass.
