@@ -2,6 +2,7 @@
 
 ## Outcome and state
 
+- **Fix pass:** a follow-up commit on this branch (`80a1d1e`) fixes H1 (follow exit), M1 (intro replay on reload), the three audit lows, and adds checks for each. The full browser check then passed 263/263 in one run. See the last section.
 - **State:** complete. Node tests pass and the full headless browser check passed 228/229 with one timeout in the existing `flow` group on mobile. That group passed 82/82 when run alone (see Commands). The `world roles` group passed 38/38 on both viewports. The code commit is on `build/sandbox-1b-3`; this handoff and the screenshots are the next commit on the same branch.
 - **Outcome:** the city is not empty any more.
   - **Seed residents.** Four named residents live in existing built houses and work at existing buildings: Nora Vale (R1 to B6, Botanical Reading Hall library, librarian), Tomas Reed (A2 to M1, Glass Horizon shops, shop clerk), Ines Marlowe (C2 to B4, Atrium Commons Tower, office clerk) and Caleb Shore (S1 to B2, Curved Glass Pavilion cafe, cafe cook). Each walks the roads from home to work, works, and walks home in a loop. Clicking a resident shows a short greeting in their own name. All lines are ordinary in-world lines.
@@ -141,3 +142,79 @@ Only the two word-scan checks failed; the other 36 checks (loop, click, leaks, c
 ## Next action with gate
 
 One next step: get Max to open the city on this branch and (a) watch residents walk to work and home and click one for a greeting, (b) move the camera far out and try the staff door at B4 to see an officer answer, and (c) open the Council sheet and confirm the seats and law notice board read the way he wants. Gate: his yes on all three, plus a quick phone look at the bubble and council sheet layout. Only after that should this branch merge to `main` (not done here).
+
+## Fix pass on top of `43f5f31`
+
+- **State:** complete. One new commit on `build/sandbox-1b-3`; full browser check green in one run (263/263).
+- **Code and test commit:** `80a1d1e452f6ec0736b43fe87edb432e7de4a592` - "Fix pass on the 1B-4 audit items: follow exit, intro replay, overlays".
+- **Handoff commit:** this section is added in the next commit on the same branch.
+- **Untouched:** `main` stays at `8dfc8d0`; `build/sandbox-1b-4` stays at `748ae06`; nothing was deployed or merged. Screenshots are unchanged. The city, houses, buildings, interiors, residents, officers, laws and CSS were not edited.
+
+### What changed
+
+| Item | Change |
+| --- | --- |
+| H1 follow exit | `leaveFollow()` in `js/city-life.js`: the saved camera position, target and `lookAt` stay inside `if (restore)`, but `ctx.controls.enabled = true` and `ctx.setPhase(savedPhase === 'focused' ? 'focused' : 'city')` now always run. The failing path is: follow on, pick the local-only avatar in the creator, `syncWorld` -> `CityLife.sync` -> `removeAvatar` -> `cancelCamera` -> `leaveFollow({restore:false})`. |
+| M1 intro replay | `startIntro()` sets `state.introSeen = true` and dispatches `citylife:introstart` before the spiral starts. `js/avatar-ui.js` has one listener `markSeenFromEvent` that stores intro-seen for `citylife:introstart` and keeps `citylife:introdone`. A reload during the intro no longer replays it. |
+| Low (a) name button behind camera | `projectToScreen` now sets `projected.behind = v.z > 1`; `updateOverlays` hides the name button when `p.behind`. Edge pinning for an avatar off to a side is kept. |
+| Low (b) per-frame work | `enterFollow` preallocates `follow.desired` and `follow.lookAt`, so `updateFollow` allocates nothing. One module-level `screenVec` (created in `attach()`, because `three` is not available at module load) is reused by `projectToScreen` and `roleScreen`. The name button is written through `setNameBtn` only when hidden, text or transform changes. The Leave button is toggled in `enterFollow`, `leaveFollow` and `hideOverlays`, not every frame. |
+| Low (c) activity counter | `removeAvatar()` sets `activityCount = 0`. |
+| Test-only hooks | `getState()` adds `controlsEnabled` and `avatarScreen` (`x, y, visible, behind`). The flow step-5 save wait, on timeout only, reports the avatar error text, name value, panel state, stored avatars and last page errors; the group runner prints the traceback. |
+| New tests | `tests/browser_check.py` avatar world group: 4 new checks per viewport (35 per viewport, 70 for the group): activity counter reset, intro cut by a reload, name button behind the camera, removing the followed avatar. `tests/static.test.mjs`: 7 new assertions for the same items (always-on control restore, intro seen at start, counter reset, `behind` hide, allocation-free follow, no per-frame Leave write, name button cache). Flow check count is unchanged. |
+
+Changed paths: `js/city-life.js`, `js/avatar-ui.js`, `tests/browser_check.py`, `tests/static.test.mjs`, `docs/tasks/sandbox-1b-3/handoff.md`.
+
+### Commands and results (on `build/sandbox-1b-3`, code commit `80a1d1e`, working tree with `43f5f31` handoff restored)
+
+```text
+npm test                                             -> exit 0
+  all registry / deep model / audit regression tests pass; worker C 5395 checks, 0 xfail
+  all avatar / records / aging / interest / life / roles checks pass; all static checks pass
+
+python tests/browser_check.py --shots C:/Users/imgay/Projects/agent-server/merge-sandbox-1a/docs/tasks/sandbox-1b-3/screenshots
+  -> 263/263 checks passed, exit 0, no FAIL lines.
+     desktop 132, mobile 131: flow 41 each, avatar world 35 each, world roles 19 each, other groups unchanged.
+     All 8 new checks pass on both viewports.
+```
+
+### Base-tree proof (copy of `43f5f31` at `%TEMP%/1b3-repro` from `git archive`, new tests copied in, old JS kept)
+
+```text
+node tests/static.test.mjs                           -> exit 1
+  AssertionError [ERR_ASSERTION]: leaveFollow always turns the city controls and phase back on
+
+python tests/browser_check.py --root <copy> --only "avatar world"  -> exit 1, 62/70 checks passed
+  FAIL desktop: the activity counter resets for each avatar        (mira 2, nia activities 2)
+  FAIL mobile:  the activity counter resets for each avatar        (mira 2, nia activities 2)
+  FAIL desktop: an intro cut by a reload never plays again         (stored null, intro replays after reload)
+  FAIL mobile:  an intro cut by a reload never plays again         (stored null, intro replays after reload)
+  FAIL desktop: the name button hides when the avatar is behind the camera   (no avatarScreen in old getState, button shown on all 10 plots)
+  FAIL mobile:  the name button hides when the avatar is behind the camera
+  FAIL desktop: removing the followed avatar brings the city controls and Escape back
+  FAIL mobile:  removing the followed avatar brings the city controls and Escape back
+  The other 31 avatar world checks per viewport still pass (62 total).
+```
+
+### Item 4: the mobile `flow` timeout
+
+- **What failed.** The earlier full run (228/229) showed `FAIL mobile: flow checks complete :: Timeout 15000ms waiting for #avatar-modal to be hidden` after 14 flow checks passed. In `run_flow_checks` the only wait with that selector and message is step 5: connect the demo google provider to "Marina", then click `#avatar-save-btn` and wait for the creator modal to hide (the next check is "Save after connect->avatar returns focus to the combined button").
+- **What I tried.** Mobile `flow` alone: 41/41, eight times in a row, on the worktree copy. Desktop+mobile flow inside the earlier full run and two later full runs: green. I could not reproduce the timeout.
+- **Cause.** Not found. I could not show it is unrelated to 1B-3 or to the fix pass; the evidence is only that it sits in the existing flow group before any city code acts, fails on an existing check, and did not repeat in 8 isolated mobile runs, the earlier isolated flow run, or the two green full runs after it (263/263 each). The save path is synchronous, so a timeout means `saveFromCreator` returned before closing (validation or storage error shown in `#avatar-error`) or threw in `renderTopbar`. I did not find a code path that does either in the sky phase.
+- **Test change.** The step-5 wait now reports the avatar error text, name value, panel state, stored avatars and the last page errors if it times out, and the group runner prints the traceback, so a repeat names the cause in the log.
+- **Result.** The full run on the final tree passed 263/263 in one run.
+
+### Not verified
+
+- Headless Chromium only (desktop 1440x900, mobile 390x844); no real phone or other browser.
+- H1: the check shows `controlsEnabled` true, phase `city`, and the timeline opening and closing with Escape after the followed avatar is removed. I did not drag or zoom with a real pointer after the removal; that part rests on the controls flag.
+- M1: the reload is proven during the spiral. The speech stage uses the same stored flag set at intro start, so it is covered by the same rule but was not reloaded in the test.
+- Low (b) is checked by static assertions (no `new three.Vector3` in `updateFollow` or `projectToScreen`, no Leave write in `updateOverlays`, name button cache) and by the existing follow checks; frame cost was not re-measured in this pass.
+- Behind-camera: the check focuses built residential plots in order (A1, B4, S1, C2, S2, B2, A2, B6, R1, M1) until `avatarScreen.behind` is true, then asserts the button is hidden. In the city view the avatar is never behind the camera (orbit target is the city centre), so only the focused view reaches it.
+- One repeat `avatar world` run during this pass flaked on the existing `intro camera sweeps around the avatar` check (angleBuckets=5, needs 6) under load; it passed in both final full runs.
+- Screenshots were not retaken; the 8 kept images are from `43f5f31`.
+
+### Needs from Max
+
+- The same review as before on residents, officers and the Council sheet, then the merge decision for `build/sandbox-1b-3`.
+- A quick manual look at the fixed paths: follow camera -> open creator -> pick the saved local-only avatar -> drag/zoom the city and press Escape; reload the page during an intro; focus a far house so the avatar is behind the camera and confirm the name button is gone.
+- Say if he accepts the `flow` timeout as an unexplained timing flake with the new diagnostics, or wants it investigated further before merge.
