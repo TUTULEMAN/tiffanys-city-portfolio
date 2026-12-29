@@ -182,6 +182,9 @@ export function createAvatarPreview(mount) {
     return null;
   }
   renderer.setClearColor(0x000000, 0);
+  if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
+  if (THREE.ACESFilmicToneMapping !== undefined) renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.92;
   renderer.domElement.id = "avatar-3d-canvas";
   renderer.domElement.className = "avatar-3d-canvas";
   renderer.domElement.setAttribute("aria-hidden", "true");
@@ -192,7 +195,7 @@ export function createAvatarPreview(mount) {
   camera.position.set(0, 0.95, 5.6);
   camera.lookAt(0, 0.82, 0);
 
-  // Same three-light recipe as the interior room that lights the guide.
+  // Overcast lighting recipe matching the city and interior guide.
   scene.add(new THREE.HemisphereLight(0xdce4ea, 0x3b352d, 0.9));
   const keyLight = new THREE.DirectionalLight(0xfff0d4, 1.15);
   keyLight.position.set(3.2, 5, 5.5);
@@ -200,23 +203,26 @@ export function createAvatarPreview(mount) {
   const fillLight = new THREE.DirectionalLight(0xc2d0dc, 0.4);
   fillLight.position.set(-4, 3, 2.5);
   scene.add(fillLight);
+  const rimLight = new THREE.DirectionalLight(0x9fb0be, 0.35);
+  rimLight.position.set(-2.5, 3.2, -3.8);
+  scene.add(rimLight);
 
-  // Shared low-poly geometry: allocated once, reused by every rebuild.
+  // Shared smooth geometry: allocated once, reused by every rebuild.
   const G = {
     box: new THREE.BoxGeometry(1, 1, 1),
-    sphere: new THREE.SphereGeometry(1, 8, 6),
-    ball: new THREE.SphereGeometry(1, 6, 4),
-    cyl: new THREE.CylinderGeometry(1, 1, 1, 8),
-    torus: new THREE.TorusGeometry(1, 0.14, 5, 10),
-    halfTorus: new THREE.TorusGeometry(1, 0.14, 5, 8, Math.PI),
-    disc: new THREE.CircleGeometry(1, 18),
+    sphere: new THREE.SphereGeometry(1, 14, 10),
+    ball: new THREE.SphereGeometry(1, 10, 8),
+    cyl: new THREE.CylinderGeometry(1, 1, 1, 12),
+    torus: new THREE.TorusGeometry(1, 0.14, 8, 16),
+    halfTorus: new THREE.TorusGeometry(1, 0.14, 8, 12, Math.PI),
+    disc: new THREE.CircleGeometry(1, 24),
   };
 
   const materials = new Map();
   function mat(color, roughness = 0.85, metalness = 0) {
     const key = `${color}|${roughness}|${metalness}`;
     if (!materials.has(key)) {
-      materials.set(key, new THREE.MeshStandardMaterial({ color, roughness, metalness, flatShading: true }));
+      materials.set(key, new THREE.MeshStandardMaterial({ color, roughness, metalness, flatShading: false }));
     }
     return materials.get(key);
   }

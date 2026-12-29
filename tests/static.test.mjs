@@ -215,7 +215,8 @@ assert.ok(uiSource.includes("let preview = null;") && /if \(previewReady\) retur
 assert.ok(uiSource.includes("if (layer === avatarModal) stopPreview();"), "preview stops when the panel closes");
 assert.ok(uiSource.includes("if (isAvatar) startPreview();") && uiSource.includes("else stopPreview();"), "preview stops on the connect view too");
 assert.ok(/cancelAnimationFrame\(rafId\)/.test(previewSource), "render loop is cancelled on stop");
-assert.ok(/new THREE\.MeshStandardMaterial\(\{ color, roughness, metalness, flatShading: true \}\)/.test(previewSource), "faceted standard material like the guide");
+assert.ok(/new THREE\.MeshStandardMaterial\(\{ color, roughness, metalness, flatShading: false \}\)/.test(previewSource), "smooth standard material matching the guide in interior.js");
+assert.ok(previewSource.includes("THREE.sRGBEncoding") && previewSource.includes("THREE.ACESFilmicToneMapping"), "preview uses sRGB output and ACES filmic tone mapping");
 for (const shade of ["0x211914", "0xb09665", "0x38281c", "0x2b2420", "0x9c6e5c", "0x3f4c44", "0xeae4d6"]) {
   assert.ok(previewSource.includes(shade), `guide shade present: ${shade}`);
 }

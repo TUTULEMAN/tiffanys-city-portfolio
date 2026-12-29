@@ -14,7 +14,12 @@
   const closeTimelineBtn = document.getElementById('close-timeline-btn');
   const timelineSheet = document.getElementById('timeline-sheet');
   const timelineListEl = document.getElementById('timeline-list');
+  const districtNav = document.getElementById('district-nav');
+  const districtToggleBtn = document.getElementById('district-toggle-btn');
+  const districtMenu = document.getElementById('district-menu');
   const districtBtns = Array.from(document.querySelectorAll('.district-btn'));
+  const rotateOverlay = document.getElementById('rotate-overlay');
+  const rotateDismissBtn = document.getElementById('rotate-dismiss-btn');
 
   const searchInput = document.getElementById('property-search');
   const searchResults = document.getElementById('search-results');
@@ -735,6 +740,13 @@
     setPhase('ascending');
   }
 
+  function setDistrictMenuOpen(open) {
+    if (!districtMenu || !districtToggleBtn) return;
+    const isOpen = Boolean(open);
+    districtMenu.classList.toggle('is-open', isOpen);
+    districtToggleBtn.setAttribute('aria-expanded', String(isOpen));
+  }
+
   function flyToDistrict(name) {
     if (window.CityLife) window.CityLife.cancelCamera();
     const view = DISTRICT_VIEWS[name] || DISTRICT_VIEWS.all;
@@ -743,6 +755,7 @@
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     });
+    setDistrictMenuOpen(false);
     clearGhostState();
     detailSheet.classList.remove('is-book-open', 'is-open');
     detailSheet.setAttribute('aria-hidden', 'true');
@@ -763,6 +776,24 @@
   districtBtns.forEach((btn) => {
     btn.addEventListener('click', () => flyToDistrict(btn.dataset.district));
   });
+
+  if (districtToggleBtn && districtMenu) {
+    districtToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setDistrictMenuOpen(!districtMenu.classList.contains('is-open'));
+    });
+    document.addEventListener('click', (e) => {
+      if (districtMenu.classList.contains('is-open') && districtNav && !districtNav.contains(e.target)) {
+        setDistrictMenuOpen(false);
+      }
+    });
+  }
+
+  if (rotateDismissBtn && rotateOverlay) {
+    rotateDismissBtn.addEventListener('click', () => {
+      rotateOverlay.classList.add('is-dismissed');
+    });
+  }
 
   // --- Collision-Free 360 Spiral Fly-To + Opening Field Notebook ---
   function focusPlotWithSpiral(plot) {
@@ -1628,7 +1659,8 @@
     if ((e.key === 'Enter' || e.key === ' ') && (phase === 'sky' || phase === 'intro')) {
       e.preventDefault(); triggerDive();
     } else if (e.key === 'Escape') {
-      if (blueprintOverlay && blueprintOverlay.classList.contains('is-open')) closeBlueprint();
+      if (districtMenu && districtMenu.classList.contains('is-open')) setDistrictMenuOpen(false);
+      else if (blueprintOverlay && blueprintOverlay.classList.contains('is-open')) closeBlueprint();
       else if (phase === 'interior') exitInteriorTour();
       else if (detailSheet.classList.contains('is-open') || phase === 'spiraling') { clearExteriorGuide(); closeDetailSheet(); }
       else if (marketSheet && marketSheet.classList.contains('is-open')) closeMarket();

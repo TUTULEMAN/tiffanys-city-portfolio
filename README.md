@@ -60,3 +60,4 @@ Or run all three with `npm test`. `package.json` only sets `"type": "module"` so
 - `vendor/`: locally vendored Three.js `r147` and `OrbitControls`.
 - `tests/`: Node `node:assert` tests for the registry, the avatar logic, and static page integrity.
 - `AI_HARNESS_SANDBOX_IDEA.md`: blueprint for the public non-generative AI sandbox toward AGI.
+- `docs/PLATFORM_MIGRATION_ARCHITECTURE.md`: target architecture, cost estimates, storage adapter contract, and roadmap for migrating off GitHub Pages.

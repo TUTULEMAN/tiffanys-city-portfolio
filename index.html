@@ -23,10 +23,6 @@
       <div class="topbar-left">
         <button id="brand-btn" class="brand-link" type="button" hidden tabindex="-1" aria-hidden="true">Tiffany's City</button>
 
-        <div id="onboarding-bar" class="onboarding-bar" aria-label="Avatar and agent onboarding">
-          <button id="avatar-open-btn" class="onboarding-btn" type="button">Create avatar &amp; connect agent</button>
-        </div>
-
         <nav id="social-links" class="social-links" aria-label="Profile links">
           <a class="social-link" href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -58,31 +54,43 @@
       </div>
 
       <nav id="district-nav" class="district-nav" aria-label="Jump to district">
-        <button class="district-btn is-active" data-district="all" type="button" aria-pressed="true">All</button>
-        <button class="district-btn" data-district="commercial" type="button" aria-pressed="false">Commercial</button>
-        <button class="district-btn" data-district="residential" type="button" aria-pressed="false">Residential</button>
-        <button class="district-btn" data-district="civic" type="button" aria-pressed="false">Civic</button>
-        <button class="district-btn" data-district="beach" type="button" aria-pressed="false">Beach</button>
+        <button id="district-toggle-btn" class="district-toggle-btn" type="button" aria-expanded="false" aria-controls="district-menu">
+          <span class="district-toggle-label">Districts</span>
+          <span class="district-toggle-caret" aria-hidden="true">&#9662;</span>
+        </button>
+        <div id="district-menu" class="district-menu">
+          <button class="district-btn is-active" data-district="all" type="button" aria-pressed="true">All</button>
+          <button class="district-btn" data-district="commercial" type="button" aria-pressed="false">Commercial</button>
+          <button class="district-btn" data-district="residential" type="button" aria-pressed="false">Residential</button>
+          <button class="district-btn" data-district="civic" type="button" aria-pressed="false">Civic</button>
+          <button class="district-btn" data-district="beach" type="button" aria-pressed="false">Beach</button>
+        </div>
       </nav>
 
-      <nav class="topbar-nav" id="city-nav" aria-label="City navigation">
-        <div class="search-wrap" id="search-wrap">
-          <input
-            id="property-search"
-            class="search-input"
-            type="text"
-            placeholder="Find a plot or building..."
-            autocomplete="off"
-            aria-label="Search property or plot ID"
-            aria-expanded="false"
-            aria-controls="search-results"
-          />
-          <ul id="search-results" class="search-results" role="listbox" aria-label="Matching properties"></ul>
+      <div class="topbar-right">
+        <nav class="topbar-nav" id="city-nav" aria-label="City navigation">
+          <div class="search-wrap" id="search-wrap">
+            <input
+              id="property-search"
+              class="search-input"
+              type="text"
+              placeholder="Find a plot or building..."
+              autocomplete="off"
+              aria-label="Search property or plot ID"
+              aria-expanded="false"
+              aria-controls="search-results"
+            />
+            <ul id="search-results" class="search-results" role="listbox" aria-label="Matching properties"></ul>
+          </div>
+          <button id="market-btn" class="nav-link" type="button" aria-expanded="false">Residents</button>
+          <button id="timeline-btn" class="nav-link" type="button" aria-expanded="false">Timeline</button>
+          <button id="council-btn" class="nav-link" type="button" aria-expanded="false">Council</button>
+        </nav>
+
+        <div id="onboarding-bar" class="onboarding-bar" aria-label="Avatar and agent onboarding">
+          <button id="avatar-open-btn" class="onboarding-btn" type="button">Create avatar &amp; connect agent</button>
         </div>
-        <button id="market-btn" class="nav-link" type="button" aria-expanded="false">Residents</button>
-        <button id="timeline-btn" class="nav-link" type="button" aria-expanded="false">Timeline</button>
-        <button id="council-btn" class="nav-link" type="button" aria-expanded="false">Council</button>
-      </nav>
+      </div>
     </header>
 
     <!-- Sky Intro Typography -->
@@ -552,6 +560,22 @@
         </header>
         <p id="relationship-note" class="onboarding-hint"></p>
         <div id="relationship-body"></div>
+      </div>
+    </div>
+
+    <!-- Mobile portrait rotate prompt -->
+    <div id="rotate-overlay" class="rotate-overlay" role="dialog" aria-modal="true" aria-labelledby="rotate-title">
+      <div class="rotate-card">
+        <svg class="rotate-icon" width="52" height="52" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="11" y="16" width="16" height="24" rx="2.5"></rect>
+          <line x1="18" y1="36" x2="20" y2="36"></line>
+          <path d="M25 9c7.5 1 13.5 6.8 14.5 14.3"></path>
+          <polyline points="35.5 20.5 39.5 23.5 42.5 19.5"></polyline>
+          <rect x="20" y="23" width="21" height="14" rx="2.5" stroke-dasharray="3 3" opacity="0.45"></rect>
+        </svg>
+        <h2 id="rotate-title" class="rotate-title">Turn your phone sideways</h2>
+        <p class="rotate-copy">Tiffany's City is designed for landscape view on phones so the city and panels fit comfortably.</p>
+        <button id="rotate-dismiss-btn" class="onboarding-btn onboarding-btn--ghost" type="button">Continue anyway</button>
       </div>
     </div>
   </main>
