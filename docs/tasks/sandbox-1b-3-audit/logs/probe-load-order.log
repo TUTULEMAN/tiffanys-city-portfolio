@@ -1,0 +1,152 @@
+{
+ "roles_ready": false,
+ "js_resources_in_start_order": [
+  {
+   "name": "three.min.js",
+   "start": 115.7,
+   "end": 141.4
+  },
+  {
+   "name": "OrbitControls.js",
+   "start": 115.9,
+   "end": 136
+  },
+  {
+   "name": "blueprints.js",
+   "start": 116,
+   "end": 139.1
+  },
+  {
+   "name": "buildings.js",
+   "start": 116,
+   "end": 138.6
+  },
+  {
+   "name": "city-props.js",
+   "start": 116.1,
+   "end": 140.3
+  },
+  {
+   "name": "interior.js",
+   "start": 116.2,
+   "end": 149.5
+  },
+  {
+   "name": "market-sim.js",
+   "start": 116.4,
+   "end": 150.1
+  },
+  {
+   "name": "city-life.js",
+   "start": 116.5,
+   "end": 150.9
+  },
+  {
+   "name": "app.js",
+   "start": 116.6,
+   "end": 151.6
+  },
+  {
+   "name": "registry-ui.js",
+   "start": 116.8,
+   "end": 154.2
+  },
+  {
+   "name": "roles-ui.js",
+   "start": 116.9,
+   "end": 157.1
+  },
+  {
+   "name": "avatar-ui.js",
+   "start": 116.9,
+   "end": 153.8
+  },
+  {
+   "name": "registry.js",
+   "start": 3617.2,
+   "end": 3624.2
+  },
+  {
+   "name": "avatar.js",
+   "start": 3617.6,
+   "end": 3627.2
+  },
+  {
+   "name": "interests.js",
+   "start": 3617.7,
+   "end": 3628
+  },
+  {
+   "name": "avatar-3d.js",
+   "start": 3617.9,
+   "end": 3628.4
+  },
+  {
+   "name": "life.js",
+   "start": 3618,
+   "end": 3634.1
+  },
+  {
+   "name": "inert.js",
+   "start": 3618.1,
+   "end": 3636.5
+  },
+  {
+   "name": "records.js",
+   "start": 3618.1,
+   "end": 3636
+  },
+  {
+   "name": "roles.js",
+   "start": 3618.5,
+   "end": 3638.6
+  }
+ ],
+ "inert_js_fetches": 1,
+ "council": {
+  "rect": {
+   "left": 960,
+   "right": 1440,
+   "width": 480,
+   "innerWidth": 1440
+  },
+  "tries": 33,
+  "open": {
+   "count": 23,
+   "allInert": true,
+   "inertCount": 23,
+   "active": "close-council-btn",
+   "sheetOpen": true,
+   "modalHidden": true
+  },
+  "closed": {
+   "count": 23,
+   "allInert": false,
+   "inertCount": 0,
+   "active": "council-btn",
+   "sheetOpen": false,
+   "modalHidden": true
+  }
+ },
+ "avatar_modal": {
+  "open": {
+   "count": 23,
+   "allInert": false,
+   "inertCount": 22,
+   "active": "av-name",
+   "sheetOpen": false,
+   "modalHidden": false,
+   "focusables": 23
+  },
+  "closed": {
+   "count": 23,
+   "allInert": false,
+   "inertCount": 0,
+   "active": "avatar-open-btn",
+   "sheetOpen": false,
+   "modalHidden": true
+  }
+ },
+ "page_errors": []
+}
+EXIT=0

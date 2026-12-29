@@ -1,0 +1,353 @@
+{
+ "godFilesOver1000": {
+  "count": 5,
+  "files": {
+   "styles.css": 2389,
+   "tests/browser_check.py": 2257,
+   "app.js": 1879,
+   "js/buildings.js": 1129,
+   "js/city-life.js": 1072
+  },
+  "changedByThisPass": [
+   "tests/browser_check.py"
+  ]
+ },
+ "unusedExports": {
+  "js/roles.js": {
+   "WALK_SPEED": {
+    "occurrences": 5,
+    "usedInProdOutsideModule": true,
+    "usedInTests": false
+   },
+   "WORK_SECONDS": {
+    "occurrences": 5,
+    "usedInProdOutsideModule": true,
+    "usedInTests": false
+   },
+   "HOME_SECONDS": {
+    "occurrences": 3,
+    "usedInProdOutsideModule": true,
+    "usedInTests": false
+   },
+   "OFFICER_SPEED": {
+    "occurrences": 3,
+    "usedInProdOutsideModule": true,
+    "usedInTests": false
+   },
+   "RESPOND_SECONDS": {
+    "occurrences": 3,
+    "usedInProdOutsideModule": true,
+    "usedInTests": false
+   },
+   "RESIDENTS": {
+    "occurrences": 16,
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   },
+   "OFFICERS": {
+    "occurrences": 11,
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   },
+   "LEAKS": {
+    "occurrences": 9,
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   },
+   "SERVICE_DOOR": {
+    "occurrences": 5,
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   },
+   "COUNCIL_SEATS": {
+    "occurrences": 14,
+    "usedInProdOutsideModule": false,
+    "usedInTests": true
+   },
+   "LAWS": {
+    "occurrences": 6,
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   },
+   "roleLines": {
+    "occurrences": 6,
+    "usedInProdOutsideModule": false,
+    "usedInTests": true
+   },
+   "isHumanFounder": {
+    "occurrences": 13,
+    "usedInProdOutsideModule": false,
+    "usedInTests": true
+   },
+   "seatStatus": {
+    "occurrences": 6,
+    "usedInProdOutsideModule": false,
+    "usedInTests": true
+   },
+   "councilState": {
+    "occurrences": 9,
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   }
+  },
+  "js/roles-ui.js": {},
+  "js/inert.js": {
+   "createInertLock": {
+    "occurrences": 6,
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   }
+  },
+  "window.CityLife": {
+   "attach": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   },
+   "sync": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   },
+   "setRoles": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": false
+   },
+   "reportLeak": {
+    "usedInProdOutsideModule": false,
+    "usedInTests": true
+   },
+   "handleCanvasClick": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   },
+   "update": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": false
+   },
+   "getState": {
+    "usedInProdOutsideModule": false,
+    "usedInTests": true
+   },
+   "isIntro": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   },
+   "drivesCamera": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": false
+   },
+   "isAnimating": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": false
+   },
+   "skipIntro": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   },
+   "enterFollow": {
+    "usedInProdOutsideModule": false,
+    "usedInTests": false
+   },
+   "leaveFollow": {
+    "usedInProdOutsideModule": false,
+    "usedInTests": false
+   },
+   "cancelCamera": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": false
+   },
+   "handleEscape": {
+    "usedInProdOutsideModule": true,
+    "usedInTests": true
+   }
+  }
+ },
+ "duplication": {
+  "shippedJs": {
+   "duplicateWindows": 6,
+   "filesInvolved": [
+    "js/avatar-ui.js",
+    "js/buildings.js",
+    "js/interior.js",
+    "js/market-sim.js",
+    "js/roles-ui.js"
+   ],
+   "samples": [
+    {
+     "lines": [
+      "event.preventDefault();",
+      "(event.shiftKey ? last : first).focus();"
+     ],
+     "at": [
+      [
+       "js/avatar-ui.js",
+       153
+      ],
+      [
+       "js/roles-ui.js",
+       127
+      ]
+     ]
+    },
+    {
+     "lines": [
+      "(event.shiftKey ? last : first).focus();",
+      "} else if (event.shiftKey && active === first) {"
+     ],
+     "at": [
+      [
+       "js/avatar-ui.js",
+       154
+      ],
+      [
+       "js/roles-ui.js",
+       128
+      ]
+     ]
+    },
+    {
+     "lines": [
+      "m.scale.set(w, h, d);",
+      "m.position.set(x, y, z);"
+     ],
+     "at": [
+      [
+       "js/buildings.js",
+       108
+      ],
+      [
+       "js/buildings.js",
+       118
+      ]
+     ]
+    },
+    {
+     "lines": [
+      "const size = 256;",
+      "const cMap = document.createElement('canvas');"
+     ],
+     "at": [
+      [
+       "js/interior.js",
+       26
+      ],
+      [
+       "js/interior.js",
+       117
+      ],
+      [
+       "js/interior.js",
+       224
+      ],
+      [
+       "js/interior.js",
+       267
+      ]
+     ]
+    },
+    {
+     "lines": [
+      ");",
+      "}"
+     ],
+     "at": [
+      [
+       "js/market-sim.js",
+       607
+      ],
+      [
+       "js/market-sim.js",
+       629
+      ],
+      [
+       "js/market-sim.js",
+       650
+      ],
+      [
+       "js/market-sim.js",
+       691
+      ]
+     ]
+    },
+    {
+     "lines": [
+      "}",
+      "const res = recalc();"
+     ],
+     "at": [
+      [
+       "js/market-sim.js",
+       608
+      ],
+      [
+       "js/market-sim.js",
+       630
+      ],
+      [
+       "js/market-sim.js",
+       651
+      ],
+      [
+       "js/market-sim.js",
+       692
+      ]
+     ]
+    }
+   ]
+  },
+  "tests": {
+   "duplicateWindows": 2,
+   "samples": [
+    {
+     "head": "} from \"../js/avatar.js\";",
+     "at": [
+      [
+       "tests/avatar.test.mjs",
+       6
+      ],
+      [
+       "tests/records.test.mjs",
+       10
+      ]
+     ]
+    },
+    {
+     "head": "function memoryStorage(initial = {}) {",
+     "at": [
+      [
+       "tests/avatar.test.mjs",
+       7
+      ],
+      [
+       "tests/records.test.mjs",
+       11
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "designSlopAddedLines": {
+  "addedLineCount": 27,
+  "hits": {
+   "cursive_hand_font": 0,
+   "polaroid_tilt": 0,
+   "bright_saturated_neon_green_grass": 0,
+   "tropical_cyan_water": 0,
+   "daytime_emissive_glow": 0,
+   "placeholder_url": 0,
+   "cliche_copy": 0,
+   "new_blur_shadow": 0,
+   "gradient_bg": 0,
+   "new_animation": 0
+  },
+  "hitSamples": {},
+  "newHexColors": [],
+  "new0xColors": []
+ },
+ "governanceInProduct": {
+  "index.html": 1,
+  "tests/browser_check.py": 1,
+  "tests/roles.test.mjs": 1,
+  "tests/static.test.mjs": 9
+ }
+}

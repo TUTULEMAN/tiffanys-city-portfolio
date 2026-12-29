@@ -1,0 +1,522 @@
+PASS desktop: fresh load shows one combined top-left button in plain words
+PASS desktop: no old connect button, no sky nav button, new-avatar hidden on fresh load
+PASS desktop: focus stays in #avatar-modal after 20 Tab + 4 Shift+Tab
+FAIL desktop: background is inert while #avatar-modal is open
+PASS desktop: Escape closes #avatar-modal after focus left it
+PASS desktop: Escape restores focus to #avatar-open-btn
+PASS desktop: one panel holds both jobs and the switch shows the connect job
+PASS desktop: focus stays in #avatar-modal after 8 Tab + 3 Shift+Tab
+FAIL desktop: background is inert while #avatar-modal is open
+PASS desktop: Escape closes #avatar-modal after focus left it
+PASS desktop: Escape restores focus to #avatar-open-btn
+PASS desktop: Enter in connect name opens the avatar view with the name
+PASS desktop: Cancel closes the panel and returns focus to the combined button
+PASS desktop: background is not inert after closing the panel
+PASS desktop: Save after connect->avatar returns focus to the combined button
+PASS desktop: saved avatar name is on the combined button and + New avatar left the bar
+PASS desktop: + New avatar and the connect job are inside the one panel
+PASS desktop: single cost note shows only for a new extra avatar
+PASS desktop: second avatar saved and active with its interest picks
+PASS desktop: clicking an avatar chip switches the active avatar immediately
+PASS desktop: chip switch keeps focus on the chosen chip (D-1)
+PASS desktop: Tab after chip switch stays inside #avatar-modal (D-1)
+PASS desktop: switched avatar stays active after closing the panel
+PASS desktop: 10 open/close cycles add no click listeners
+PASS desktop: same single cost note appears in connect account step for extra avatar
+PASS desktop: 3D avatar preview canvas is present in the creator
+PASS desktop: 3D preview renders live within the 16.7 ms frame budget
+PASS desktop: 100 interest taps write 0 SVGs
+PASS desktop: 100 name events write 0 SVGs
+PASS desktop: design changes update the live 3D preview with no new renderer or SVG writes
+PASS desktop: 3D preview stops rendering when the panel is closed
+PASS desktop: reopening the panel reuses the same renderer
+PASS desktop: creator has 12 interest toggle buttons and no sliders
+PASS desktop: creator says picks decide what the avatar learns and the limit is 6
+PASS desktop: interest buttons toggle with Space and Enter and keep focus
+PASS desktop: interest cap is 6 and the 7th tap does nothing but says the limit
+PASS desktop: removing one pick frees a slot for another
+PASS desktop: saved record keeps interests plainly as ids (max 6, no old personality field)
+PASS desktop: ID card shows the chosen interests
+PASS desktop: birth certificate shows the chosen interests
+PASS desktop: no page errors in the onboarding flows
+PASS mobile: fresh load shows one combined top-left button in plain words
+PASS mobile: no old connect button, no sky nav button, new-avatar hidden on fresh load
+PASS mobile: focus stays in #avatar-modal after 20 Tab + 4 Shift+Tab
+FAIL mobile: background is inert while #avatar-modal is open
+PASS mobile: Escape closes #avatar-modal after focus left it
+PASS mobile: Escape restores focus to #avatar-open-btn
+PASS mobile: one panel holds both jobs and the switch shows the connect job
+PASS mobile: focus stays in #avatar-modal after 8 Tab + 3 Shift+Tab
+FAIL mobile: background is inert while #avatar-modal is open
+PASS mobile: Escape closes #avatar-modal after focus left it
+PASS mobile: Escape restores focus to #avatar-open-btn
+PASS mobile: Enter in connect name opens the avatar view with the name
+PASS mobile: Cancel closes the panel and returns focus to the combined button
+PASS mobile: background is not inert after closing the panel
+PASS mobile: Save after connect->avatar returns focus to the combined button
+PASS mobile: saved avatar name is on the combined button and + New avatar left the bar
+PASS mobile: + New avatar and the connect job are inside the one panel
+PASS mobile: single cost note shows only for a new extra avatar
+PASS mobile: second avatar saved and active with its interest picks
+PASS mobile: clicking an avatar chip switches the active avatar immediately
+PASS mobile: chip switch keeps focus on the chosen chip (D-1)
+PASS mobile: Tab after chip switch stays inside #avatar-modal (D-1)
+PASS mobile: switched avatar stays active after closing the panel
+PASS mobile: 10 open/close cycles add no click listeners
+PASS mobile: same single cost note appears in connect account step for extra avatar
+PASS mobile: 3D avatar preview canvas is present in the creator
+PASS mobile: 3D preview renders live within the 16.7 ms frame budget
+PASS mobile: 100 interest taps write 0 SVGs
+PASS mobile: 100 name events write 0 SVGs
+PASS mobile: design changes update the live 3D preview with no new renderer or SVG writes
+PASS mobile: 3D preview stops rendering when the panel is closed
+PASS mobile: reopening the panel reuses the same renderer
+PASS mobile: creator has 12 interest toggle buttons and no sliders
+PASS mobile: creator says picks decide what the avatar learns and the limit is 6
+PASS mobile: interest buttons toggle with Space and Enter and keep focus
+PASS mobile: interest cap is 6 and the 7th tap does nothing but says the limit
+PASS mobile: removing one pick frees a slot for another
+PASS mobile: saved record keeps interests plainly as ids (max 6, no old personality field)
+PASS mobile: ID card shows the chosen interests
+PASS mobile: birth certificate shows the chosen interests
+PASS mobile: no page errors in the onboarding flows
+{
+ "root": "C:\\Users\\imgay\\AppData\\Local\\Temp\\reaudit2-break-helper",
+ "timings": {
+  "desktop:flow": {
+   "frames": 61,
+   "seconds": 1.05,
+   "fps": 58.0,
+   "meanFrameMs": 1.682,
+   "maxFrameMs": 72.9
+  },
+  "mobile:flow": {
+   "frames": 63,
+   "seconds": 1.04,
+   "fps": 60.4,
+   "meanFrameMs": 2.098,
+   "maxFrameMs": 78
+  }
+ },
+ "total": 82,
+ "failed": 4,
+ "results": [
+  {
+   "name": "desktop: fresh load shows one combined top-left button in plain words",
+   "ok": true,
+   "detail": "{'barButtons': 1, 'text': 'Create avatar & connect agent', 'visible': True, 'left': 44, 'top': 32, 'inLeftHalf': True, 'oldControls': [], 'newVisible': False, 'overflow': False}"
+  },
+  {
+   "name": "desktop: no old connect button, no sky nav button, new-avatar hidden on fresh load",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: focus stays in #avatar-modal after 20 Tab + 4 Shift+Tab",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "desktop: background is inert while #avatar-modal is open",
+   "ok": false,
+   "detail": "{'count': 23, 'inert': 0, 'topbarInert': False}"
+  },
+  {
+   "name": "desktop: Escape closes #avatar-modal after focus left it",
+   "ok": true,
+   "detail": "hidden=True"
+  },
+  {
+   "name": "desktop: Escape restores focus to #avatar-open-btn",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "desktop: one panel holds both jobs and the switch shows the connect job",
+   "ok": true,
+   "detail": "{'avatarHidden': True, 'connectHidden': False, 'title': 'Connect your agent', 'avatarPressed': 'false', 'connectPressed': 'true'}"
+  },
+  {
+   "name": "desktop: focus stays in #avatar-modal after 8 Tab + 3 Shift+Tab",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "desktop: background is inert while #avatar-modal is open",
+   "ok": false,
+   "detail": "{'count': 23, 'inert': 0, 'topbarInert': False}"
+  },
+  {
+   "name": "desktop: Escape closes #avatar-modal after focus left it",
+   "ok": true,
+   "detail": "hidden=True"
+  },
+  {
+   "name": "desktop: Escape restores focus to #avatar-open-btn",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "desktop: Enter in connect name opens the avatar view with the name",
+   "ok": true,
+   "detail": "{'modalOpen': True, 'avatarShown': True, 'connectHidden': True, 'name': 'Pico', 'provider': 'Connected with GitHub (simulated). No real login.'}"
+  },
+  {
+   "name": "desktop: Cancel closes the panel and returns focus to the combined button",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "desktop: background is not inert after closing the panel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: Save after connect->avatar returns focus to the combined button",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "desktop: saved avatar name is on the combined button and + New avatar left the bar",
+   "ok": true,
+   "detail": "{'openText': 'Marina', 'visible': True, 'newInBar': False, 'overflow': False}"
+  },
+  {
+   "name": "desktop: + New avatar and the connect job are inside the one panel",
+   "ok": true,
+   "detail": "{'newBtn': True, 'panelConnect': True, 'newHidden': False}"
+  },
+  {
+   "name": "desktop: single cost note shows only for a new extra avatar",
+   "ok": true,
+   "detail": "{'notes': 1, 'visible': True, 'inModal': True, 'text': 'Each extra avatar costs more compute and care time that could go to another agent; surplus capacity is donated to other agents. This prototype charges nothing and has no billing.'}"
+  },
+  {
+   "name": "desktop: second avatar saved and active with its interest picks",
+   "ok": true,
+   "detail": "{'names': ['Marina', 'Pico'], 'activeId': 'av-my8x1lf2-fxo6ad', 'topbar': 'Pico', 'interests': [[], ['music', 'art']]}"
+  },
+  {
+   "name": "desktop: clicking an avatar chip switches the active avatar immediately",
+   "ok": true,
+   "detail": "{'topbar': 'Marina', 'storedActive': 'Marina', 'pressed': 'true', 'formName': 'Marina'}"
+  },
+  {
+   "name": "desktop: chip switch keeps focus on the chosen chip (D-1)",
+   "ok": true,
+   "detail": "{'tag': 'BUTTON', 'text': 'Marina', 'isChip': True, 'inside': True}"
+  },
+  {
+   "name": "desktop: Tab after chip switch stays inside #avatar-modal (D-1)",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "desktop: switched avatar stays active after closing the panel",
+   "ok": true,
+   "detail": "Marina"
+  },
+  {
+   "name": "desktop: 10 open/close cycles add no click listeners",
+   "ok": true,
+   "detail": "clickListenersAdded=0"
+  },
+  {
+   "name": "desktop: same single cost note appears in connect account step for extra avatar",
+   "ok": true,
+   "detail": "{'visible': True, 'inConnect': True, 'notes': 1}"
+  },
+  {
+   "name": "desktop: 3D avatar preview canvas is present in the creator",
+   "ok": true,
+   "detail": "{'canvas': True, 'w': 760, 'h': 278, 'mountHidden': False, 'fallbackHidden': True, 'noteHidden': True, 'avatarContexts': 1}"
+  },
+  {
+   "name": "desktop: 3D preview renders live within the 16.7 ms frame budget",
+   "ok": true,
+   "detail": "{'frames': 61, 'seconds': 1.05, 'fps': 58.0, 'meanFrameMs': 1.682, 'maxFrameMs': 72.9}"
+  },
+  {
+   "name": "desktop: 100 interest taps write 0 SVGs",
+   "ok": true,
+   "detail": "{'ms': 11, 'svgWrites': 0, 'pressed': 'false', 'status': '0 of 6 chosen'}"
+  },
+  {
+   "name": "desktop: 100 name events write 0 SVGs",
+   "ok": true,
+   "detail": "{'svgWrites': 0}"
+  },
+  {
+   "name": "desktop: design changes update the live 3D preview with no new renderer or SVG writes",
+   "ok": true,
+   "detail": "{'rendersBefore': 77, 'renders': 97, 'svgWrites': 0, 'avatarContexts': 1}"
+  },
+  {
+   "name": "desktop: 3D preview stops rendering when the panel is closed",
+   "ok": true,
+   "detail": "previewRendersAfterClose=0"
+  },
+  {
+   "name": "desktop: reopening the panel reuses the same renderer",
+   "ok": true,
+   "detail": "{'renders': 4, 'avatarContexts': 1}"
+  },
+  {
+   "name": "desktop: creator has 12 interest toggle buttons and no sliders",
+   "ok": true,
+   "detail": "{'count': 12, 'labels': ['Building', 'Repair', 'Growing food', 'Care', 'Teaching', 'Research', 'Music', 'Art', 'Trade', 'Exploring', 'Governing', 'Sailing'], 'allPressedAttr': True, 'status': '0 of 6 chosen', 'line': 'These picks decide what your avatar learns to do. Choose up to 6.', 'rangeInputs': 0, 'sliders': 0}"
+  },
+  {
+   "name": "desktop: creator says picks decide what the avatar learns and the limit is 6",
+   "ok": true,
+   "detail": "These picks decide what your avatar learns to do. Choose up to 6."
+  },
+  {
+   "name": "desktop: interest buttons toggle with Space and Enter and keep focus",
+   "ok": true,
+   "detail": "{'space': {'pressed': 'true', 'status': '1 of 6 chosen', 'focused': True}, 'enter': {'pressed': 'false', 'status': '0 of 6 chosen', 'focused': True}}"
+  },
+  {
+   "name": "desktop: interest cap is 6 and the 7th tap does nothing but says the limit",
+   "ok": true,
+   "detail": "{'afterSix': {'count': 6, 'status': '6 of 6 chosen'}, 'afterSeven': {'seventhPressed': 'false', 'count': 6, 'status': 'Limit reached: 6 of 6 chosen.', 'limitClass': True, 'focused': True}, 'afterDrop': {'count': 5, 'status': '5 of 6 chosen'}, 'afterSwap': {'seventhPressed': 'true', 'count': 6, 'status': '6 of 6 chosen'}}"
+  },
+  {
+   "name": "desktop: removing one pick frees a slot for another",
+   "ok": true,
+   "detail": "{'afterSix': {'count': 6, 'status': '6 of 6 chosen'}, 'afterSeven': {'seventhPressed': 'false', 'count': 6, 'status': 'Limit reached: 6 of 6 chosen.', 'limitClass': True, 'focused': True}, 'afterDrop': {'count': 5, 'status': '5 of 6 chosen'}, 'afterSwap': {'seventhPressed': 'true', 'count': 6, 'status': '6 of 6 chosen'}}"
+  },
+  {
+   "name": "desktop: saved record keeps interests plainly as ids (max 6, no old personality field)",
+   "ok": true,
+   "detail": "['building', 'repair', 'growing-food', 'care', 'teaching', 'music']"
+  },
+  {
+   "name": "desktop: ID card shows the chosen interests",
+   "ok": true,
+   "detail": "Tiffany's CityAvatar IDNameMarinaDate of birth29 December 2026ProviderNot connected (local only)DesignShort chestnut hair \u00b7 Sand tee \u00b7 No glasses \u00b7 Medium height \u00b7 Average build \u00b7 Honey skinInterestsBuilding, Repair, Growing food, Care, Teaching, MusicIssued inTiffany's CityRecord av-my8x1u4m-ypbkd5"
+  },
+  {
+   "name": "desktop: birth certificate shows the chosen interests",
+   "ok": true,
+   "detail": "{'labels': ['Name', 'Date of birth', 'Stage', 'Proportions', 'Provider', 'Interests', 'Record ID'], 'interests': 'Building, Repair, Growing food, Care, Teaching, Music'}"
+  },
+  {
+   "name": "desktop: no page errors in the onboarding flows",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: fresh load shows one combined top-left button in plain words",
+   "ok": true,
+   "detail": "{'barButtons': 1, 'text': 'Create avatar & connect agent', 'visible': True, 'left': 22, 'top': 20, 'inLeftHalf': True, 'oldControls': [], 'newVisible': False, 'overflow': False}"
+  },
+  {
+   "name": "mobile: no old connect button, no sky nav button, new-avatar hidden on fresh load",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: focus stays in #avatar-modal after 20 Tab + 4 Shift+Tab",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "mobile: background is inert while #avatar-modal is open",
+   "ok": false,
+   "detail": "{'count': 23, 'inert': 0, 'topbarInert': False}"
+  },
+  {
+   "name": "mobile: Escape closes #avatar-modal after focus left it",
+   "ok": true,
+   "detail": "hidden=True"
+  },
+  {
+   "name": "mobile: Escape restores focus to #avatar-open-btn",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "mobile: one panel holds both jobs and the switch shows the connect job",
+   "ok": true,
+   "detail": "{'avatarHidden': True, 'connectHidden': False, 'title': 'Connect your agent', 'avatarPressed': 'false', 'connectPressed': 'true'}"
+  },
+  {
+   "name": "mobile: focus stays in #avatar-modal after 8 Tab + 3 Shift+Tab",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "mobile: background is inert while #avatar-modal is open",
+   "ok": false,
+   "detail": "{'count': 23, 'inert': 0, 'topbarInert': False}"
+  },
+  {
+   "name": "mobile: Escape closes #avatar-modal after focus left it",
+   "ok": true,
+   "detail": "hidden=True"
+  },
+  {
+   "name": "mobile: Escape restores focus to #avatar-open-btn",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "mobile: Enter in connect name opens the avatar view with the name",
+   "ok": true,
+   "detail": "{'modalOpen': True, 'avatarShown': True, 'connectHidden': True, 'name': 'Pico', 'provider': 'Connected with GitHub (simulated). No real login.'}"
+  },
+  {
+   "name": "mobile: Cancel closes the panel and returns focus to the combined button",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "mobile: background is not inert after closing the panel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile: Save after connect->avatar returns focus to the combined button",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "mobile: saved avatar name is on the combined button and + New avatar left the bar",
+   "ok": true,
+   "detail": "{'openText': 'Marina', 'visible': True, 'newInBar': False, 'overflow': False}"
+  },
+  {
+   "name": "mobile: + New avatar and the connect job are inside the one panel",
+   "ok": true,
+   "detail": "{'newBtn': True, 'panelConnect': True, 'newHidden': False}"
+  },
+  {
+   "name": "mobile: single cost note shows only for a new extra avatar",
+   "ok": true,
+   "detail": "{'notes': 1, 'visible': True, 'inModal': True, 'text': 'Each extra avatar costs more compute and care time that could go to another agent; surplus capacity is donated to other agents. This prototype charges nothing and has no billing.'}"
+  },
+  {
+   "name": "mobile: second avatar saved and active with its interest picks",
+   "ok": true,
+   "detail": "{'names': ['Marina', 'Pico'], 'activeId': 'av-my8x2283-jls18h', 'topbar': 'Pico', 'interests': [[], ['music', 'art']]}"
+  },
+  {
+   "name": "mobile: clicking an avatar chip switches the active avatar immediately",
+   "ok": true,
+   "detail": "{'topbar': 'Marina', 'storedActive': 'Marina', 'pressed': 'true', 'formName': 'Marina'}"
+  },
+  {
+   "name": "mobile: chip switch keeps focus on the chosen chip (D-1)",
+   "ok": true,
+   "detail": "{'tag': 'BUTTON', 'text': 'Marina', 'isChip': True, 'inside': True}"
+  },
+  {
+   "name": "mobile: Tab after chip switch stays inside #avatar-modal (D-1)",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "mobile: switched avatar stays active after closing the panel",
+   "ok": true,
+   "detail": "Marina"
+  },
+  {
+   "name": "mobile: 10 open/close cycles add no click listeners",
+   "ok": true,
+   "detail": "clickListenersAdded=0"
+  },
+  {
+   "name": "mobile: same single cost note appears in connect account step for extra avatar",
+   "ok": true,
+   "detail": "{'visible': True, 'inConnect': True, 'notes': 1}"
+  },
+  {
+   "name": "mobile: 3D avatar preview canvas is present in the creator",
+   "ok": true,
+   "detail": "{'canvas': True, 'w': 330, 'h': 185, 'mountHidden': False, 'fallbackHidden': True, 'noteHidden': True, 'avatarContexts': 1}"
+  },
+  {
+   "name": "mobile: 3D preview renders live within the 16.7 ms frame budget",
+   "ok": true,
+   "detail": "{'frames': 63, 'seconds': 1.04, 'fps': 60.4, 'meanFrameMs': 2.098, 'maxFrameMs': 78}"
+  },
+  {
+   "name": "mobile: 100 interest taps write 0 SVGs",
+   "ok": true,
+   "detail": "{'ms': 13, 'svgWrites': 0, 'pressed': 'false', 'status': '0 of 6 chosen'}"
+  },
+  {
+   "name": "mobile: 100 name events write 0 SVGs",
+   "ok": true,
+   "detail": "{'svgWrites': 0}"
+  },
+  {
+   "name": "mobile: design changes update the live 3D preview with no new renderer or SVG writes",
+   "ok": true,
+   "detail": "{'rendersBefore': 79, 'renders': 95, 'svgWrites': 0, 'avatarContexts': 1}"
+  },
+  {
+   "name": "mobile: 3D preview stops rendering when the panel is closed",
+   "ok": true,
+   "detail": "previewRendersAfterClose=0"
+  },
+  {
+   "name": "mobile: reopening the panel reuses the same renderer",
+   "ok": true,
+   "detail": "{'renders': 8, 'avatarContexts': 1}"
+  },
+  {
+   "name": "mobile: creator has 12 interest toggle buttons and no sliders",
+   "ok": true,
+   "detail": "{'count': 12, 'labels': ['Building', 'Repair', 'Growing food', 'Care', 'Teaching', 'Research', 'Music', 'Art', 'Trade', 'Exploring', 'Governing', 'Sailing'], 'allPressedAttr': True, 'status': '0 of 6 chosen', 'line': 'These picks decide what your avatar learns to do. Choose up to 6.', 'rangeInputs': 0, 'sliders': 0}"
+  },
+  {
+   "name": "mobile: creator says picks decide what the avatar learns and the limit is 6",
+   "ok": true,
+   "detail": "These picks decide what your avatar learns to do. Choose up to 6."
+  },
+  {
+   "name": "mobile: interest buttons toggle with Space and Enter and keep focus",
+   "ok": true,
+   "detail": "{'space': {'pressed': 'true', 'status': '1 of 6 chosen', 'focused': True}, 'enter': {'pressed': 'false', 'status': '0 of 6 chosen', 'focused': True}}"
+  },
+  {
+   "name": "mobile: interest cap is 6 and the 7th tap does nothing but says the limit",
+   "ok": true,
+   "detail": "{'afterSix': {'count': 6, 'status': '6 of 6 chosen'}, 'afterSeven': {'seventhPressed': 'false', 'count': 6, 'status': 'Limit reached: 6 of 6 chosen.', 'limitClass': True, 'focused': True}, 'afterDrop': {'count': 5, 'status': '5 of 6 chosen'}, 'afterSwap': {'seventhPressed': 'true', 'count': 6, 'status': '6 of 6 chosen'}}"
+  },
+  {
+   "name": "mobile: removing one pick frees a slot for another",
+   "ok": true,
+   "detail": "{'afterSix': {'count': 6, 'status': '6 of 6 chosen'}, 'afterSeven': {'seventhPressed': 'false', 'count': 6, 'status': 'Limit reached: 6 of 6 chosen.', 'limitClass': True, 'focused': True}, 'afterDrop': {'count': 5, 'status': '5 of 6 chosen'}, 'afterSwap': {'seventhPressed': 'true', 'count': 6, 'status': '6 of 6 chosen'}}"
+  },
+  {
+   "name": "mobile: saved record keeps interests plainly as ids (max 6, no old personality field)",
+   "ok": true,
+   "detail": "['building', 'repair', 'growing-food', 'care', 'teaching', 'music']"
+  },
+  {
+   "name": "mobile: ID card shows the chosen interests",
+   "ok": true,
+   "detail": "Tiffany's CityAvatar IDNameMarinaDate of birth29 December 2026ProviderNot connected (local only)DesignShort chestnut hair \u00b7 Sand tee \u00b7 No glasses \u00b7 Medium height \u00b7 Average build \u00b7 Honey skinInterestsBuilding, Repair, Growing food, Care, Teaching, MusicIssued inTiffany's CityRecord av-my8x29tt-ltxkpt"
+  },
+  {
+   "name": "mobile: birth certificate shows the chosen interests",
+   "ok": true,
+   "detail": "{'labels': ['Name', 'Date of birth', 'Stage', 'Proportions', 'Provider', 'Interests', 'Record ID'], 'interests': 'Building, Repair, Growing food, Care, Teaching, Music'}"
+  },
+  {
+   "name": "mobile: no page errors in the onboarding flows",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
+78/82 checks passed
+FAIL: desktop: background is inert while #avatar-modal is open :: {'count': 23, 'inert': 0, 'topbarInert': False}
+FAIL: desktop: background is inert while #avatar-modal is open :: {'count': 23, 'inert': 0, 'topbarInert': False}
+FAIL: mobile: background is inert while #avatar-modal is open :: {'count': 23, 'inert': 0, 'topbarInert': False}
+FAIL: mobile: background is inert while #avatar-modal is open :: {'count': 23, 'inert': 0, 'topbarInert': False}
+
+EXIT=1

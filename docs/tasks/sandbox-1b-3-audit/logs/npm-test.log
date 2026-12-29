@@ -1,0 +1,18 @@
+
+> test
+> node tests/registry.test.mjs && node tests/avatar.test.mjs && node tests/records.test.mjs && node tests/aging.test.mjs && node tests/interests.test.mjs && node tests/life.test.mjs && node tests/roles.test.mjs && node tests/static.test.mjs
+
+all registry tests pass
+deep model tests pass {
+  marina: { morale: 62, society: 4, creativity: 8, eventsCounted: 4 },
+  r3: { morale: 52, society: 0, creativity: 0, eventsCounted: 1 }
+}
+audit regression tests pass
+worker C tests pass: 5395 checks, 0 known bugs marked xfail
+all avatar tests pass
+all records tests pass
+all aging tests pass
+all interest tests pass
+all life tests pass
+all roles checks pass
+all static checks pass

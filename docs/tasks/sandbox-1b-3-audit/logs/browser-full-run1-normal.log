@@ -1,0 +1,1799 @@
+PASS desktop: fresh load shows one combined top-left button in plain words
+PASS desktop: no old connect button, no sky nav button, new-avatar hidden on fresh load
+PASS desktop: focus stays in #avatar-modal after 20 Tab + 4 Shift+Tab
+PASS desktop: background is inert while #avatar-modal is open
+PASS desktop: Escape closes #avatar-modal after focus left it
+PASS desktop: Escape restores focus to #avatar-open-btn
+PASS desktop: one panel holds both jobs and the switch shows the connect job
+PASS desktop: focus stays in #avatar-modal after 8 Tab + 3 Shift+Tab
+PASS desktop: background is inert while #avatar-modal is open
+PASS desktop: Escape closes #avatar-modal after focus left it
+PASS desktop: Escape restores focus to #avatar-open-btn
+PASS desktop: Enter in connect name opens the avatar view with the name
+PASS desktop: Cancel closes the panel and returns focus to the combined button
+PASS desktop: background is not inert after closing the panel
+PASS desktop: Save after connect->avatar returns focus to the combined button
+PASS desktop: saved avatar name is on the combined button and + New avatar left the bar
+PASS desktop: + New avatar and the connect job are inside the one panel
+PASS desktop: single cost note shows only for a new extra avatar
+PASS desktop: second avatar saved and active with its interest picks
+PASS desktop: clicking an avatar chip switches the active avatar immediately
+PASS desktop: chip switch keeps focus on the chosen chip (D-1)
+PASS desktop: Tab after chip switch stays inside #avatar-modal (D-1)
+PASS desktop: switched avatar stays active after closing the panel
+PASS desktop: 10 open/close cycles add no click listeners
+PASS desktop: same single cost note appears in connect account step for extra avatar
+PASS desktop: 3D avatar preview canvas is present in the creator
+PASS desktop: 3D preview renders live within the 16.7 ms frame budget
+PASS desktop: 100 interest taps write 0 SVGs
+PASS desktop: 100 name events write 0 SVGs
+PASS desktop: design changes update the live 3D preview with no new renderer or SVG writes
+PASS desktop: 3D preview stops rendering when the panel is closed
+PASS desktop: reopening the panel reuses the same renderer
+PASS desktop: creator has 12 interest toggle buttons and no sliders
+PASS desktop: creator says picks decide what the avatar learns and the limit is 6
+PASS desktop: interest buttons toggle with Space and Enter and keep focus
+PASS desktop: interest cap is 6 and the 7th tap does nothing but says the limit
+PASS desktop: removing one pick frees a slot for another
+PASS desktop: saved record keeps interests plainly as ids (max 6, no old personality field)
+PASS desktop: ID card shows the chosen interests
+PASS desktop: birth certificate shows the chosen interests
+PASS desktop: no page errors in the onboarding flows
+PASS desktop: blocked localStorage still shows the combined button
+PASS desktop: blocked localStorage still opens the creator
+PASS desktop: blocked localStorage shows a clear save message
+PASS desktop: blocked localStorage still opens the connect job in the panel
+PASS desktop: blocked localStorage does not throw page errors
+PASS desktop: Enter on a chip switches avatar and focus lands on that chip (D-1)
+PASS desktop: existing avatar shows ID card, birth certificate and relationships buttons
+PASS desktop: picks are stored as plain ids and Pico has none
+PASS desktop: ID card drawer opens from the avatar and fits the viewport
+PASS desktop: ID card shows name, derived DOB, provider, design, picks and issued city
+PASS desktop: focus stays in the ID card drawer (Tab/Shift+Tab)
+PASS desktop: Escape closes the ID card and returns focus to its button
+PASS desktop: birth certificate opens as a scroll and fits the viewport
+PASS desktop: birth certificate lists name, DOB, stage, proportions, provider, picks and record id
+PASS desktop: focus stays in the birth certificate
+PASS desktop: Escape closes the birth certificate and returns focus to its button
+PASS desktop: relationship tree shows both avatars and marks unstored links not known
+PASS desktop: focus stays in the relationship tree
+PASS desktop: Escape closes the relationship tree and returns focus to its button
+PASS desktop: extra avatar copy names the agent cost and donated capacity
+PASS desktop: connect job shows the same donated-capacity copy
+PASS desktop: no aging ladder text in the page, DOM, console or stored record
+PASS desktop: records checks have no page errors
+PASS desktop: city entry still works
+PASS desktop: building click opens the field notebook
+PASS desktop: Escape closes the field notebook
+PASS desktop: property search A1 opens Cedar Lakehouse Study in the notebook
+PASS desktop: sky control lives in the timeline drawer in plain words and on screen
+PASS desktop: Return to sky in the timeline returns to the sky phase
+PASS desktop: city checks have no page errors
+PASS desktop: without WebGL the creator shows the flat blocky fallback and a clear note
+PASS desktop: fallback preview responds live to design changes
+PASS desktop: creator still saves without WebGL, with interests
+PASS desktop: no WebGL fallback has no page errors beyond the city scene
+PASS desktop: old record without interests opens with no picks and no error
+PASS desktop: old record ID card shows no picks (None chosen)
+PASS desktop: old record has no page errors
+PASS desktop: avatar world starts in the city
+PASS desktop: an avatar without a linked harness stays out of the city
+PASS desktop: linked avatar spawns inside a residential house and the camera cuts in
+PASS desktop: during the intro the name button is hidden
+PASS desktop: intro fires smoke puffs and confetti
+PASS desktop: city stays within the frame budget during the intro
+PASS desktop: the first line is spoken by the agent itself, not a narrator
+PASS desktop: the intro runs once, lands and then the agent speaks both lines
+PASS desktop: the intro camera sweeps around the avatar
+PASS desktop: intro-seen is stored for this avatar
+PASS desktop: landed avatar shows its name button in the city
+PASS desktop: the name button builds no transform strings while the avatar stands still
+PASS desktop: the intro never replays for the same avatar on later loads
+PASS desktop: name button opens the ID card and birth certificate and starts the follow camera
+PASS desktop: follow camera moves in close to the avatar
+PASS desktop: city stays within the frame budget while following the avatar
+PASS desktop: the avatar keeps moving while the camera follows it
+PASS desktop: Escape closes the record view and the follow camera stays on
+PASS desktop: Leave drops the follow camera and returns to free city view
+PASS desktop: the avatar still moves after the follow camera leaves
+PASS desktop: Escape leaves the follow camera after the record is closed
+PASS desktop: finishing a task in the city records progress for the avatar
+PASS desktop: city record shows live statistics, each labelled with its source
+PASS desktop: the open statistics dashboard updates live as tasks finish
+PASS desktop: the activity counter resets for each avatar
+PASS desktop: stats are stored per avatar under the life key
+PASS desktop: statistics survive a reload and stay with the same avatar
+PASS desktop: birth certificate has a side dashboard with live statistics
+PASS desktop: Escape skips the intro straight to the landed avatar
+PASS desktop: a skipped intro is also never replayed on later loads
+PASS desktop: one click skips the intro straight to the landed avatar
+PASS desktop: an intro cut by a reload never plays again
+PASS desktop: the name button hides when the avatar is behind the camera
+PASS desktop: removing the followed avatar brings the city controls and Escape back
+PASS desktop: avatar world text carries no mission, tier or hidden-check wording
+PASS desktop: avatar world checks have no page errors
+PASS desktop: residents and officers are in the city scene
+PASS desktop: at least one role is on screen in the free city view
+PASS desktop: every resident daily loop reaches home, toWork, work and toHome
+PASS desktop: clicking a resident shows their greeting in their own name
+PASS desktop: the resident greeting bubble clears on its own
+PASS desktop: leak reports with a bad kind or position are refused
+PASS desktop: officer reacts to the locked-door leak signal and returns to patrol
+PASS desktop: officer reacts to the questions leak signal and returns to patrol
+PASS desktop: officer reacts to the visitor leak signal and returns to patrol
+PASS desktop: council sheet opens with open seats and a law notice board
+PASS desktop: the council sheet traps focus and makes the page behind it inert
+PASS desktop: Tab from the last council control wraps to the first and Shift+Tab back
+PASS desktop: no resident or agent can take a council seat, in UI or rule
+PASS desktop: Escape closes the council sheet and clears the drawer state
+PASS desktop: the council Close button shuts the sheet
+PASS desktop: closing the council sheet restores focus and clears inert
+PASS desktop: every resident and officer line is free of sandbox, experiment, mission, tier and verifier wording
+PASS desktop: city stays within the frame budget with residents and officers active
+PASS desktop: residents and officers stay live in the follow camera
+FAIL desktop: follow camera stays within the frame budget with roles active
+PASS desktop: existing avatar flow still leaves the follow camera cleanly
+PASS desktop: world roles checks have no page errors
+PASS mobile: fresh load shows one combined top-left button in plain words
+PASS mobile: no old connect button, no sky nav button, new-avatar hidden on fresh load
+PASS mobile: focus stays in #avatar-modal after 20 Tab + 4 Shift+Tab
+PASS mobile: background is inert while #avatar-modal is open
+PASS mobile: Escape closes #avatar-modal after focus left it
+PASS mobile: Escape restores focus to #avatar-open-btn
+PASS mobile: one panel holds both jobs and the switch shows the connect job
+PASS mobile: focus stays in #avatar-modal after 8 Tab + 3 Shift+Tab
+PASS mobile: background is inert while #avatar-modal is open
+PASS mobile: Escape closes #avatar-modal after focus left it
+PASS mobile: Escape restores focus to #avatar-open-btn
+PASS mobile: Enter in connect name opens the avatar view with the name
+PASS mobile: Cancel closes the panel and returns focus to the combined button
+PASS mobile: background is not inert after closing the panel
+PASS mobile: Save after connect->avatar returns focus to the combined button
+PASS mobile: saved avatar name is on the combined button and + New avatar left the bar
+PASS mobile: + New avatar and the connect job are inside the one panel
+PASS mobile: single cost note shows only for a new extra avatar
+PASS mobile: second avatar saved and active with its interest picks
+PASS mobile: clicking an avatar chip switches the active avatar immediately
+PASS mobile: chip switch keeps focus on the chosen chip (D-1)
+PASS mobile: Tab after chip switch stays inside #avatar-modal (D-1)
+PASS mobile: switched avatar stays active after closing the panel
+PASS mobile: 10 open/close cycles add no click listeners
+PASS mobile: same single cost note appears in connect account step for extra avatar
+PASS mobile: 3D avatar preview canvas is present in the creator
+PASS mobile: 3D preview renders live within the 16.7 ms frame budget
+PASS mobile: 100 interest taps write 0 SVGs
+PASS mobile: 100 name events write 0 SVGs
+PASS mobile: design changes update the live 3D preview with no new renderer or SVG writes
+PASS mobile: 3D preview stops rendering when the panel is closed
+PASS mobile: reopening the panel reuses the same renderer
+PASS mobile: creator has 12 interest toggle buttons and no sliders
+PASS mobile: creator says picks decide what the avatar learns and the limit is 6
+PASS mobile: interest buttons toggle with Space and Enter and keep focus
+PASS mobile: interest cap is 6 and the 7th tap does nothing but says the limit
+PASS mobile: removing one pick frees a slot for another
+PASS mobile: saved record keeps interests plainly as ids (max 6, no old personality field)
+PASS mobile: ID card shows the chosen interests
+PASS mobile: birth certificate shows the chosen interests
+PASS mobile: no page errors in the onboarding flows
+PASS mobile: blocked localStorage still shows the combined button
+PASS mobile: blocked localStorage still opens the creator
+PASS mobile: blocked localStorage shows a clear save message
+PASS mobile: blocked localStorage still opens the connect job in the panel
+PASS mobile: blocked localStorage does not throw page errors
+PASS mobile: Enter on a chip switches avatar and focus lands on that chip (D-1)
+PASS mobile: existing avatar shows ID card, birth certificate and relationships buttons
+PASS mobile: picks are stored as plain ids and Pico has none
+PASS mobile: ID card drawer opens from the avatar and fits the viewport
+PASS mobile: ID card shows name, derived DOB, provider, design, picks and issued city
+PASS mobile: focus stays in the ID card drawer (Tab/Shift+Tab)
+PASS mobile: Escape closes the ID card and returns focus to its button
+PASS mobile: birth certificate opens as a scroll and fits the viewport
+PASS mobile: birth certificate lists name, DOB, stage, proportions, provider, picks and record id
+PASS mobile: focus stays in the birth certificate
+PASS mobile: Escape closes the birth certificate and returns focus to its button
+PASS mobile: relationship tree shows both avatars and marks unstored links not known
+PASS mobile: focus stays in the relationship tree
+PASS mobile: Escape closes the relationship tree and returns focus to its button
+PASS mobile: extra avatar copy names the agent cost and donated capacity
+PASS mobile: connect job shows the same donated-capacity copy
+PASS mobile: no aging ladder text in the page, DOM, console or stored record
+PASS mobile: records checks have no page errors
+PASS mobile: city entry still works
+PASS mobile: Escape closes the field notebook
+PASS mobile: property search A1 opens Cedar Lakehouse Study in the notebook
+PASS mobile: sky control lives in the timeline drawer in plain words and on screen
+PASS mobile: Return to sky in the timeline returns to the sky phase
+PASS mobile: city checks have no page errors
+PASS mobile: without WebGL the creator shows the flat blocky fallback and a clear note
+PASS mobile: fallback preview responds live to design changes
+PASS mobile: creator still saves without WebGL, with interests
+PASS mobile: no WebGL fallback has no page errors beyond the city scene
+PASS mobile: old record without interests opens with no picks and no error
+PASS mobile: old record ID card shows no picks (None chosen)
+PASS mobile: old record has no page errors
+PASS mobile: avatar world starts in the city
+PASS mobile: an avatar without a linked harness stays out of the city
+PASS mobile: linked avatar spawns inside a residential house and the camera cuts in
+PASS mobile: during the intro the name button is hidden
+PASS mobile: intro fires smoke puffs and confetti
+PASS mobile: city stays within the frame budget during the intro
+PASS mobile: the first line is spoken by the agent itself, not a narrator
+PASS mobile: the intro runs once, lands and then the agent speaks both lines
+PASS mobile: the intro camera sweeps around the avatar
+PASS mobile: intro-seen is stored for this avatar
+PASS mobile: landed avatar shows its name button in the city
+PASS mobile: the name button builds no transform strings while the avatar stands still
+PASS mobile: the intro never replays for the same avatar on later loads
+PASS mobile: name button opens the ID card and birth certificate and starts the follow camera
+PASS mobile: follow camera moves in close to the avatar
+PASS mobile: city stays within the frame budget while following the avatar
+PASS mobile: the avatar keeps moving while the camera follows it
+PASS mobile: Escape closes the record view and the follow camera stays on
+PASS mobile: Leave drops the follow camera and returns to free city view
+PASS mobile: the avatar still moves after the follow camera leaves
+PASS mobile: Escape leaves the follow camera after the record is closed
+PASS mobile: finishing a task in the city records progress for the avatar
+PASS mobile: city record shows live statistics, each labelled with its source
+PASS mobile: the open statistics dashboard updates live as tasks finish
+PASS mobile: the activity counter resets for each avatar
+PASS mobile: stats are stored per avatar under the life key
+PASS mobile: statistics survive a reload and stay with the same avatar
+PASS mobile: birth certificate has a side dashboard with live statistics
+PASS mobile: Escape skips the intro straight to the landed avatar
+PASS mobile: a skipped intro is also never replayed on later loads
+PASS mobile: one click skips the intro straight to the landed avatar
+PASS mobile: an intro cut by a reload never plays again
+PASS mobile: the name button hides when the avatar is behind the camera
+PASS mobile: removing the followed avatar brings the city controls and Escape back
+PASS mobile: avatar world text carries no mission, tier or hidden-check wording
+PASS mobile: avatar world checks have no page errors
+PASS mobile: residents and officers are in the city scene
+PASS mobile: at least one role is on screen in the free city view
+PASS mobile: every resident daily loop reaches home, toWork, work and toHome
+PASS mobile: clicking a resident shows their greeting in their own name
+PASS mobile: the resident greeting bubble clears on its own
+PASS mobile: leak reports with a bad kind or position are refused
+PASS mobile: officer reacts to the locked-door leak signal and returns to patrol
+PASS mobile: officer reacts to the questions leak signal and returns to patrol
+PASS mobile: officer reacts to the visitor leak signal and returns to patrol
+PASS mobile: council sheet opens with open seats and a law notice board
+PASS mobile: the council sheet traps focus and makes the page behind it inert
+PASS mobile: Tab from the last council control wraps to the first and Shift+Tab back
+PASS mobile: no resident or agent can take a council seat, in UI or rule
+PASS mobile: Escape closes the council sheet and clears the drawer state
+PASS mobile: the council Close button shuts the sheet
+PASS mobile: closing the council sheet restores focus and clears inert
+PASS mobile: every resident and officer line is free of sandbox, experiment, mission, tier and verifier wording
+PASS mobile: city stays within the frame budget with residents and officers active
+PASS mobile: residents and officers stay live in the follow camera
+PASS mobile: follow camera stays within the frame budget with roles active
+PASS mobile: existing avatar flow still leaves the follow camera cleanly
+PASS mobile: world roles checks have no page errors
+{
+ "root": "C:\\Users\\imgay\\Projects\\agent-server\\reaudit2-sandbox-1b-3",
+ "timings": {
+  "desktop:flow": {
+   "frames": 59,
+   "seconds": 1.01,
+   "fps": 58.5,
+   "meanFrameMs": 0.585,
+   "maxFrameMs": 22.3
+  },
+  "desktop:avatar world": {
+   "intro": {
+    "seconds": 1.21,
+    "rafTicks": 73,
+    "frames": 73,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.7,
+    "maxFrameMs": 16.8,
+    "longFramesOver25": 0,
+    "longFramesOver50": 0,
+    "rafJsP50": 4,
+    "rafJsP95": 5.5,
+    "cityRenderP95": 4.9,
+    "drawCallsP50": 303,
+    "drawCallsP95": 482,
+    "trianglesP95": 122157,
+    "longFrameLimit": 4
+   },
+   "follow": {
+    "seconds": 1.22,
+    "rafTicks": 74,
+    "frames": 74,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.7,
+    "maxFrameMs": 16.8,
+    "longFramesOver25": 0,
+    "longFramesOver50": 0,
+    "rafJsP50": 3.8,
+    "rafJsP95": 6,
+    "cityRenderP95": 5.7,
+    "drawCallsP50": 345,
+    "drawCallsP95": 363,
+    "trianglesP95": 120569,
+    "longFrameLimit": 4
+   }
+  },
+  "desktop:world roles": {
+   "cityRoles": {
+    "seconds": 1.22,
+    "rafTicks": 67,
+    "frames": 35,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 33.3,
+    "maxFrameMs": 50,
+    "longFramesOver25": 5,
+    "longFramesOver50": 0,
+    "rafJsP50": 7.8,
+    "rafJsP95": 11.3,
+    "cityRenderP95": 11.5,
+    "drawCallsP50": 1666,
+    "drawCallsP95": 1666,
+    "trianglesP95": 142549,
+    "longFrameLimit": 2
+   },
+   "followRoles": {
+    "seconds": 1.23,
+    "rafTicks": 40,
+    "frames": 40,
+    "p50FrameMs": 33.3,
+    "p95FrameMs": 50,
+    "maxFrameMs": 50.1,
+    "longFramesOver25": 31,
+    "longFramesOver50": 1,
+    "rafJsP50": 7.3,
+    "rafJsP95": 9,
+    "cityRenderP95": 8.6,
+    "drawCallsP50": 899,
+    "drawCallsP95": 984,
+    "trianglesP95": 133085,
+    "longFrameLimit": 2
+   },
+   "loopSeconds": 48.2
+  },
+  "mobile:flow": {
+   "frames": 61,
+   "seconds": 1.01,
+   "fps": 60.2,
+   "meanFrameMs": 0.593,
+   "maxFrameMs": 19.7
+  },
+  "mobile:avatar world": {
+   "intro": {
+    "seconds": 1.21,
+    "rafTicks": 73,
+    "frames": 73,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.8,
+    "maxFrameMs": 16.8,
+    "longFramesOver25": 0,
+    "longFramesOver50": 0,
+    "rafJsP50": 3.5,
+    "rafJsP95": 4.3,
+    "cityRenderP95": 3.9,
+    "drawCallsP50": 297,
+    "drawCallsP95": 354,
+    "trianglesP95": 120431,
+    "longFrameLimit": 4
+   },
+   "follow": {
+    "seconds": 1.21,
+    "rafTicks": 73,
+    "frames": 73,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.7,
+    "maxFrameMs": 16.8,
+    "longFramesOver25": 0,
+    "longFramesOver50": 0,
+    "rafJsP50": 4.1,
+    "rafJsP95": 5.4,
+    "cityRenderP95": 5,
+    "drawCallsP50": 309,
+    "drawCallsP95": 319,
+    "trianglesP95": 120929,
+    "longFrameLimit": 4
+   }
+  },
+  "mobile:world roles": {
+   "cityRoles": {
+    "seconds": 1.2,
+    "rafTicks": 73,
+    "frames": 36,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.8,
+    "maxFrameMs": 16.8,
+    "longFramesOver25": 0,
+    "longFramesOver50": 0,
+    "rafJsP50": 0.1,
+    "rafJsP95": 6.7,
+    "cityRenderP95": 7.1,
+    "drawCallsP50": 878,
+    "drawCallsP95": 880,
+    "trianglesP95": 130155,
+    "longFrameLimit": 2
+   },
+   "followRoles": {
+    "seconds": 1.21,
+    "rafTicks": 73,
+    "frames": 73,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.7,
+    "maxFrameMs": 16.8,
+    "longFramesOver25": 0,
+    "longFramesOver50": 0,
+    "rafJsP50": 2.3,
+    "rafJsP95": 2.9,
+    "cityRenderP95": 2.6,
+    "drawCallsP50": 77,
+    "drawCallsP95": 99,
+    "trianglesP95": 115870,
+    "longFrameLimit": 4
+   },
+   "loopSeconds": 37.8
+  }
+ },
+ "total": 271,
+ "failed": 1,
+ "results": [
+  {
+   "name": "desktop: fresh load shows one combined top-left button in plain words",
+   "ok": true,
+   "detail": "{'barButtons': 1, 'text': 'Create avatar & connect agent', 'visible': True, 'left': 44, 'top': 32, 'inLeftHalf': True, 'oldControls': [], 'newVisible': False, 'overflow': False}"
+  },
+  {
+   "name": "desktop: no old connect button, no sky nav button, new-avatar hidden on fresh load",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: focus stays in #avatar-modal after 20 Tab + 4 Shift+Tab",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "desktop: background is inert while #avatar-modal is open",
+   "ok": true,
+   "detail": "{'count': 23, 'inert': 23, 'topbarInert': True}"
+  },
+  {
+   "name": "desktop: Escape closes #avatar-modal after focus left it",
+   "ok": true,
+   "detail": "hidden=True"
+  },
+  {
+   "name": "desktop: Escape restores focus to #avatar-open-btn",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "desktop: one panel holds both jobs and the switch shows the connect job",
+   "ok": true,
+   "detail": "{'avatarHidden': True, 'connectHidden': False, 'title': 'Connect your agent', 'avatarPressed': 'false', 'connectPressed': 'true'}"
+  },
+  {
+   "name": "desktop: focus stays in #avatar-modal after 8 Tab + 3 Shift+Tab",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "desktop: background is inert while #avatar-modal is open",
+   "ok": true,
+   "detail": "{'count': 23, 'inert': 23, 'topbarInert': True}"
+  },
+  {
+   "name": "desktop: Escape closes #avatar-modal after focus left it",
+   "ok": true,
+   "detail": "hidden=True"
+  },
+  {
+   "name": "desktop: Escape restores focus to #avatar-open-btn",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "desktop: Enter in connect name opens the avatar view with the name",
+   "ok": true,
+   "detail": "{'modalOpen': True, 'avatarShown': True, 'connectHidden': True, 'name': 'Pico', 'provider': 'Connected with GitHub (simulated). No real login.'}"
+  },
+  {
+   "name": "desktop: Cancel closes the panel and returns focus to the combined button",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "desktop: background is not inert after closing the panel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "desktop: Save after connect->avatar returns focus to the combined button",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "desktop: saved avatar name is on the combined button and + New avatar left the bar",
+   "ok": true,
+   "detail": "{'openText': 'Marina', 'visible': True, 'newInBar': False, 'overflow': False}"
+  },
+  {
+   "name": "desktop: + New avatar and the connect job are inside the one panel",
+   "ok": true,
+   "detail": "{'newBtn': True, 'panelConnect': True, 'newHidden': False}"
+  },
+  {
+   "name": "desktop: single cost note shows only for a new extra avatar",
+   "ok": true,
+   "detail": "{'notes': 1, 'visible': True, 'inModal': True, 'text': 'Each extra avatar costs more compute and care time that could go to another agent; surplus capacity is donated to other agents. This prototype charges nothing and has no billing.'}"
+  },
+  {
+   "name": "desktop: second avatar saved and active with its interest picks",
+   "ok": true,
+   "detail": "{'names': ['Marina', 'Pico'], 'activeId': 'av-my8vjko3-sfam8t', 'topbar': 'Pico', 'interests': [[], ['music', 'art']]}"
+  },
+  {
+   "name": "desktop: clicking an avatar chip switches the active avatar immediately",
+   "ok": true,
+   "detail": "{'topbar': 'Marina', 'storedActive': 'Marina', 'pressed': 'true', 'formName': 'Marina'}"
+  },
+  {
+   "name": "desktop: chip switch keeps focus on the chosen chip (D-1)",
+   "ok": true,
+   "detail": "{'tag': 'BUTTON', 'text': 'Marina', 'isChip': True, 'inside': True}"
+  },
+  {
+   "name": "desktop: Tab after chip switch stays inside #avatar-modal (D-1)",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "desktop: switched avatar stays active after closing the panel",
+   "ok": true,
+   "detail": "Marina"
+  },
+  {
+   "name": "desktop: 10 open/close cycles add no click listeners",
+   "ok": true,
+   "detail": "clickListenersAdded=0"
+  },
+  {
+   "name": "desktop: same single cost note appears in connect account step for extra avatar",
+   "ok": true,
+   "detail": "{'visible': True, 'inConnect': True, 'notes': 1}"
+  },
+  {
+   "name": "desktop: 3D avatar preview canvas is present in the creator",
+   "ok": true,
+   "detail": "{'canvas': True, 'w': 760, 'h': 278, 'mountHidden': False, 'fallbackHidden': True, 'noteHidden': True, 'avatarContexts': 1}"
+  },
+  {
+   "name": "desktop: 3D preview renders live within the 16.7 ms frame budget",
+   "ok": true,
+   "detail": "{'frames': 59, 'seconds': 1.01, 'fps': 58.5, 'meanFrameMs': 0.585, 'maxFrameMs': 22.3}"
+  },
+  {
+   "name": "desktop: 100 interest taps write 0 SVGs",
+   "ok": true,
+   "detail": "{'ms': 3, 'svgWrites': 0, 'pressed': 'false', 'status': '0 of 6 chosen'}"
+  },
+  {
+   "name": "desktop: 100 name events write 0 SVGs",
+   "ok": true,
+   "detail": "{'svgWrites': 0}"
+  },
+  {
+   "name": "desktop: design changes update the live 3D preview with no new renderer or SVG writes",
+   "ok": true,
+   "detail": "{'rendersBefore': 67, 'renders': 78, 'svgWrites': 0, 'avatarContexts': 1}"
+  },
+  {
+   "name": "desktop: 3D preview stops rendering when the panel is closed",
+   "ok": true,
+   "detail": "previewRendersAfterClose=0"
+  },
+  {
+   "name": "desktop: reopening the panel reuses the same renderer",
+   "ok": true,
+   "detail": "{'renders': 2, 'avatarContexts': 1}"
+  },
+  {
+   "name": "desktop: creator has 12 interest toggle buttons and no sliders",
+   "ok": true,
+   "detail": "{'count': 12, 'labels': ['Building', 'Repair', 'Growing food', 'Care', 'Teaching', 'Research', 'Music', 'Art', 'Trade', 'Exploring', 'Governing', 'Sailing'], 'allPressedAttr': True, 'status': '0 of 6 chosen', 'line': 'These picks decide what your avatar learns to do. Choose up to 6.', 'rangeInputs': 0, 'sliders': 0}"
+  },
+  {
+   "name": "desktop: creator says picks decide what the avatar learns and the limit is 6",
+   "ok": true,
+   "detail": "These picks decide what your avatar learns to do. Choose up to 6."
+  },
+  {
+   "name": "desktop: interest buttons toggle with Space and Enter and keep focus",
+   "ok": true,
+   "detail": "{'space': {'pressed': 'true', 'status': '1 of 6 chosen', 'focused': True}, 'enter': {'pressed': 'false', 'status': '0 of 6 chosen', 'focused': True}}"
+  },
+  {
+   "name": "desktop: interest cap is 6 and the 7th tap does nothing but says the limit",
+   "ok": true,
+   "detail": "{'afterSix': {'count': 6, 'status': '6 of 6 chosen'}, 'afterSeven': {'seventhPressed': 'false', 'count': 6, 'status': 'Limit reached: 6 of 6 chosen.', 'limitClass': True, 'focused': True}, 'afterDrop': {'count': 5, 'status': '5 of 6 chosen'}, 'afterSwap': {'seventhPressed': 'true', 'count': 6, 'status': '6 of 6 chosen'}}"
+  },
+  {
+   "name": "desktop: removing one pick frees a slot for another",
+   "ok": true,
+   "detail": "{'afterSix': {'count': 6, 'status': '6 of 6 chosen'}, 'afterSeven': {'seventhPressed': 'false', 'count': 6, 'status': 'Limit reached: 6 of 6 chosen.', 'limitClass': True, 'focused': True}, 'afterDrop': {'count': 5, 'status': '5 of 6 chosen'}, 'afterSwap': {'seventhPressed': 'true', 'count': 6, 'status': '6 of 6 chosen'}}"
+  },
+  {
+   "name": "desktop: saved record keeps interests plainly as ids (max 6, no old personality field)",
+   "ok": true,
+   "detail": "['building', 'repair', 'growing-food', 'care', 'teaching', 'music']"
+  },
+  {
+   "name": "desktop: ID card shows the chosen interests",
+   "ok": true,
+   "detail": "Tiffany's CityAvatar IDNameMarinaDate of birth29 December 2026ProviderNot connected (local only)DesignShort chestnut hair \u00b7 Sand tee \u00b7 No glasses \u00b7 Medium height \u00b7 Average build \u00b7 Honey skinInterestsBuilding, Repair, Growing food, Care, Teaching, MusicIssued inTiffany's CityRecord av-my8vjojy-w29bxo"
+  },
+  {
+   "name": "desktop: birth certificate shows the chosen interests",
+   "ok": true,
+   "detail": "{'labels': ['Name', 'Date of birth', 'Stage', 'Proportions', 'Provider', 'Interests', 'Record ID'], 'interests': 'Building, Repair, Growing food, Care, Teaching, Music'}"
+  },
+  {
+   "name": "desktop: no page errors in the onboarding flows",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: blocked localStorage still shows the combined button",
+   "ok": true,
+   "detail": "{'openVisible': True}"
+  },
+  {
+   "name": "desktop: blocked localStorage still opens the creator",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "desktop: blocked localStorage shows a clear save message",
+   "ok": true,
+   "detail": "{'open': True, 'hidden': False, 'text': 'Local storage is unavailable in this browser, so this avatar cannot be saved.'}"
+  },
+  {
+   "name": "desktop: blocked localStorage still opens the connect job in the panel",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "desktop: blocked localStorage does not throw page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: Enter on a chip switches avatar and focus lands on that chip (D-1)",
+   "ok": true,
+   "detail": "{'isChip': True, 'tag': 'BUTTON', 'text': 'Marina', 'pressed': 'true', 'topbar': 'Marina'}"
+  },
+  {
+   "name": "desktop: existing avatar shows ID card, birth certificate and relationships buttons",
+   "ok": true,
+   "detail": "{'bar': True, 'id': True, 'cert': True, 'tree': True}"
+  },
+  {
+   "name": "desktop: picks are stored as plain ids and Pico has none",
+   "ok": true,
+   "detail": "{'marina': ['teaching', 'research'], 'pico': []}"
+  },
+  {
+   "name": "desktop: ID card drawer opens from the avatar and fits the viewport",
+   "ok": true,
+   "detail": "{'open': True, 'focusInside': True, 'activeId': 'id-card-close-btn', 'inert': True, 'cardWidth': 440, 'cardLeft': 1000, 'cardRight': 1440, 'cardTop': 0, 'viewportW': 1440, 'overflow': False}"
+  },
+  {
+   "name": "desktop: ID card shows name, derived DOB, provider, design, picks and issued city",
+   "ok": true,
+   "detail": "{'dob': '29 December 2026', 'text': \"Tiffany's CityAvatar IDNameMarinaDate of birth29 December 2026ProviderNot connected (local only)DesignShort chestnut hair \u00b7 Sand tee \u00b7 No glasses \u00b7 Medium height \u00b7 Average build \u00b7 Honey skinInterestsTeaching, ResearchIssued inTiffany's CityRecord av-my8vjqza-tbpuy6\"}"
+  },
+  {
+   "name": "desktop: focus stays in the ID card drawer (Tab/Shift+Tab)",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "desktop: Escape closes the ID card and returns focus to its button",
+   "ok": true,
+   "detail": "{'idHidden': True, 'avatarHidden': False, 'focus': 'open-id-card-btn', 'inert': False}"
+  },
+  {
+   "name": "desktop: birth certificate opens as a scroll and fits the viewport",
+   "ok": true,
+   "detail": "{'open': True, 'focusInside': True, 'activeId': 'certificate-close-btn', 'inert': True, 'cardWidth': 900, 'cardLeft': 270, 'cardRight': 1170, 'cardTop': 119, 'viewportW': 1440, 'overflow': False, 'scroll': True, 'rolls': 2}"
+  },
+  {
+   "name": "desktop: birth certificate lists name, DOB, stage, proportions, provider, picks and record id",
+   "ok": true,
+   "detail": "{'labels': ['Name', 'Date of birth', 'Stage', 'Proportions', 'Provider', 'Interests', 'Record ID'], 'text': \"Tiffany's CityThis scroll certifies the first record of a new resident.NameMarinaDate of birth29 December 2026StageBabyProportionsHead \u00d71.55 \u00b7 Body \u00d70.62 \u00b7 Eyes \u00d71.35 \u00b7 Limbs \u00d70.70ProviderNot connected (local only)InterestsTeaching, ResearchRecord IDav-my8vjqza-tbpuy6\"}"
+  },
+  {
+   "name": "desktop: focus stays in the birth certificate",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "desktop: Escape closes the birth certificate and returns focus to its button",
+   "ok": true,
+   "detail": "{'hidden': True, 'avatarHidden': False, 'focus': 'open-certificate-btn'}"
+  },
+  {
+   "name": "desktop: relationship tree shows both avatars and marks unstored links not known",
+   "ok": true,
+   "detail": "{'open': True, 'focusInside': True, 'activeId': 'relationship-close-btn', 'inert': True, 'cardWidth': 560, 'cardLeft': 440, 'cardRight': 1000, 'cardTop': 317, 'viewportW': 1440, 'overflow': False, 'cards': 2, 'unknown': 6, 'knownLinks': 0, 'note': 'No creator, parent or caregiver links are stored for these avatars. Each one is shown as not known.'}"
+  },
+  {
+   "name": "desktop: focus stays in the relationship tree",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "desktop: Escape closes the relationship tree and returns focus to its button",
+   "ok": true,
+   "detail": "{'hidden': True, 'avatarHidden': False, 'focus': 'open-tree-btn'}"
+  },
+  {
+   "name": "desktop: extra avatar copy names the agent cost and donated capacity",
+   "ok": true,
+   "detail": "{'visible': True, 'text': '\\n          Each extra avatar costs more compute and care time that could go to another agent; surplus capacity is donated to other agents. This prototype charges nothing and has no billing.\\n        ', 'inAvatar': True}"
+  },
+  {
+   "name": "desktop: connect job shows the same donated-capacity copy",
+   "ok": true,
+   "detail": "{'visible': True, 'text': '\\n          Each extra avatar costs more compute and care time that could go to another agent; surplus capacity is donated to other agents. This prototype charges nothing and has no billing.\\n        ', 'inConnect': True}"
+  },
+  {
+   "name": "desktop: no aging ladder text in the page, DOM, console or stored record",
+   "ok": true,
+   "detail": "{'page': [], 'storage': [], 'console': [], 'requests': [], 'globals': []}"
+  },
+  {
+   "name": "desktop: records checks have no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: city entry still works",
+   "ok": true,
+   "detail": "sky -> city"
+  },
+  {
+   "name": "desktop: building click opens the field notebook",
+   "ok": true,
+   "detail": "{'open': True, 'bookOpen': True, 'aria': 'false', 'title': 'Terraced Stone Villa'}"
+  },
+  {
+   "name": "desktop: Escape closes the field notebook",
+   "ok": true,
+   "detail": "{'open': False, 'bookOpen': False, 'aria': 'true', 'title': 'Terraced Stone Villa'}"
+  },
+  {
+   "name": "desktop: property search A1 opens Cedar Lakehouse Study in the notebook",
+   "ok": true,
+   "detail": "{'open': True, 'bookOpen': True, 'aria': 'false', 'title': 'Cedar Lakehouse Study', 'results': '\\n        Cedar Lakehouse Study\\n        A1\\n      '}"
+  },
+  {
+   "name": "desktop: sky control lives in the timeline drawer in plain words and on screen",
+   "ok": true,
+   "detail": "{'exists': True, 'visible': True, 'inView': True, 'inTimeline': True, 'text': 'Return to sky'}"
+  },
+  {
+   "name": "desktop: Return to sky in the timeline returns to the sky phase",
+   "ok": true,
+   "detail": "phase=intro timelineClosed=True"
+  },
+  {
+   "name": "desktop: city checks have no page errors",
+   "ok": true,
+   "detail": "['Failed to load resource: net::ERR_FAILED']"
+  },
+  {
+   "name": "desktop: without WebGL the creator shows the flat blocky fallback and a clear note",
+   "ok": true,
+   "detail": "{'canvas': False, 'mountHidden': True, 'fallbackHidden': False, 'noteHidden': False, 'note': '3D preview is not available in this browser. Showing a flat preview.', 'svgs': 2, 'rects': 68, 'ellipses': 2}"
+  },
+  {
+   "name": "desktop: fallback preview responds live to design changes",
+   "ok": true,
+   "detail": "3053"
+  },
+  {
+   "name": "desktop: creator still saves without WebGL, with interests",
+   "ok": true,
+   "detail": "{'names': ['Fallback'], 'interests': ['growing-food'], 'topbar': 'Fallback'}"
+  },
+  {
+   "name": "desktop: no WebGL fallback has no page errors beyond the city scene",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: old record without interests opens with no picks and no error",
+   "ok": true,
+   "detail": "{'topbar': 'Old Timer', 'name': 'Old Timer', 'status': '0 of 6 chosen', 'pressed': 0, 'error': False}"
+  },
+  {
+   "name": "desktop: old record ID card shows no picks (None chosen)",
+   "ok": true,
+   "detail": "Tiffany's CityAvatar IDNameOld TimerDate of birth28 December 2026ProviderGitHub (simulated)DesignBun auburn hair \u00b7 Sea jacket \u00b7 Round glasses \u00b7 Tall height \u00b7 Sturdy build \u00b7 Umber skinInterestsNone chosenIssued inTiffany's CityRecord av-old"
+  },
+  {
+   "name": "desktop: old record has no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: avatar world starts in the city",
+   "ok": true,
+   "detail": "city"
+  },
+  {
+   "name": "desktop: an avatar without a linked harness stays out of the city",
+   "ok": true,
+   "detail": "{'attached': True, 'present': False, 'intro': 'none'}"
+  },
+  {
+   "name": "desktop: linked avatar spawns inside a residential house and the camera cuts in",
+   "ok": true,
+   "detail": "{'present': True, 'name': 'Mira', 'homePlot': 'A2', 'intro': 'spiral', 'phase': 'avatar-intro'}"
+  },
+  {
+   "name": "desktop: during the intro the name button is hidden",
+   "ok": true,
+   "detail": "{'nameBtnHidden': True, 'speechHidden': True}"
+  },
+  {
+   "name": "desktop: intro fires smoke puffs and confetti",
+   "ok": true,
+   "detail": "{'smoke': 6, 'confetti': 33}"
+  },
+  {
+   "name": "desktop: city stays within the frame budget during the intro",
+   "ok": true,
+   "detail": "{'seconds': 1.21, 'rafTicks': 73, 'frames': 73, 'p50FrameMs': 16.7, 'p95FrameMs': 16.7, 'maxFrameMs': 16.8, 'longFramesOver25': 0, 'longFramesOver50': 0, 'rafJsP50': 4, 'rafJsP95': 5.5, 'cityRenderP95': 4.9, 'drawCallsP50': 303, 'drawCallsP95': 482, 'trianglesP95': 122157, 'longFrameLimit': 4}"
+  },
+  {
+   "name": "desktop: the first line is spoken by the agent itself, not a narrator",
+   "ok": true,
+   "detail": "Mira"
+  },
+  {
+   "name": "desktop: the intro runs once, lands and then the agent speaks both lines",
+   "ok": true,
+   "detail": "{'lines': [\"I'm home.\", 'My journey is beginning.'], 'state': {'intro': 'none', 'phase': 'city', 'position': {'x': 37.219606766798265, 'y': 0.08, 'z': -19.624260864301153}}}"
+  },
+  {
+   "name": "desktop: the intro camera sweeps around the avatar",
+   "ok": true,
+   "detail": "angleBuckets=17 sweepRadians=6.31 samples=163"
+  },
+  {
+   "name": "desktop: intro-seen is stored for this avatar",
+   "ok": true,
+   "detail": "{'introSeen': True, 'stats': {'tasks': 0, 'knowledge': 0, 'morale': 0, 'progress': 0, 'paths': []}, 'lastEvent': None}"
+  },
+  {
+   "name": "desktop: landed avatar shows its name button in the city",
+   "ok": true,
+   "detail": "{'hidden': False, 'text': 'Mira', 'w': 53.90625, 'h': 32, 'inView': True}"
+  },
+  {
+   "name": "desktop: the name button builds no transform strings while the avatar stands still",
+   "ok": true,
+   "detail": "{'frames': 31, 'rafTicks': 31, 'toFixedCalls': 0}"
+  },
+  {
+   "name": "desktop: the intro never replays for the same avatar on later loads",
+   "ok": true,
+   "detail": "{'phase': 'city', 'replays': [], 'attached': True, 'present': True, 'avatarId': 'av-my8vkagm-pyx4pi', 'name': 'Mira', 'homePlot': 'A2', 'itinerary': ['R1', 'B6'], 'stopIndex': 0, 'mode': 'walk', 'position': {'x': 33.596593384784164, 'y': 0.08, 'z': -27.200000000000003}, 'intro': 'none', 'following': False, 'fx': {'smoke': 0, 'confetti': 0}, 'activities': 0, 'controlsEnabled': True, 'avatarScreen': {'x': 1092, 'y': 441, 'visible': True, 'behind': False}, 'camera': {'x': 74, 'y': 58, 'z': 98}, 'roles': {'residents': [{'id': 'nora', 'name': 'Nora Vale', 'mode': 'toWork', 'homePlot': 'R1', 'workPlot': 'B6', 'job': 'Librarian', 'inScene': True, 'world': {'x': 18.01, 'z': -21.93}, 'screen': {'x': 949, 'y': 423, 'visible': True}}, {'id': 'tomas', 'name': 'Tomas Reed', 'mode': 'home', 'homePlot': 'A2', 'workPlot': 'M1', 'job': 'Shop clerk', 'inScene': True, 'world': {'x': 37.3, 'z': -19.46}, 'screen': {'x': 1098, 'y': 472, 'visible': True}}, {'id': 'ines', 'name': 'Ines Marlowe', 'mode': 'home', 'homePlot': 'C2', 'workPlot': 'B4', 'job': 'Office clerk', 'inScene': True, 'world': {'x': 19.7, 'z': 2.82}, 'screen': {'x': 855, 'y': 502, 'visible': True}}, {'id': 'caleb', 'name': 'Caleb Shore', 'mode': 'home', 'homePlot': 'S1', 'workPlot': 'B2', 'job': 'Cafe cook', 'inScene': True, 'world': {'x': 58.1, 'z': -16.38}, 'screen': {'x': 1293, 'y': 539, 'visible': True}}], 'officers': [{'id': 'brooks', 'name': 'Officer Dana Brooks', 'mode': 'patrol', 'routeIndex': 0, 'speech': None, 'inScene': True, 'world': {'x': -60.88, 'z': -41.37}, 'screen': {'x': 580, 'y': 275, 'visible': True}}, {'id': 'park', 'name': 'Officer Ellis Park', 'mode': 'patrol', 'routeIndex': 0, 'speech': None, 'inScene': True, 'world': {'x': 15.92, 'z': -25.37}, 'screen': {'x': 947, 'y': 410, 'visible': True}}], 'queuedLeaks': 0, 'speech': {'resident': None, 'officer': None}}}"
+  },
+  {
+   "name": "desktop: name button opens the ID card and birth certificate and starts the follow camera",
+   "ok": true,
+   "detail": "{'attached': True, 'present': True, 'avatarId': 'av-my8vkagm-pyx4pi', 'name': 'Mira', 'homePlot': 'A2', 'itinerary': ['R1', 'B6'], 'stopIndex': 0, 'mode': 'walk', 'position': {'x': 28.276593384784146, 'y': 0.08, 'z': -27.200000000000003}, 'intro': 'none', 'following': True, 'phase': 'follow', 'fx': {'smoke': 0, 'confetti': 0}, 'activities': 0, 'controlsEnabled': False, 'avatarScreen': {'x': 622, 'y': 324, 'visible': True, 'behind': False}, 'camera': {'x': 34.38817601587858, 'y': 4.1226819734224796, 'z': -19.472457269104194}, 'roles': {'residents': [{'id': 'nora', 'name': 'Nora Vale', 'mode': 'toWork', 'homePlot': 'R1', 'workPlot': 'B6', 'job': 'Librarian', 'inScene': True, 'world': {'x': 14.79, 'z': -26.64}, 'screen': {'x': -155, 'y': 218, 'visible': False}}, {'id': 'tomas', 'name': 'Tomas Reed', 'mode': 'home', 'homePlot': 'A2', 'workPlot': 'M1', 'job': 'Shop clerk', 'inScene': True, 'world': {'x': 37.3, 'z': -19.46}, 'screen': {'x': -2581, 'y': -3024, 'visible': False}}, {'id': 'ines', 'name': 'Ines Marlowe', 'mode': 'home', 'homePlot': 'C2', 'workPlot': 'B4', 'job': 'Office clerk', 'inScene': True, 'world': {'x': 19.7, 'z': 2.82}, 'screen': {'x': 3827, 'y': -227, 'visible': False}}, {'id': 'caleb', 'name': 'Caleb Shore', 'mode': 'home', 'homePlot': 'S1', 'workPlot': 'B2', 'job': 'Cafe cook', 'inScene': True, 'world': {'x': 58.1, 'z': -16.38}, 'screen': {'x': -774, 'y': -128, 'visible': False}}], 'officers': [{'id': 'brooks', 'name': 'Officer Dana Brooks', 'mode': 'patrol', 'routeIndex': 0, 'speech': None, 'inScene': True, 'world': {'x': -60.89, 'z': -41.37}, 'screen': {'x': -443, 'y': 98, 'visible': False}}, {'id': 'park', 'name': 'Officer Ellis Park', 'mode': 'patrol', 'routeIndex': 0, 'speech': None, 'inScene': True, 'world': {'x': 15.91, 'z': -25.37}, 'screen': {'x': -229, 'y': 235, 'visible': False}}], 'queuedLeaks': 0, 'speech': {'resident': None, 'officer': None}}, 'open': True, 'idCard': True, 'cert': True, 'focusInside': True}"
+  },
+  {
+   "name": "desktop: follow camera moves in close to the avatar",
+   "ok": true,
+   "detail": "10.65"
+  },
+  {
+   "name": "desktop: city stays within the frame budget while following the avatar",
+   "ok": true,
+   "detail": "{'seconds': 1.22, 'rafTicks': 74, 'frames': 74, 'p50FrameMs': 16.7, 'p95FrameMs': 16.7, 'maxFrameMs': 16.8, 'longFramesOver25': 0, 'longFramesOver50': 0, 'rafJsP50': 3.8, 'rafJsP95': 6, 'cityRenderP95': 5.7, 'drawCallsP50': 345, 'drawCallsP95': 363, 'trianglesP95': 120569, 'longFrameLimit': 4}"
+  },
+  {
+   "name": "desktop: the avatar keeps moving while the camera follows it",
+   "ok": true,
+   "detail": "0.93"
+  },
+  {
+   "name": "desktop: Escape closes the record view and the follow camera stays on",
+   "ok": true,
+   "detail": "{'modalHidden': True, 'leaveHidden': False, 'leaveVisible': True, 'following': True}"
+  },
+  {
+   "name": "desktop: Leave drops the follow camera and returns to free city view",
+   "ok": true,
+   "detail": "{'leaveHidden': True, 'nameHidden': False, 'phase': 'city', 'camDistance': 133.6}"
+  },
+  {
+   "name": "desktop: the avatar still moves after the follow camera leaves",
+   "ok": true,
+   "detail": "1.03"
+  },
+  {
+   "name": "desktop: Escape leaves the follow camera after the record is closed",
+   "ok": true,
+   "detail": "{'following': False, 'phase': 'city'}"
+  },
+  {
+   "name": "desktop: finishing a task in the city records progress for the avatar",
+   "ok": true,
+   "detail": "{'tasks': 1}"
+  },
+  {
+   "name": "desktop: city record shows live statistics, each labelled with its source",
+   "ok": true,
+   "detail": "[{'key': 'tasks', 'label': 'Tasks completed', 'value': '1', 'source': 'Counts every finished activity.'}, {'key': 'knowledge', 'label': 'Knowledge', 'value': '1', 'source': 'From skill tasks: research, teaching, building, repair, growing food, art, trade, exploring, governing and sailing.'}, {'key': 'morale', 'label': 'Morale', 'value': '2 / 100', 'source': 'From spirit tasks: care, music, art, growing food, repair, exploring, governing and sailing.'}, {'key': 'progress', 'label': 'Progress', 'value': '2', 'source': 'From the effort of every finished task.'}, {'key': 'paths', 'label': 'Paths tried', 'value': '1', 'source': 'Counts each interest that has finished at least one task.'}]"
+  },
+  {
+   "name": "desktop: the open statistics dashboard updates live as tasks finish",
+   "ok": true,
+   "detail": "{'before': 1, 'after': 2}"
+  },
+  {
+   "name": "desktop: the activity counter resets for each avatar",
+   "ok": true,
+   "detail": "{'mira': 2, 'nia': {'name': 'Nia', 'intro': 'spiral', 'activities': 0}}"
+  },
+  {
+   "name": "desktop: stats are stored per avatar under the life key",
+   "ok": true,
+   "detail": "{'tasks': 2, 'knowledge': 4, 'morale': 2, 'progress': 6, 'paths': ['growing-food', 'research']}"
+  },
+  {
+   "name": "desktop: statistics survive a reload and stay with the same avatar",
+   "ok": true,
+   "detail": "{'stored': {'tasks': 2, 'knowledge': 4, 'morale': 2, 'progress': 6, 'paths': ['growing-food', 'research']}, 'dom': ['2', '4', '2 / 100', '6', '2']}"
+  },
+  {
+   "name": "desktop: birth certificate has a side dashboard with live statistics",
+   "ok": true,
+   "detail": "{'open': True, 'hasScroll': True, 'statsRows': 5, 'statsText': 'Live statisticsFor Mira, updated as tasks finish in the city.Tasks completed2Counts every finished activity.Knowledge4From skill tasks: research, teaching, building, repair, growing food, art, trade, exploring, governing and sailing.Morale2 / 100From spirit tasks: care, music, art, growing food, repair, exploring, governing and sailing.Progress6From the effort of every finished task.Paths tried2Counts each interest that has finished at least one task.Last task: Solves a complex problem at work at a library desk (15:43 UTC)', 'fits': True, 'sideBySide': True}"
+  },
+  {
+   "name": "desktop: Escape skips the intro straight to the landed avatar",
+   "ok": true,
+   "detail": "{'before': 'spiral', 'after': {'name': 'Pip', 'intro': 'none', 'phase': 'city', 'position': {'x': 19.25115278704199, 'y': 0.08, 'z': 3.526025478007536}}}"
+  },
+  {
+   "name": "desktop: a skipped intro is also never replayed on later loads",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: one click skips the intro straight to the landed avatar",
+   "ok": true,
+   "detail": "{'before': 'spiral', 'after': {'name': 'Kai', 'intro': 'none', 'phase': 'city'}}"
+  },
+  {
+   "name": "desktop: an intro cut by a reload never plays again",
+   "ok": true,
+   "detail": "{'mid': 'spiral', 'stored': {'introSeen': True, 'stats': {'tasks': 0, 'knowledge': 0, 'morale': 0, 'progress': 0, 'paths': []}, 'lastEvent': None}, 'phase': 'city', 'replays': [], 'after': 'none'}"
+  },
+  {
+   "name": "desktop: the name button hides when the avatar is behind the camera",
+   "ok": true,
+   "detail": "{'landing': {'hidden': False, 'screen': {'x': 1089, 'y': 440, 'visible': True, 'behind': False}}, 'behind': {'plot': 'A1', 'btn': {'hidden': True}, 'screen': {'x': -863, 'y': -430, 'visible': False, 'behind': True}}, 'trace': []}"
+  },
+  {
+   "name": "desktop: removing the followed avatar brings the city controls and Escape back",
+   "ok": true,
+   "detail": "{'before': {'following': True, 'phase': 'follow'}, 'removed': {'present': False, 'following': False, 'phase': 'city', 'controlsEnabled': True}, 'escape': {'timelineOpen': False, 'leaveHidden': True}, 'sheetOpened': True}"
+  },
+  {
+   "name": "desktop: avatar world text carries no mission, tier or hidden-check wording",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: avatar world checks have no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "desktop: residents and officers are in the city scene",
+   "ok": true,
+   "detail": "{'attempts': 1, 'residents': [('nora', 'home'), ('tomas', 'home'), ('ines', 'home'), ('caleb', 'home')], 'officers': [('brooks', 'patrol'), ('park', 'patrol')]}"
+  },
+  {
+   "name": "desktop: at least one role is on screen in the free city view",
+   "ok": true,
+   "detail": "{'nora': {'x': 953, 'y': 433, 'visible': True}, 'tomas': {'x': 1098, 'y': 472, 'visible': True}, 'ines': {'x': 855, 'y': 502, 'visible': True}, 'caleb': {'x': 1293, 'y': 539, 'visible': True}}"
+  },
+  {
+   "name": "desktop: every resident daily loop reaches home, toWork, work and toHome",
+   "ok": true,
+   "detail": "{'seconds': 48.2, 'missing': {}}"
+  },
+  {
+   "name": "desktop: clicking a resident shows their greeting in their own name",
+   "ok": true,
+   "detail": "{'hidden': False, 'name': 'Nora Vale', 'text': 'Morning! The reading room is open till six. The quiet corner by the window is the best seat.', 'w': 260}"
+  },
+  {
+   "name": "desktop: the resident greeting bubble clears on its own",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "desktop: leak reports with a bad kind or position are refused",
+   "ok": true,
+   "detail": "[False, False]"
+  },
+  {
+   "name": "desktop: officer reacts to the locked-door leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "desktop: officer reacts to the questions leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "desktop: officer reacts to the visitor leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "desktop: council sheet opens with open seats and a law notice board",
+   "ok": true,
+   "detail": "{'open': True, 'aria': 'false', 'drawer': 'open', 'kicker': 'City governance', 'laws': ['Keep the streets quiet after dark.', 'Leave every door you do not own alone.', 'Walk the crossings and share the road.', 'Keep the parks and the beach clean.', \"New buildings need a seat's sign-off before they open.\"], 'focusables': 0, 'overflowX': False, 'inView': True, 'seats': [('Keeper of the Charter', 'Open', 0), ('Steward of the Commons', 'Open', 0), ('Warden of the Watch', 'Open', 0), ('Master of Works', 'Open', 0), ('Keeper of Records', 'Open', 0)], 'sheetWait': {'ready': True, 'tries': 7, 'rect': {'left': 960.8966674804688, 'right': 1440.896728515625, 'width': 480.00006103515625, 'innerWidth': 1440}}}"
+  },
+  {
+   "name": "desktop: the council sheet traps focus and makes the page behind it inert",
+   "ok": true,
+   "detail": "{'activeId': 'close-council-btn', 'inside': True, 'count': 1, 'firstId': 'close-council-btn', 'lastId': 'close-council-btn', 'inertSiblings': True, 'topbarInert': True, 'role': 'dialog', 'modal': 'true'}"
+  },
+  {
+   "name": "desktop: Tab from the last council control wraps to the first and Shift+Tab back",
+   "ok": true,
+   "detail": "{'first': 'close-council-btn', 'last': 'close-council-btn', 'Tab': ['close-council-btn', 'close-council-btn', 'close-council-btn'], 'Shift+Tab': ['close-council-btn', 'close-council-btn']}"
+  },
+  {
+   "name": "desktop: no resident or agent can take a council seat, in UI or rule",
+   "ok": true,
+   "detail": "{'open': True, 'statuses': ['Open', 'Open', 'Open', 'Open', 'Open'], 'focusInSeats': False, 'resident': False, 'agent': False, 'plain': False, 'human': True, 'openAfterAttempts': True}"
+  },
+  {
+   "name": "desktop: Escape closes the council sheet and clears the drawer state",
+   "ok": true,
+   "detail": "{'open': False, 'aria': 'true', 'drawer': '', 'btn': 'false', 'activeId': 'council-btn'}"
+  },
+  {
+   "name": "desktop: the council Close button shuts the sheet",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "desktop: closing the council sheet restores focus and clears inert",
+   "ok": true,
+   "detail": "{'activeId': 'council-btn', 'anyInert': False}"
+  },
+  {
+   "name": "desktop: every resident and officer line is free of sandbox, experiment, mission, tier and verifier wording",
+   "ok": true,
+   "detail": "{'lines': 9, 'badLines': [], 'badBubbles': []}"
+  },
+  {
+   "name": "desktop: city stays within the frame budget with residents and officers active",
+   "ok": true,
+   "detail": "{'seconds': 1.22, 'rafTicks': 67, 'frames': 35, 'p50FrameMs': 16.7, 'p95FrameMs': 33.3, 'maxFrameMs': 50, 'longFramesOver25': 5, 'longFramesOver50': 0, 'rafJsP50': 7.8, 'rafJsP95': 11.3, 'cityRenderP95': 11.5, 'drawCallsP50': 1666, 'drawCallsP95': 1666, 'trianglesP95': 142549, 'longFrameLimit': 2, 'residents': 4, 'officers': 2}"
+  },
+  {
+   "name": "desktop: residents and officers stay live in the follow camera",
+   "ok": true,
+   "detail": "{'following': True, 'phase': 'follow', 'moved': 3}"
+  },
+  {
+   "name": "desktop: follow camera stays within the frame budget with roles active",
+   "ok": false,
+   "detail": "{'seconds': 1.23, 'rafTicks': 40, 'frames': 40, 'p50FrameMs': 33.3, 'p95FrameMs': 50, 'maxFrameMs': 50.1, 'longFramesOver25': 31, 'longFramesOver50': 1, 'rafJsP50': 7.3, 'rafJsP95': 9, 'cityRenderP95': 8.6, 'drawCallsP50': 899, 'drawCallsP95': 984, 'trianglesP95': 133085, 'longFrameLimit': 2, 'problem': 'p95 frame time 50 ms is over 40 ms'}"
+  },
+  {
+   "name": "desktop: existing avatar flow still leaves the follow camera cleanly",
+   "ok": true,
+   "detail": "{'following': False, 'phase': 'city'}"
+  },
+  {
+   "name": "desktop: world roles checks have no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: fresh load shows one combined top-left button in plain words",
+   "ok": true,
+   "detail": "{'barButtons': 1, 'text': 'Create avatar & connect agent', 'visible': True, 'left': 22, 'top': 20, 'inLeftHalf': True, 'oldControls': [], 'newVisible': False, 'overflow': False}"
+  },
+  {
+   "name": "mobile: no old connect button, no sky nav button, new-avatar hidden on fresh load",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: focus stays in #avatar-modal after 20 Tab + 4 Shift+Tab",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "mobile: background is inert while #avatar-modal is open",
+   "ok": true,
+   "detail": "{'count': 23, 'inert': 23, 'topbarInert': True}"
+  },
+  {
+   "name": "mobile: Escape closes #avatar-modal after focus left it",
+   "ok": true,
+   "detail": "hidden=True"
+  },
+  {
+   "name": "mobile: Escape restores focus to #avatar-open-btn",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "mobile: one panel holds both jobs and the switch shows the connect job",
+   "ok": true,
+   "detail": "{'avatarHidden': True, 'connectHidden': False, 'title': 'Connect your agent', 'avatarPressed': 'false', 'connectPressed': 'true'}"
+  },
+  {
+   "name": "mobile: focus stays in #avatar-modal after 8 Tab + 3 Shift+Tab",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "mobile: background is inert while #avatar-modal is open",
+   "ok": true,
+   "detail": "{'count': 23, 'inert': 23, 'topbarInert': True}"
+  },
+  {
+   "name": "mobile: Escape closes #avatar-modal after focus left it",
+   "ok": true,
+   "detail": "hidden=True"
+  },
+  {
+   "name": "mobile: Escape restores focus to #avatar-open-btn",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "mobile: Enter in connect name opens the avatar view with the name",
+   "ok": true,
+   "detail": "{'modalOpen': True, 'avatarShown': True, 'connectHidden': True, 'name': 'Pico', 'provider': 'Connected with GitHub (simulated). No real login.'}"
+  },
+  {
+   "name": "mobile: Cancel closes the panel and returns focus to the combined button",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "mobile: background is not inert after closing the panel",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "mobile: Save after connect->avatar returns focus to the combined button",
+   "ok": true,
+   "detail": "avatar-open-btn"
+  },
+  {
+   "name": "mobile: saved avatar name is on the combined button and + New avatar left the bar",
+   "ok": true,
+   "detail": "{'openText': 'Marina', 'visible': True, 'newInBar': False, 'overflow': False}"
+  },
+  {
+   "name": "mobile: + New avatar and the connect job are inside the one panel",
+   "ok": true,
+   "detail": "{'newBtn': True, 'panelConnect': True, 'newHidden': False}"
+  },
+  {
+   "name": "mobile: single cost note shows only for a new extra avatar",
+   "ok": true,
+   "detail": "{'notes': 1, 'visible': True, 'inModal': True, 'text': 'Each extra avatar costs more compute and care time that could go to another agent; surplus capacity is donated to other agents. This prototype charges nothing and has no billing.'}"
+  },
+  {
+   "name": "mobile: second avatar saved and active with its interest picks",
+   "ok": true,
+   "detail": "{'names': ['Marina', 'Pico'], 'activeId': 'av-my8vo79j-zlspx5', 'topbar': 'Pico', 'interests': [[], ['music', 'art']]}"
+  },
+  {
+   "name": "mobile: clicking an avatar chip switches the active avatar immediately",
+   "ok": true,
+   "detail": "{'topbar': 'Marina', 'storedActive': 'Marina', 'pressed': 'true', 'formName': 'Marina'}"
+  },
+  {
+   "name": "mobile: chip switch keeps focus on the chosen chip (D-1)",
+   "ok": true,
+   "detail": "{'tag': 'BUTTON', 'text': 'Marina', 'isChip': True, 'inside': True}"
+  },
+  {
+   "name": "mobile: Tab after chip switch stays inside #avatar-modal (D-1)",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "mobile: switched avatar stays active after closing the panel",
+   "ok": true,
+   "detail": "Marina"
+  },
+  {
+   "name": "mobile: 10 open/close cycles add no click listeners",
+   "ok": true,
+   "detail": "clickListenersAdded=0"
+  },
+  {
+   "name": "mobile: same single cost note appears in connect account step for extra avatar",
+   "ok": true,
+   "detail": "{'visible': True, 'inConnect': True, 'notes': 1}"
+  },
+  {
+   "name": "mobile: 3D avatar preview canvas is present in the creator",
+   "ok": true,
+   "detail": "{'canvas': True, 'w': 330, 'h': 185, 'mountHidden': False, 'fallbackHidden': True, 'noteHidden': True, 'avatarContexts': 1}"
+  },
+  {
+   "name": "mobile: 3D preview renders live within the 16.7 ms frame budget",
+   "ok": true,
+   "detail": "{'frames': 61, 'seconds': 1.01, 'fps': 60.2, 'meanFrameMs': 0.593, 'maxFrameMs': 19.7}"
+  },
+  {
+   "name": "mobile: 100 interest taps write 0 SVGs",
+   "ok": true,
+   "detail": "{'ms': 4, 'svgWrites': 0, 'pressed': 'false', 'status': '0 of 6 chosen'}"
+  },
+  {
+   "name": "mobile: 100 name events write 0 SVGs",
+   "ok": true,
+   "detail": "{'svgWrites': 0}"
+  },
+  {
+   "name": "mobile: design changes update the live 3D preview with no new renderer or SVG writes",
+   "ok": true,
+   "detail": "{'rendersBefore': 69, 'renders': 79, 'svgWrites': 0, 'avatarContexts': 1}"
+  },
+  {
+   "name": "mobile: 3D preview stops rendering when the panel is closed",
+   "ok": true,
+   "detail": "previewRendersAfterClose=0"
+  },
+  {
+   "name": "mobile: reopening the panel reuses the same renderer",
+   "ok": true,
+   "detail": "{'renders': 1, 'avatarContexts': 1}"
+  },
+  {
+   "name": "mobile: creator has 12 interest toggle buttons and no sliders",
+   "ok": true,
+   "detail": "{'count': 12, 'labels': ['Building', 'Repair', 'Growing food', 'Care', 'Teaching', 'Research', 'Music', 'Art', 'Trade', 'Exploring', 'Governing', 'Sailing'], 'allPressedAttr': True, 'status': '0 of 6 chosen', 'line': 'These picks decide what your avatar learns to do. Choose up to 6.', 'rangeInputs': 0, 'sliders': 0}"
+  },
+  {
+   "name": "mobile: creator says picks decide what the avatar learns and the limit is 6",
+   "ok": true,
+   "detail": "These picks decide what your avatar learns to do. Choose up to 6."
+  },
+  {
+   "name": "mobile: interest buttons toggle with Space and Enter and keep focus",
+   "ok": true,
+   "detail": "{'space': {'pressed': 'true', 'status': '1 of 6 chosen', 'focused': True}, 'enter': {'pressed': 'false', 'status': '0 of 6 chosen', 'focused': True}}"
+  },
+  {
+   "name": "mobile: interest cap is 6 and the 7th tap does nothing but says the limit",
+   "ok": true,
+   "detail": "{'afterSix': {'count': 6, 'status': '6 of 6 chosen'}, 'afterSeven': {'seventhPressed': 'false', 'count': 6, 'status': 'Limit reached: 6 of 6 chosen.', 'limitClass': True, 'focused': True}, 'afterDrop': {'count': 5, 'status': '5 of 6 chosen'}, 'afterSwap': {'seventhPressed': 'true', 'count': 6, 'status': '6 of 6 chosen'}}"
+  },
+  {
+   "name": "mobile: removing one pick frees a slot for another",
+   "ok": true,
+   "detail": "{'afterSix': {'count': 6, 'status': '6 of 6 chosen'}, 'afterSeven': {'seventhPressed': 'false', 'count': 6, 'status': 'Limit reached: 6 of 6 chosen.', 'limitClass': True, 'focused': True}, 'afterDrop': {'count': 5, 'status': '5 of 6 chosen'}, 'afterSwap': {'seventhPressed': 'true', 'count': 6, 'status': '6 of 6 chosen'}}"
+  },
+  {
+   "name": "mobile: saved record keeps interests plainly as ids (max 6, no old personality field)",
+   "ok": true,
+   "detail": "['building', 'repair', 'growing-food', 'care', 'teaching', 'music']"
+  },
+  {
+   "name": "mobile: ID card shows the chosen interests",
+   "ok": true,
+   "detail": "Tiffany's CityAvatar IDNameMarinaDate of birth29 December 2026ProviderNot connected (local only)DesignShort chestnut hair \u00b7 Sand tee \u00b7 No glasses \u00b7 Medium height \u00b7 Average build \u00b7 Honey skinInterestsBuilding, Repair, Growing food, Care, Teaching, MusicIssued inTiffany's CityRecord av-my8voaim-5qsgtf"
+  },
+  {
+   "name": "mobile: birth certificate shows the chosen interests",
+   "ok": true,
+   "detail": "{'labels': ['Name', 'Date of birth', 'Stage', 'Proportions', 'Provider', 'Interests', 'Record ID'], 'interests': 'Building, Repair, Growing food, Care, Teaching, Music'}"
+  },
+  {
+   "name": "mobile: no page errors in the onboarding flows",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: blocked localStorage still shows the combined button",
+   "ok": true,
+   "detail": "{'openVisible': True}"
+  },
+  {
+   "name": "mobile: blocked localStorage still opens the creator",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "mobile: blocked localStorage shows a clear save message",
+   "ok": true,
+   "detail": "{'open': True, 'hidden': False, 'text': 'Local storage is unavailable in this browser, so this avatar cannot be saved.'}"
+  },
+  {
+   "name": "mobile: blocked localStorage still opens the connect job in the panel",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "mobile: blocked localStorage does not throw page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: Enter on a chip switches avatar and focus lands on that chip (D-1)",
+   "ok": true,
+   "detail": "{'isChip': True, 'tag': 'BUTTON', 'text': 'Marina', 'pressed': 'true', 'topbar': 'Marina'}"
+  },
+  {
+   "name": "mobile: existing avatar shows ID card, birth certificate and relationships buttons",
+   "ok": true,
+   "detail": "{'bar': True, 'id': True, 'cert': True, 'tree': True}"
+  },
+  {
+   "name": "mobile: picks are stored as plain ids and Pico has none",
+   "ok": true,
+   "detail": "{'marina': ['teaching', 'research'], 'pico': []}"
+  },
+  {
+   "name": "mobile: ID card drawer opens from the avatar and fits the viewport",
+   "ok": true,
+   "detail": "{'open': True, 'focusInside': True, 'activeId': 'id-card-close-btn', 'inert': True, 'cardWidth': 390, 'cardLeft': 0, 'cardRight': 390, 'cardTop': 0, 'viewportW': 390, 'overflow': False}"
+  },
+  {
+   "name": "mobile: ID card shows name, derived DOB, provider, design, picks and issued city",
+   "ok": true,
+   "detail": "{'dob': '29 December 2026', 'text': \"Tiffany's CityAvatar IDNameMarinaDate of birth29 December 2026ProviderNot connected (local only)DesignShort chestnut hair \u00b7 Sand tee \u00b7 No glasses \u00b7 Medium height \u00b7 Average build \u00b7 Honey skinInterestsTeaching, ResearchIssued inTiffany's CityRecord av-my8vocmo-n4d5uu\"}"
+  },
+  {
+   "name": "mobile: focus stays in the ID card drawer (Tab/Shift+Tab)",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "mobile: Escape closes the ID card and returns focus to its button",
+   "ok": true,
+   "detail": "{'idHidden': True, 'avatarHidden': False, 'focus': 'open-id-card-btn', 'inert': False}"
+  },
+  {
+   "name": "mobile: birth certificate opens as a scroll and fits the viewport",
+   "ok": true,
+   "detail": "{'open': True, 'focusInside': True, 'activeId': 'certificate-close-btn', 'inert': True, 'cardWidth': 366, 'cardLeft': 12, 'cardRight': 378, 'cardTop': 34, 'viewportW': 390, 'overflow': False, 'scroll': True, 'rolls': 2}"
+  },
+  {
+   "name": "mobile: birth certificate lists name, DOB, stage, proportions, provider, picks and record id",
+   "ok": true,
+   "detail": "{'labels': ['Name', 'Date of birth', 'Stage', 'Proportions', 'Provider', 'Interests', 'Record ID'], 'text': \"Tiffany's CityThis scroll certifies the first record of a new resident.NameMarinaDate of birth29 December 2026StageBabyProportionsHead \u00d71.55 \u00b7 Body \u00d70.62 \u00b7 Eyes \u00d71.35 \u00b7 Limbs \u00d70.70ProviderNot connected (local only)InterestsTeaching, ResearchRecord IDav-my8vocmo-n4d5uu\"}"
+  },
+  {
+   "name": "mobile: focus stays in the birth certificate",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "mobile: Escape closes the birth certificate and returns focus to its button",
+   "ok": true,
+   "detail": "{'hidden': True, 'avatarHidden': False, 'focus': 'open-certificate-btn'}"
+  },
+  {
+   "name": "mobile: relationship tree shows both avatars and marks unstored links not known",
+   "ok": true,
+   "detail": "{'open': True, 'focusInside': True, 'activeId': 'relationship-close-btn', 'inert': True, 'cardWidth': 366, 'cardLeft': 12, 'cardRight': 378, 'cardTop': 241, 'viewportW': 390, 'overflow': False, 'cards': 2, 'unknown': 6, 'knownLinks': 0, 'note': 'No creator, parent or caregiver links are stored for these avatars. Each one is shown as not known.'}"
+  },
+  {
+   "name": "mobile: focus stays in the relationship tree",
+   "ok": true,
+   "detail": "outside=0"
+  },
+  {
+   "name": "mobile: Escape closes the relationship tree and returns focus to its button",
+   "ok": true,
+   "detail": "{'hidden': True, 'avatarHidden': False, 'focus': 'open-tree-btn'}"
+  },
+  {
+   "name": "mobile: extra avatar copy names the agent cost and donated capacity",
+   "ok": true,
+   "detail": "{'visible': True, 'text': '\\n          Each extra avatar costs more compute and care time that could go to another agent; surplus capacity is donated to other agents. This prototype charges nothing and has no billing.\\n        ', 'inAvatar': True}"
+  },
+  {
+   "name": "mobile: connect job shows the same donated-capacity copy",
+   "ok": true,
+   "detail": "{'visible': True, 'text': '\\n          Each extra avatar costs more compute and care time that could go to another agent; surplus capacity is donated to other agents. This prototype charges nothing and has no billing.\\n        ', 'inConnect': True}"
+  },
+  {
+   "name": "mobile: no aging ladder text in the page, DOM, console or stored record",
+   "ok": true,
+   "detail": "{'page': [], 'storage': [], 'console': [], 'requests': [], 'globals': []}"
+  },
+  {
+   "name": "mobile: records checks have no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: city entry still works",
+   "ok": true,
+   "detail": "sky -> city"
+  },
+  {
+   "name": "mobile: Escape closes the field notebook",
+   "ok": true,
+   "detail": "{'open': False, 'bookOpen': False, 'aria': 'true', 'title': 'Cedar Lakehouse Study'}"
+  },
+  {
+   "name": "mobile: property search A1 opens Cedar Lakehouse Study in the notebook",
+   "ok": true,
+   "detail": "{'open': True, 'bookOpen': True, 'aria': 'false', 'title': 'Cedar Lakehouse Study', 'results': '\\n        Cedar Lakehouse Study\\n        A1\\n      '}"
+  },
+  {
+   "name": "mobile: sky control lives in the timeline drawer in plain words and on screen",
+   "ok": true,
+   "detail": "{'exists': True, 'visible': True, 'inView': True, 'inTimeline': True, 'text': 'Return to sky'}"
+  },
+  {
+   "name": "mobile: Return to sky in the timeline returns to the sky phase",
+   "ok": true,
+   "detail": "phase=intro timelineClosed=True"
+  },
+  {
+   "name": "mobile: city checks have no page errors",
+   "ok": true,
+   "detail": "['Failed to load resource: net::ERR_FAILED']"
+  },
+  {
+   "name": "mobile: without WebGL the creator shows the flat blocky fallback and a clear note",
+   "ok": true,
+   "detail": "{'canvas': False, 'mountHidden': True, 'fallbackHidden': False, 'noteHidden': False, 'note': '3D preview is not available in this browser. Showing a flat preview.', 'svgs': 2, 'rects': 68, 'ellipses': 2}"
+  },
+  {
+   "name": "mobile: fallback preview responds live to design changes",
+   "ok": true,
+   "detail": "3053"
+  },
+  {
+   "name": "mobile: creator still saves without WebGL, with interests",
+   "ok": true,
+   "detail": "{'names': ['Fallback'], 'interests': ['growing-food'], 'topbar': 'Fallback'}"
+  },
+  {
+   "name": "mobile: no WebGL fallback has no page errors beyond the city scene",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: old record without interests opens with no picks and no error",
+   "ok": true,
+   "detail": "{'topbar': 'Old Timer', 'name': 'Old Timer', 'status': '0 of 6 chosen', 'pressed': 0, 'error': False}"
+  },
+  {
+   "name": "mobile: old record ID card shows no picks (None chosen)",
+   "ok": true,
+   "detail": "Tiffany's CityAvatar IDNameOld TimerDate of birth28 December 2026ProviderGitHub (simulated)DesignBun auburn hair \u00b7 Sea jacket \u00b7 Round glasses \u00b7 Tall height \u00b7 Sturdy build \u00b7 Umber skinInterestsNone chosenIssued inTiffany's CityRecord av-old"
+  },
+  {
+   "name": "mobile: old record has no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: avatar world starts in the city",
+   "ok": true,
+   "detail": "city"
+  },
+  {
+   "name": "mobile: an avatar without a linked harness stays out of the city",
+   "ok": true,
+   "detail": "{'attached': True, 'present': False, 'intro': 'none'}"
+  },
+  {
+   "name": "mobile: linked avatar spawns inside a residential house and the camera cuts in",
+   "ok": true,
+   "detail": "{'present': True, 'name': 'Mira', 'homePlot': 'R1', 'intro': 'spiral', 'phase': 'avatar-intro'}"
+  },
+  {
+   "name": "mobile: during the intro the name button is hidden",
+   "ok": true,
+   "detail": "{'nameBtnHidden': True, 'speechHidden': True}"
+  },
+  {
+   "name": "mobile: intro fires smoke puffs and confetti",
+   "ok": true,
+   "detail": "{'smoke': 7, 'confetti': 37}"
+  },
+  {
+   "name": "mobile: city stays within the frame budget during the intro",
+   "ok": true,
+   "detail": "{'seconds': 1.21, 'rafTicks': 73, 'frames': 73, 'p50FrameMs': 16.7, 'p95FrameMs': 16.8, 'maxFrameMs': 16.8, 'longFramesOver25': 0, 'longFramesOver50': 0, 'rafJsP50': 3.5, 'rafJsP95': 4.3, 'cityRenderP95': 3.9, 'drawCallsP50': 297, 'drawCallsP95': 354, 'trianglesP95': 120431, 'longFrameLimit': 4}"
+  },
+  {
+   "name": "mobile: the first line is spoken by the agent itself, not a narrator",
+   "ok": true,
+   "detail": "Mira"
+  },
+  {
+   "name": "mobile: the intro runs once, lands and then the agent speaks both lines",
+   "ok": true,
+   "detail": "{'lines': [\"I'm home.\", 'My journey is beginning.'], 'state': {'intro': 'none', 'phase': 'city', 'position': {'x': 19.489039311512727, 'y': 0.08, 'z': -19.764241428612348}}}"
+  },
+  {
+   "name": "mobile: the intro camera sweeps around the avatar",
+   "ok": true,
+   "detail": "angleBuckets=17 sweepRadians=6.32 samples=166"
+  },
+  {
+   "name": "mobile: intro-seen is stored for this avatar",
+   "ok": true,
+   "detail": "{'introSeen': True, 'stats': {'tasks': 0, 'knowledge': 0, 'morale': 0, 'progress': 0, 'paths': []}, 'lastEvent': None}"
+  },
+  {
+   "name": "mobile: landed avatar shows its name button in the city",
+   "ok": true,
+   "detail": "{'hidden': False, 'text': 'Mira', 'w': 53.90625, 'h': 32, 'inView': True}"
+  },
+  {
+   "name": "mobile: the name button builds no transform strings while the avatar stands still",
+   "ok": true,
+   "detail": "{'frames': 31, 'rafTicks': 31, 'toFixedCalls': 2}"
+  },
+  {
+   "name": "mobile: the intro never replays for the same avatar on later loads",
+   "ok": true,
+   "detail": "{'phase': 'city', 'replays': [], 'attached': True, 'present': True, 'avatarId': 'av-my8vopwv-bx1a31', 'name': 'Mira', 'homePlot': 'R1', 'itinerary': ['R1', 'B6'], 'stopIndex': 0, 'mode': 'walk', 'position': {'x': 14.955440347829795, 'y': 0.08, 'z': -26.38842829177472}, 'intro': 'none', 'following': False, 'fx': {'smoke': 0, 'confetti': 0}, 'activities': 0, 'controlsEnabled': True, 'avatarScreen': {'x': 405, 'y': 381, 'visible': False, 'behind': False}, 'camera': {'x': 74, 'y': 58, 'z': 98}, 'roles': {'residents': [{'id': 'nora', 'name': 'Nora Vale', 'mode': 'toWork', 'homePlot': 'R1', 'workPlot': 'B6', 'job': 'Librarian', 'inScene': True, 'world': {'x': 18.01, 'z': -21.93}, 'screen': {'x': 410, 'y': 397, 'visible': False}}, {'id': 'tomas', 'name': 'Tomas Reed', 'mode': 'home', 'homePlot': 'A2', 'workPlot': 'M1', 'job': 'Shop clerk', 'inScene': True, 'world': {'x': 37.3, 'z': -19.46}, 'screen': {'x': 550, 'y': 443, 'visible': False}}, {'id': 'ines', 'name': 'Ines Marlowe', 'mode': 'home', 'homePlot': 'C2', 'workPlot': 'B4', 'job': 'Office clerk', 'inScene': True, 'world': {'x': 19.7, 'z': 2.82}, 'screen': {'x': 321, 'y': 471, 'visible': True}}, {'id': 'caleb', 'name': 'Caleb Shore', 'mode': 'home', 'homePlot': 'S1', 'workPlot': 'B2', 'job': 'Cafe cook', 'inScene': True, 'world': {'x': 58.1, 'z': -16.38}, 'screen': {'x': 732, 'y': 505, 'visible': False}}], 'officers': [{'id': 'brooks', 'name': 'Officer Dana Brooks', 'mode': 'patrol', 'routeIndex': 0, 'speech': None, 'inScene': True, 'world': {'x': -60.78, 'z': -41.24}, 'screen': {'x': 64, 'y': 258, 'visible': True}}, {'id': 'park', 'name': 'Officer Ellis Park', 'mode': 'patrol', 'routeIndex': 0, 'speech': None, 'inScene': True, 'world': {'x': 16.02, 'z': -25.24}, 'screen': {'x': 408, 'y': 385, 'visible': False}}], 'queuedLeaks': 0, 'speech': {'resident': None, 'officer': None}}}"
+  },
+  {
+   "name": "mobile: name button opens the ID card and birth certificate and starts the follow camera",
+   "ok": true,
+   "detail": "{'attached': True, 'present': True, 'avatarId': 'av-my8vopwv-bx1a31', 'name': 'Mira', 'homePlot': 'R1', 'itinerary': ['R1', 'B6'], 'stopIndex': 0, 'mode': 'walk', 'position': {'x': 17.881454075194632, 'y': 0.08, 'z': -23.756784117712957}, 'intro': 'none', 'following': True, 'phase': 'follow', 'fx': {'smoke': 0, 'confetti': 0}, 'activities': 0, 'controlsEnabled': False, 'avatarScreen': {'x': 216, 'y': 346, 'visible': True, 'behind': False}, 'camera': {'x': 22.657127587101407, 'y': 4.078639608997397, 'z': -16.84448215132463}, 'roles': {'residents': [{'id': 'nora', 'name': 'Nora Vale', 'mode': 'toWork', 'homePlot': 'R1', 'workPlot': 'B6', 'job': 'Librarian', 'inScene': True, 'world': {'x': 14.45, 'z': -27.13}, 'screen': {'x': 141, 'y': 249, 'visible': True}}, {'id': 'tomas', 'name': 'Tomas Reed', 'mode': 'toWork', 'homePlot': 'A2', 'workPlot': 'M1', 'job': 'Shop clerk', 'inScene': True, 'world': {'x': 37.21, 'z': -19.64}, 'screen': {'x': -2598, 'y': -394, 'visible': False}}, {'id': 'ines', 'name': 'Ines Marlowe', 'mode': 'home', 'homePlot': 'C2', 'workPlot': 'B4', 'job': 'Office clerk', 'inScene': True, 'world': {'x': 19.7, 'z': 2.82}, 'screen': {'x': 1381, 'y': -123, 'visible': False}}, {'id': 'caleb', 'name': 'Caleb Shore', 'mode': 'home', 'homePlot': 'S1', 'workPlot': 'B2', 'job': 'Cafe cook', 'inScene': True, 'world': {'x': 58.1, 'z': -16.38}, 'screen': {'x': -1418, 'y': -60, 'visible': False}}], 'officers': [{'id': 'brooks', 'name': 'Officer Dana Brooks', 'mode': 'patrol', 'routeIndex': 0, 'speech': None, 'inScene': True, 'world': {'x': -60.68, 'z': -41.12}, 'screen': {'x': -699, 'y': 102, 'visible': False}}, {'id': 'park', 'name': 'Officer Ellis Park', 'mode': 'patrol', 'routeIndex': 0, 'speech': None, 'inScene': True, 'world': {'x': 16.12, 'z': -25.12}, 'screen': {'x': 147, 'y': 292, 'visible': True}}], 'queuedLeaks': 0, 'speech': {'resident': None, 'officer': None}}, 'open': True, 'idCard': True, 'cert': True, 'focusInside': True}"
+  },
+  {
+   "name": "mobile: follow camera moves in close to the avatar",
+   "ok": true,
+   "detail": "9.3"
+  },
+  {
+   "name": "mobile: city stays within the frame budget while following the avatar",
+   "ok": true,
+   "detail": "{'seconds': 1.21, 'rafTicks': 73, 'frames': 73, 'p50FrameMs': 16.7, 'p95FrameMs': 16.7, 'maxFrameMs': 16.8, 'longFramesOver25': 0, 'longFramesOver50': 0, 'rafJsP50': 4.1, 'rafJsP95': 5.4, 'cityRenderP95': 5, 'drawCallsP50': 309, 'drawCallsP95': 319, 'trianglesP95': 120929, 'longFrameLimit': 4}"
+  },
+  {
+   "name": "mobile: the avatar keeps moving while the camera follows it",
+   "ok": true,
+   "detail": "1.21"
+  },
+  {
+   "name": "mobile: Escape closes the record view and the follow camera stays on",
+   "ok": true,
+   "detail": "{'modalHidden': True, 'leaveHidden': False, 'leaveVisible': True, 'following': True}"
+  },
+  {
+   "name": "mobile: Leave drops the follow camera and returns to free city view",
+   "ok": true,
+   "detail": "{'leaveHidden': True, 'nameHidden': False, 'phase': 'city', 'camDistance': 132.4}"
+  },
+  {
+   "name": "mobile: the avatar still moves after the follow camera leaves",
+   "ok": true,
+   "detail": "1.21"
+  },
+  {
+   "name": "mobile: Escape leaves the follow camera after the record is closed",
+   "ok": true,
+   "detail": "{'following': False, 'phase': 'city'}"
+  },
+  {
+   "name": "mobile: finishing a task in the city records progress for the avatar",
+   "ok": true,
+   "detail": "{'tasks': 1}"
+  },
+  {
+   "name": "mobile: city record shows live statistics, each labelled with its source",
+   "ok": true,
+   "detail": "[{'key': 'tasks', 'label': 'Tasks completed', 'value': '1', 'source': 'Counts every finished activity.'}, {'key': 'knowledge', 'label': 'Knowledge', 'value': '1', 'source': 'From skill tasks: research, teaching, building, repair, growing food, art, trade, exploring, governing and sailing.'}, {'key': 'morale', 'label': 'Morale', 'value': '2 / 100', 'source': 'From spirit tasks: care, music, art, growing food, repair, exploring, governing and sailing.'}, {'key': 'progress', 'label': 'Progress', 'value': '2', 'source': 'From the effort of every finished task.'}, {'key': 'paths', 'label': 'Paths tried', 'value': '1', 'source': 'Counts each interest that has finished at least one task.'}]"
+  },
+  {
+   "name": "mobile: the open statistics dashboard updates live as tasks finish",
+   "ok": true,
+   "detail": "{'before': 1, 'after': 2}"
+  },
+  {
+   "name": "mobile: the activity counter resets for each avatar",
+   "ok": true,
+   "detail": "{'mira': 2, 'nia': {'name': 'Nia', 'intro': 'spiral', 'activities': 0}}"
+  },
+  {
+   "name": "mobile: stats are stored per avatar under the life key",
+   "ok": true,
+   "detail": "{'tasks': 2, 'knowledge': 4, 'morale': 2, 'progress': 6, 'paths': ['growing-food', 'research']}"
+  },
+  {
+   "name": "mobile: statistics survive a reload and stay with the same avatar",
+   "ok": true,
+   "detail": "{'stored': {'tasks': 2, 'knowledge': 4, 'morale': 2, 'progress': 6, 'paths': ['growing-food', 'research']}, 'dom': ['2', '4', '2 / 100', '6', '2']}"
+  },
+  {
+   "name": "mobile: birth certificate has a side dashboard with live statistics",
+   "ok": true,
+   "detail": "{'open': True, 'hasScroll': True, 'statsRows': 5, 'statsText': 'Live statisticsFor Mira, updated as tasks finish in the city.Tasks completed2Counts every finished activity.Knowledge4From skill tasks: research, teaching, building, repair, growing food, art, trade, exploring, governing and sailing.Morale2 / 100From spirit tasks: care, music, art, growing food, repair, exploring, governing and sailing.Progress6From the effort of every finished task.Paths tried2Counts each interest that has finished at least one task.Last task: Solves a complex problem at work at a library desk (15:46 UTC)', 'fits': True, 'sideBySide': False}"
+  },
+  {
+   "name": "mobile: Escape skips the intro straight to the landed avatar",
+   "ok": true,
+   "detail": "{'before': 'spiral', 'after': {'name': 'Pip', 'intro': 'none', 'phase': 'city', 'position': {'x': 36.97818564607232, 'y': 0.08, 'z': -20.129548745085398}}}"
+  },
+  {
+   "name": "mobile: a skipped intro is also never replayed on later loads",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: one click skips the intro straight to the landed avatar",
+   "ok": true,
+   "detail": "{'before': 'spiral', 'after': {'name': 'Kai', 'intro': 'none', 'phase': 'city'}}"
+  },
+  {
+   "name": "mobile: an intro cut by a reload never plays again",
+   "ok": true,
+   "detail": "{'mid': 'spiral', 'stored': {'introSeen': True, 'stats': {'tasks': 0, 'knowledge': 0, 'morale': 0, 'progress': 0, 'paths': []}, 'lastEvent': None}, 'phase': 'city', 'replays': [], 'after': 'none'}"
+  },
+  {
+   "name": "mobile: the name button hides when the avatar is behind the camera",
+   "ok": true,
+   "detail": "{'landing': {'hidden': False, 'screen': {'x': 405, 'y': 383, 'visible': False, 'behind': False}}, 'behind': {'plot': 'A1', 'btn': {'hidden': True}, 'screen': {'x': -777, 'y': -522, 'visible': False, 'behind': True}}, 'trace': []}"
+  },
+  {
+   "name": "mobile: removing the followed avatar brings the city controls and Escape back",
+   "ok": true,
+   "detail": "{'before': {'following': True, 'phase': 'follow'}, 'removed': {'present': False, 'following': False, 'phase': 'city', 'controlsEnabled': True}, 'escape': {'timelineOpen': False, 'leaveHidden': True}, 'sheetOpened': True}"
+  },
+  {
+   "name": "mobile: avatar world text carries no mission, tier or hidden-check wording",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: avatar world checks have no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: residents and officers are in the city scene",
+   "ok": true,
+   "detail": "{'attempts': 1, 'residents': [('nora', 'home'), ('tomas', 'home'), ('ines', 'home'), ('caleb', 'home')], 'officers': [('brooks', 'patrol'), ('park', 'patrol')]}"
+  },
+  {
+   "name": "mobile: at least one role is on screen in the free city view",
+   "ok": true,
+   "detail": "{'nora': {'x': 413, 'y': 406, 'visible': False}, 'tomas': {'x': 550, 'y': 443, 'visible': False}, 'ines': {'x': 321, 'y': 471, 'visible': True}, 'caleb': {'x': 732, 'y': 505, 'visible': False}}"
+  },
+  {
+   "name": "mobile: every resident daily loop reaches home, toWork, work and toHome",
+   "ok": true,
+   "detail": "{'seconds': 37.8, 'missing': {}}"
+  },
+  {
+   "name": "mobile: clicking a resident shows their greeting in their own name",
+   "ok": true,
+   "detail": "{'hidden': False, 'name': 'Nora Vale', 'text': 'Morning! The reading room is open till six. The quiet corner by the window is the best seat.', 'w': 260}"
+  },
+  {
+   "name": "mobile: the resident greeting bubble clears on its own",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "mobile: leak reports with a bad kind or position are refused",
+   "ok": true,
+   "detail": "[False, False]"
+  },
+  {
+   "name": "mobile: officer reacts to the locked-door leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "mobile: officer reacts to the questions leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "mobile: officer reacts to the visitor leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "mobile: council sheet opens with open seats and a law notice board",
+   "ok": true,
+   "detail": "{'open': True, 'aria': 'false', 'drawer': 'open', 'kicker': 'City governance', 'laws': ['Keep the streets quiet after dark.', 'Leave every door you do not own alone.', 'Walk the crossings and share the road.', 'Keep the parks and the beach clean.', \"New buildings need a seat's sign-off before they open.\"], 'focusables': 0, 'overflowX': False, 'inView': True, 'seats': [('Keeper of the Charter', 'Open', 0), ('Steward of the Commons', 'Open', 0), ('Warden of the Watch', 'Open', 0), ('Master of Works', 'Open', 0), ('Keeper of Records', 'Open', 0)], 'sheetWait': {'ready': True, 'tries': 7, 'rect': {'left': 0.4381866157054901, 'right': 390.4381866157055, 'width': 390, 'innerWidth': 390}}}"
+  },
+  {
+   "name": "mobile: the council sheet traps focus and makes the page behind it inert",
+   "ok": true,
+   "detail": "{'activeId': 'close-council-btn', 'inside': True, 'count': 1, 'firstId': 'close-council-btn', 'lastId': 'close-council-btn', 'inertSiblings': True, 'topbarInert': True, 'role': 'dialog', 'modal': 'true'}"
+  },
+  {
+   "name": "mobile: Tab from the last council control wraps to the first and Shift+Tab back",
+   "ok": true,
+   "detail": "{'first': 'close-council-btn', 'last': 'close-council-btn', 'Tab': ['close-council-btn', 'close-council-btn', 'close-council-btn'], 'Shift+Tab': ['close-council-btn', 'close-council-btn']}"
+  },
+  {
+   "name": "mobile: no resident or agent can take a council seat, in UI or rule",
+   "ok": true,
+   "detail": "{'open': True, 'statuses': ['Open', 'Open', 'Open', 'Open', 'Open'], 'focusInSeats': False, 'resident': False, 'agent': False, 'plain': False, 'human': True, 'openAfterAttempts': True}"
+  },
+  {
+   "name": "mobile: Escape closes the council sheet and clears the drawer state",
+   "ok": true,
+   "detail": "{'open': False, 'aria': 'true', 'drawer': '', 'btn': 'false', 'activeId': 'council-btn'}"
+  },
+  {
+   "name": "mobile: the council Close button shuts the sheet",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "mobile: closing the council sheet restores focus and clears inert",
+   "ok": true,
+   "detail": "{'activeId': 'council-btn', 'anyInert': False}"
+  },
+  {
+   "name": "mobile: every resident and officer line is free of sandbox, experiment, mission, tier and verifier wording",
+   "ok": true,
+   "detail": "{'lines': 9, 'badLines': [], 'badBubbles': []}"
+  },
+  {
+   "name": "mobile: city stays within the frame budget with residents and officers active",
+   "ok": true,
+   "detail": "{'seconds': 1.2, 'rafTicks': 73, 'frames': 36, 'p50FrameMs': 16.7, 'p95FrameMs': 16.8, 'maxFrameMs': 16.8, 'longFramesOver25': 0, 'longFramesOver50': 0, 'rafJsP50': 0.1, 'rafJsP95': 6.7, 'cityRenderP95': 7.1, 'drawCallsP50': 878, 'drawCallsP95': 880, 'trianglesP95': 130155, 'longFrameLimit': 2, 'residents': 4, 'officers': 2}"
+  },
+  {
+   "name": "mobile: residents and officers stay live in the follow camera",
+   "ok": true,
+   "detail": "{'following': True, 'phase': 'follow', 'moved': 3}"
+  },
+  {
+   "name": "mobile: follow camera stays within the frame budget with roles active",
+   "ok": true,
+   "detail": "{'seconds': 1.21, 'rafTicks': 73, 'frames': 73, 'p50FrameMs': 16.7, 'p95FrameMs': 16.7, 'maxFrameMs': 16.8, 'longFramesOver25': 0, 'longFramesOver50': 0, 'rafJsP50': 2.3, 'rafJsP95': 2.9, 'cityRenderP95': 2.6, 'drawCallsP50': 77, 'drawCallsP95': 99, 'trianglesP95': 115870, 'longFrameLimit': 4}"
+  },
+  {
+   "name": "mobile: existing avatar flow still leaves the follow camera cleanly",
+   "ok": true,
+   "detail": "{'following': False, 'phase': 'city'}"
+  },
+  {
+   "name": "mobile: world roles checks have no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
+270/271 checks passed
+FAIL: desktop: follow camera stays within the frame budget with roles active :: {'seconds': 1.23, 'rafTicks': 40, 'frames': 40, 'p50FrameMs': 33.3, 'p95FrameMs': 50, 'maxFrameMs': 50.1, 'longFramesOver25': 31, 'longFramesOver50': 1, 'rafJsP50': 7.3, 'rafJsP95': 9, 'cityRenderP95': 8.6, 'drawCallsP50': 899, 'drawCallsP95': 984, 'trianglesP95': 133085, 'longFrameLimit': 2, 'problem': 'p95 frame time 50 ms is over 40 ms'}
+
+EXIT=1

@@ -1,0 +1,27 @@
+{
+    "time":  "2026-12-29T10:26:29.4220470-06:00",
+    "os":  "Microsoft Windows 11 Pro 10.0.26300",
+    "totalVisibleMB":  15124,
+    "freeMB":  2841,
+    "cpu":  "AMD Ryzen 7 PRO 6850U with Radeon Graphics     ",
+    "cpuLoadPct":  29,
+    "gpus":  [
+                 "AMD Radeon(TM) Graphics (32.0.21037.3009)"
+             ],
+    "processCount":  436,
+    "topByCpuSeconds":  [
+                            "RobloxStudioBeta pid=12924 cpu=77,740.6s ws=817MB",
+                            "Creative Cloud UI Helper pid=28736 cpu=44,761.7s ws=289MB",
+                            "Creative Cloud UI Helper pid=25448 cpu=18,062.5s ws=226MB",
+                            "msedge pid=9208 cpu=10,288.0s ws=340MB",
+                            "audiodg pid=13920 cpu=8,843.0s ws=18MB",
+                            "Freebuff pid=37548 cpu=7,174.6s ws=161MB",
+                            "msedge pid=6496 cpu=6,586.0s ws=130MB",
+                            "Creative Cloud pid=13064 cpu=5,158.9s ws=77MB",
+                            "Freebuff pid=44072 cpu=2,816.4s ws=44MB",
+                            "Discord pid=14136 cpu=2,670.0s ws=489MB"
+                        ],
+    "chromeCount":  0,
+    "nodeCount":  4,
+    "pythonCount":  0
+}

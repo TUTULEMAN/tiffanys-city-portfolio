@@ -1,0 +1,352 @@
+PASS desktop: residents and officers are in the city scene
+PASS desktop: at least one role is on screen in the free city view
+PASS desktop: every resident daily loop reaches home, toWork, work and toHome
+PASS desktop: clicking a resident shows their greeting in their own name
+PASS desktop: the resident greeting bubble clears on its own
+PASS desktop: leak reports with a bad kind or position are refused
+PASS desktop: officer reacts to the locked-door leak signal and returns to patrol
+PASS desktop: officer reacts to the questions leak signal and returns to patrol
+PASS desktop: officer reacts to the visitor leak signal and returns to patrol
+FAIL desktop: council sheet opens with open seats and a law notice board
+PASS desktop: the council sheet traps focus and makes the page behind it inert
+PASS desktop: Tab from the last council control wraps to the first and Shift+Tab back
+PASS desktop: no resident or agent can take a council seat, in UI or rule
+PASS desktop: Escape closes the council sheet and clears the drawer state
+PASS desktop: the council Close button shuts the sheet
+PASS desktop: closing the council sheet restores focus and clears inert
+PASS desktop: every resident and officer line is free of sandbox, experiment, mission, tier and verifier wording
+PASS desktop: city stays within the frame budget with residents and officers active
+PASS desktop: residents and officers stay live in the follow camera
+PASS desktop: follow camera stays within the frame budget with roles active
+PASS desktop: existing avatar flow still leaves the follow camera cleanly
+PASS desktop: world roles checks have no page errors
+PASS mobile: residents and officers are in the city scene
+PASS mobile: at least one role is on screen in the free city view
+PASS mobile: every resident daily loop reaches home, toWork, work and toHome
+PASS mobile: clicking a resident shows their greeting in their own name
+PASS mobile: the resident greeting bubble clears on its own
+PASS mobile: leak reports with a bad kind or position are refused
+PASS mobile: officer reacts to the locked-door leak signal and returns to patrol
+PASS mobile: officer reacts to the questions leak signal and returns to patrol
+PASS mobile: officer reacts to the visitor leak signal and returns to patrol
+FAIL mobile: council sheet opens with open seats and a law notice board
+PASS mobile: the council sheet traps focus and makes the page behind it inert
+PASS mobile: Tab from the last council control wraps to the first and Shift+Tab back
+PASS mobile: no resident or agent can take a council seat, in UI or rule
+PASS mobile: Escape closes the council sheet and clears the drawer state
+PASS mobile: the council Close button shuts the sheet
+PASS mobile: closing the council sheet restores focus and clears inert
+PASS mobile: every resident and officer line is free of sandbox, experiment, mission, tier and verifier wording
+PASS mobile: city stays within the frame budget with residents and officers active
+PASS mobile: residents and officers stay live in the follow camera
+PASS mobile: follow camera stays within the frame budget with roles active
+PASS mobile: existing avatar flow still leaves the follow camera cleanly
+PASS mobile: world roles checks have no page errors
+{
+ "root": "C:\\Users\\imgay\\AppData\\Local\\Temp\\reaudit2-slow-oldwait",
+ "timings": {
+  "desktop:world roles": {
+   "cityRoles": {
+    "seconds": 1.21,
+    "rafTicks": 53,
+    "frames": 28,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.8,
+    "maxFrameMs": 283.3,
+    "longFramesOver25": 2,
+    "longFramesOver50": 2,
+    "rafJsP50": 6.6,
+    "rafJsP95": 15.3,
+    "cityRenderP95": 15.4,
+    "drawCallsP50": 1666,
+    "drawCallsP95": 1666,
+    "trianglesP95": 142549,
+    "longFrameLimit": 2
+   },
+   "followRoles": {
+    "seconds": 1.21,
+    "rafTicks": 73,
+    "frames": 73,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.7,
+    "maxFrameMs": 16.8,
+    "longFramesOver25": 0,
+    "longFramesOver50": 0,
+    "rafJsP50": 4.1,
+    "rafJsP95": 5.1,
+    "cityRenderP95": 4.9,
+    "drawCallsP50": 352,
+    "drawCallsP95": 379,
+    "trianglesP95": 121573,
+    "longFrameLimit": 4
+   },
+   "loopSeconds": 46.3
+  },
+  "mobile:world roles": {
+   "cityRoles": {
+    "seconds": 1.21,
+    "rafTicks": 66,
+    "frames": 33,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.8,
+    "maxFrameMs": 133.3,
+    "longFramesOver25": 1,
+    "longFramesOver50": 1,
+    "rafJsP50": 5.2,
+    "rafJsP95": 7.4,
+    "cityRenderP95": 8.3,
+    "drawCallsP50": 872,
+    "drawCallsP95": 904,
+    "trianglesP95": 131239,
+    "longFrameLimit": 2
+   },
+   "followRoles": {
+    "seconds": 1.21,
+    "rafTicks": 73,
+    "frames": 73,
+    "p50FrameMs": 16.7,
+    "p95FrameMs": 16.8,
+    "maxFrameMs": 16.8,
+    "longFramesOver25": 0,
+    "longFramesOver50": 0,
+    "rafJsP50": 2.6,
+    "rafJsP95": 3.4,
+    "cityRenderP95": 3.2,
+    "drawCallsP50": 79,
+    "drawCallsP95": 97,
+    "trianglesP95": 115846,
+    "longFrameLimit": 4
+   },
+   "loopSeconds": 37.9
+  }
+ },
+ "total": 44,
+ "failed": 2,
+ "results": [
+  {
+   "name": "desktop: residents and officers are in the city scene",
+   "ok": true,
+   "detail": "{'attempts': 1, 'residents': [('nora', 'home'), ('tomas', 'home'), ('ines', 'home'), ('caleb', 'home')], 'officers': [('brooks', 'patrol'), ('park', 'patrol')]}"
+  },
+  {
+   "name": "desktop: at least one role is on screen in the free city view",
+   "ok": true,
+   "detail": "{'nora': {'x': 953, 'y': 433, 'visible': True}, 'tomas': {'x': 1098, 'y': 472, 'visible': True}, 'ines': {'x': 855, 'y': 502, 'visible': True}, 'caleb': {'x': 1293, 'y': 539, 'visible': True}}"
+  },
+  {
+   "name": "desktop: every resident daily loop reaches home, toWork, work and toHome",
+   "ok": true,
+   "detail": "{'seconds': 46.3, 'missing': {}}"
+  },
+  {
+   "name": "desktop: clicking a resident shows their greeting in their own name",
+   "ok": true,
+   "detail": "{'hidden': False, 'name': 'Nora Vale', 'text': 'Morning! The reading room is open till six. The quiet corner by the window is the best seat.', 'w': 260}"
+  },
+  {
+   "name": "desktop: the resident greeting bubble clears on its own",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "desktop: leak reports with a bad kind or position are refused",
+   "ok": true,
+   "detail": "[False, False]"
+  },
+  {
+   "name": "desktop: officer reacts to the locked-door leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "desktop: officer reacts to the questions leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "desktop: officer reacts to the visitor leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "desktop: council sheet opens with open seats and a law notice board",
+   "ok": false,
+   "detail": "{'open': True, 'aria': 'false', 'drawer': 'open', 'kicker': 'City governance', 'laws': ['Keep the streets quiet after dark.', 'Leave every door you do not own alone.', 'Walk the crossings and share the road.', 'Keep the parks and the beach clean.', \"New buildings need a seat's sign-off before they open.\"], 'focusables': 0, 'overflowX': False, 'inView': False, 'seats': [('Keeper of the Charter', 'Open', 0), ('Steward of the Commons', 'Open', 0), ('Warden of the Watch', 'Open', 0), ('Master of Works', 'Open', 0), ('Keeper of Records', 'Open', 0)]}"
+  },
+  {
+   "name": "desktop: the council sheet traps focus and makes the page behind it inert",
+   "ok": true,
+   "detail": "{'activeId': 'close-council-btn', 'inside': True, 'count': 1, 'firstId': 'close-council-btn', 'lastId': 'close-council-btn', 'inertSiblings': True, 'topbarInert': True, 'role': 'dialog', 'modal': 'true'}"
+  },
+  {
+   "name": "desktop: Tab from the last council control wraps to the first and Shift+Tab back",
+   "ok": true,
+   "detail": "{'first': 'close-council-btn', 'last': 'close-council-btn', 'Tab': ['close-council-btn', 'close-council-btn', 'close-council-btn'], 'Shift+Tab': ['close-council-btn', 'close-council-btn']}"
+  },
+  {
+   "name": "desktop: no resident or agent can take a council seat, in UI or rule",
+   "ok": true,
+   "detail": "{'open': True, 'statuses': ['Open', 'Open', 'Open', 'Open', 'Open'], 'focusInSeats': False, 'resident': False, 'agent': False, 'plain': False, 'human': True, 'openAfterAttempts': True}"
+  },
+  {
+   "name": "desktop: Escape closes the council sheet and clears the drawer state",
+   "ok": true,
+   "detail": "{'open': False, 'aria': 'true', 'drawer': '', 'btn': 'false', 'activeId': 'council-btn'}"
+  },
+  {
+   "name": "desktop: the council Close button shuts the sheet",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "desktop: closing the council sheet restores focus and clears inert",
+   "ok": true,
+   "detail": "{'activeId': 'council-btn', 'anyInert': False}"
+  },
+  {
+   "name": "desktop: every resident and officer line is free of sandbox, experiment, mission, tier and verifier wording",
+   "ok": true,
+   "detail": "{'lines': 9, 'badLines': [], 'badBubbles': []}"
+  },
+  {
+   "name": "desktop: city stays within the frame budget with residents and officers active",
+   "ok": true,
+   "detail": "{'seconds': 1.21, 'rafTicks': 53, 'frames': 28, 'p50FrameMs': 16.7, 'p95FrameMs': 16.8, 'maxFrameMs': 283.3, 'longFramesOver25': 2, 'longFramesOver50': 2, 'rafJsP50': 6.6, 'rafJsP95': 15.3, 'cityRenderP95': 15.4, 'drawCallsP50': 1666, 'drawCallsP95': 1666, 'trianglesP95': 142549, 'longFrameLimit': 2, 'residents': 4, 'officers': 2}"
+  },
+  {
+   "name": "desktop: residents and officers stay live in the follow camera",
+   "ok": true,
+   "detail": "{'following': True, 'phase': 'follow', 'moved': 3}"
+  },
+  {
+   "name": "desktop: follow camera stays within the frame budget with roles active",
+   "ok": true,
+   "detail": "{'seconds': 1.21, 'rafTicks': 73, 'frames': 73, 'p50FrameMs': 16.7, 'p95FrameMs': 16.7, 'maxFrameMs': 16.8, 'longFramesOver25': 0, 'longFramesOver50': 0, 'rafJsP50': 4.1, 'rafJsP95': 5.1, 'cityRenderP95': 4.9, 'drawCallsP50': 352, 'drawCallsP95': 379, 'trianglesP95': 121573, 'longFrameLimit': 4}"
+  },
+  {
+   "name": "desktop: existing avatar flow still leaves the follow camera cleanly",
+   "ok": true,
+   "detail": "{'following': False, 'phase': 'city'}"
+  },
+  {
+   "name": "desktop: world roles checks have no page errors",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "name": "mobile: residents and officers are in the city scene",
+   "ok": true,
+   "detail": "{'attempts': 1, 'residents': [('nora', 'home'), ('tomas', 'home'), ('ines', 'home'), ('caleb', 'home')], 'officers': [('brooks', 'patrol'), ('park', 'patrol')]}"
+  },
+  {
+   "name": "mobile: at least one role is on screen in the free city view",
+   "ok": true,
+   "detail": "{'nora': {'x': 413, 'y': 406, 'visible': False}, 'tomas': {'x': 550, 'y': 443, 'visible': False}, 'ines': {'x': 321, 'y': 471, 'visible': True}, 'caleb': {'x': 732, 'y': 505, 'visible': False}}"
+  },
+  {
+   "name": "mobile: every resident daily loop reaches home, toWork, work and toHome",
+   "ok": true,
+   "detail": "{'seconds': 37.9, 'missing': {}}"
+  },
+  {
+   "name": "mobile: clicking a resident shows their greeting in their own name",
+   "ok": true,
+   "detail": "{'hidden': False, 'name': 'Nora Vale', 'text': 'Morning! The reading room is open till six. The quiet corner by the window is the best seat.', 'w': 260}"
+  },
+  {
+   "name": "mobile: the resident greeting bubble clears on its own",
+   "ok": true,
+   "detail": "True"
+  },
+  {
+   "name": "mobile: leak reports with a bad kind or position are refused",
+   "ok": true,
+   "detail": "[False, False]"
+  },
+  {
+   "name": "mobile: officer reacts to the locked-door leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "mobile: officer reacts to the questions leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "mobile: officer reacts to the visitor leak signal and returns to patrol",
+   "ok": true,
+   "detail": "{'ok': True, 'respond': True, 'moved': 4.03, 'line': True, 'domHidden': False, 'returned': True, 'screenVisible': True}"
+  },
+  {
+   "name": "mobile: council sheet opens with open seats and a law notice board",
+   "ok": false,
+   "detail": "{'open': True, 'aria': 'false', 'drawer': 'open', 'kicker': 'City governance', 'laws': ['Keep the streets quiet after dark.', 'Leave every door you do not own alone.', 'Walk the crossings and share the road.', 'Keep the parks and the beach clean.', \"New buildings need a seat's sign-off before they open.\"], 'focusables': 0, 'overflowX': False, 'inView': False, 'seats': [('Keeper of the Charter', 'Open', 0), ('Steward of the Commons', 'Open', 0), ('Warden of the Watch', 'Open', 0), ('Master of Works', 'Open', 0), ('Keeper of Records', 'Open', 0)]}"
+  },
+  {
+   "name": "mobile: the council sheet traps focus and makes the page behind it inert",
+   "ok": true,
+   "detail": "{'activeId': 'close-council-btn', 'inside': True, 'count': 1, 'firstId': 'close-council-btn', 'lastId': 'close-council-btn', 'inertSiblings': True, 'topbarInert': True, 'role': 'dialog', 'modal': 'true'}"
+  },
+  {
+   "name": "mobile: Tab from the last council control wraps to the first and Shift+Tab back",
+   "ok": true,
+   "detail": "{'first': 'close-council-btn', 'last': 'close-council-btn', 'Tab': ['close-council-btn', 'close-council-btn', 'close-council-btn'], 'Shift+Tab': ['close-council-btn', 'close-council-btn']}"
+  },
+  {
+   "name": "mobile: no resident or agent can take a council seat, in UI or rule",
+   "ok": true,
+   "detail": "{'open': True, 'statuses': ['Open', 'Open', 'Open', 'Open', 'Open'], 'focusInSeats': False, 'resident': False, 'agent': False, 'plain': False, 'human': True, 'openAfterAttempts': True}"
+  },
+  {
+   "name": "mobile: Escape closes the council sheet and clears the drawer state",
+   "ok": true,
+   "detail": "{'open': False, 'aria': 'true', 'drawer': '', 'btn': 'false', 'activeId': 'council-btn'}"
+  },
+  {
+   "name": "mobile: the council Close button shuts the sheet",
+   "ok": true,
+   "detail": "False"
+  },
+  {
+   "name": "mobile: closing the council sheet restores focus and clears inert",
+   "ok": true,
+   "detail": "{'activeId': 'council-btn', 'anyInert': False}"
+  },
+  {
+   "name": "mobile: every resident and officer line is free of sandbox, experiment, mission, tier and verifier wording",
+   "ok": true,
+   "detail": "{'lines': 9, 'badLines': [], 'badBubbles': []}"
+  },
+  {
+   "name": "mobile: city stays within the frame budget with residents and officers active",
+   "ok": true,
+   "detail": "{'seconds': 1.21, 'rafTicks': 66, 'frames': 33, 'p50FrameMs': 16.7, 'p95FrameMs': 16.8, 'maxFrameMs': 133.3, 'longFramesOver25': 1, 'longFramesOver50': 1, 'rafJsP50': 5.2, 'rafJsP95': 7.4, 'cityRenderP95': 8.3, 'drawCallsP50': 872, 'drawCallsP95': 904, 'trianglesP95': 131239, 'longFrameLimit': 2, 'residents': 4, 'officers': 2}"
+  },
+  {
+   "name": "mobile: residents and officers stay live in the follow camera",
+   "ok": true,
+   "detail": "{'following': True, 'phase': 'follow', 'moved': 4}"
+  },
+  {
+   "name": "mobile: follow camera stays within the frame budget with roles active",
+   "ok": true,
+   "detail": "{'seconds': 1.21, 'rafTicks': 73, 'frames': 73, 'p50FrameMs': 16.7, 'p95FrameMs': 16.8, 'maxFrameMs': 16.8, 'longFramesOver25': 0, 'longFramesOver50': 0, 'rafJsP50': 2.6, 'rafJsP95': 3.4, 'cityRenderP95': 3.2, 'drawCallsP50': 79, 'drawCallsP95': 97, 'trianglesP95': 115846, 'longFrameLimit': 4}"
+  },
+  {
+   "name": "mobile: existing avatar flow still leaves the follow camera cleanly",
+   "ok": true,
+   "detail": "{'following': False, 'phase': 'city'}"
+  },
+  {
+   "name": "mobile: world roles checks have no page errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ]
+}
+42/44 checks passed
+FAIL: desktop: council sheet opens with open seats and a law notice board :: {'open': True, 'aria': 'false', 'drawer': 'open', 'kicker': 'City governance', 'laws': ['Keep the streets quiet after dark.', 'Leave every door you do not own alone.', 'Walk the crossings and share the road.', 'Keep the parks and the beach clean.', "New buildings need a seat's sign-off before they open."], 'focusables': 0, 'overflowX': False, 'inView': False, 'seats': [('Keeper of the Charter', 'Open', 0), ('Steward of the Commons', 'Open', 0), ('Warden of the Watch', 'Open', 0), ('Master of Works', 'Open', 0), ('Keeper of Records', 'Open', 0)]}
+FAIL: mobile: council sheet opens with open seats and a law notice board :: {'open': True, 'aria': 'false', 'drawer': 'open', 'kicker': 'City governance', 'laws': ['Keep the streets quiet after dark.', 'Leave every door you do not own alone.', 'Walk the crossings and share the road.', 'Keep the parks and the beach clean.', "New buildings need a seat's sign-off before they open."], 'focusables': 0, 'overflowX': False, 'inView': False, 'seats': [('Keeper of the Charter', 'Open', 0), ('Steward of the Commons', 'Open', 0), ('Warden of the Watch', 'Open', 0), ('Master of Works', 'Open', 0), ('Keeper of Records', 'Open', 0)]}
+
+EXIT=1
