@@ -328,4 +328,32 @@ assert.ok(!/dom\.leaveBtn/.test(fnBody(cityLifeSource, "updateOverlays")), "the 
 assert.ok(/function setNameBtn\(/.test(cityLifeSource) && !/dom\.nameBtn\.style\.transform\s*=/.test(fnBody(cityLifeSource, "updateOverlays")),
   "the name button DOM is written only when it changes");
 
+// --- Second fix pass: council focus trap, overlay string cache, frame budget, roles startup retry ---
+assert.ok(/id="council-sheet"[^>]*role="dialog" aria-modal="true"/.test(html), "council sheet is marked as a modal dialog");
+assert.ok(rolesUiSource.includes("event.key !== \"Tab\"") && rolesUiSource.includes("councilSheet.contains(active)"),
+  "council sheet traps Tab inside the open sheet");
+assert.ok(rolesUiSource.includes("el.inert = true") && rolesUiSource.includes("councilInerted"),
+  "council sheet makes the page behind it inert while open");
+assert.ok(/councilOpener = active/.test(rolesUiSource) && /opener\.focus\(\{ preventScroll: true \}\)/.test(rolesUiSource),
+  "council sheet restores focus to the button that opened it");
+assert.ok(/function placeOverlay\(el, view, x, y\)[\s\S]*?if \(view\.x === rx && view\.y === ry\) return;/.test(cityLifeSource),
+  "overlay transforms are built only when the rounded place changes");
+const overlaysBody = fnBody(cityLifeSource, "updateOverlays");
+assert.ok(overlaysBody && !overlaysBody.includes("`") && !overlaysBody.includes("toFixed") && !overlaysBody.includes("translate3d"),
+  "updateOverlays builds no template strings per frame");
+assert.ok(/function setNameBtn\(hidden, text, x, y\)/.test(cityLifeSource)
+  && cityLifeSource.includes("placeOverlay(dom.nameBtn, nameBtnView, x, y)")
+  && cityLifeSource.includes("placeOverlay(el, speechView, x, y)"),
+  "both overlays go through the change-guarded overlay writer");
+const browserSource = read("tests/browser_check.py");
+assert.ok(browserSource.includes("def frame_budget(") && browserSource.includes("p95FrameMs")
+  && browserSource.includes("longFramesOver50") && browserSource.includes("rafJsP95")
+  && browserSource.includes("drawCallsP95") && !browserSource.includes("render_cost("),
+  "frame budget checks use p95 frame time, long frames, JS ms and draw calls");
+assert.ok(browserSource.includes("def wait_roles_ready(") && browserSource.includes("env_fingerprint(")
+  && browserSource.includes("roles did not build after"),
+  "roles startup retries and records page errors, roles state and environment");
+assert.ok(browserSource.includes("class QuietServer(http.server.ThreadingHTTPServer)"),
+  "the test server serves cold-load requests in parallel");
+
 console.log("all static checks pass");

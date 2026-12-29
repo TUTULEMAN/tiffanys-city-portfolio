@@ -59,6 +59,28 @@ function syncDrawer() {
   else delete viewport.dataset.drawer;
 }
 
+let councilOpener = null;
+let councilInerted = [];
+
+function clearCouncilInert() {
+  for (const el of councilInerted) el.inert = false;
+  councilInerted = [];
+}
+
+function setCouncilInert(layer) {
+  clearCouncilInert();
+  for (const el of layer.parentElement.children) {
+    if (el === layer || el.inert) continue;
+    el.inert = true;
+    councilInerted.push(el);
+  }
+}
+
+function councilFocusables() {
+  return Array.from(councilSheet.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'))
+    .filter((el) => !el.disabled && el.getClientRects().length > 0);
+}
+
 function openCouncil() {
   if (!councilSheet) return;
   if (timelineSheet && timelineSheet.classList.contains("is-open")) {
@@ -67,9 +89,13 @@ function openCouncil() {
   if (marketSheet && marketSheet.classList.contains("is-open")) {
     document.getElementById("close-market-btn")?.click();
   }
+  const active = document.activeElement;
+  councilOpener = active instanceof HTMLElement && active !== document.body ? active : councilBtn;
   councilSheet.classList.add("is-open");
   councilSheet.setAttribute("aria-hidden", "false");
   if (councilBtn) councilBtn.setAttribute("aria-expanded", "true");
+  setCouncilInert(councilSheet);
+  if (closeCouncilBtn) closeCouncilBtn.focus({ preventScroll: true });
   syncDrawer();
 }
 
@@ -78,7 +104,11 @@ function closeCouncil() {
   councilSheet.classList.remove("is-open");
   councilSheet.setAttribute("aria-hidden", "true");
   if (councilBtn) councilBtn.setAttribute("aria-expanded", "false");
+  clearCouncilInert();
   syncDrawer();
+  const opener = councilOpener;
+  councilOpener = null;
+  if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
 }
 
 function sendRoles() {
@@ -108,8 +138,27 @@ if (councilBtn) {
 }
 if (closeCouncilBtn) closeCouncilBtn.addEventListener("click", closeCouncil);
 window.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape" || !councilSheet || !councilSheet.classList.contains("is-open")) return;
-  if (document.querySelector(".onboarding-layer:not([hidden])")) return;
-  closeCouncil();
+  if (!councilSheet || !councilSheet.classList.contains("is-open")) return;
+  if (event.key === "Escape") {
+    if (document.querySelector(".onboarding-layer:not([hidden])")) return;
+    closeCouncil();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const items = councilFocusables();
+  if (!items.length) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  const active = document.activeElement;
+  if (!councilSheet.contains(active)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  } else if (event.shiftKey && active === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  }
 });
 if (!sendRoles()) window.addEventListener("load", sendRoles);

@@ -14,7 +14,6 @@ import json
 import math
 import os
 import re
-import socketserver
 import sys
 import threading
 import time
@@ -39,7 +38,7 @@ GL_COUNTERS = """
 (() => {
   const NO_WEBGL = __NO_WEBGL__;
   const state = { contexts: 0, canvasEls: [], previewRenders: 0, previewRenderMs: 0, previewMaxMs: 0, svgWrites: 0,
-    cityRenders: 0, cityRenderMs: 0, cityMaxMs: 0 };
+    cityRenders: 0, cityRenderMs: 0, cityMaxMs: 0, frameLog: new Map(), frameOrder: [] };
   state.avatarContexts = () => state.canvasEls.filter((c) => c.id === 'avatar-3d-canvas').length;
   window.__gl = state;
   const origGetContext = HTMLCanvasElement.prototype.getContext;
@@ -81,6 +80,13 @@ GL_COUNTERS = """
           state.cityRenders += 1;
           state.cityRenderMs += dt;
           if (dt > state.cityMaxMs) state.cityMaxMs = dt;
+          const frame = state.frameLog.get(window.__glTs);
+          if (frame) {
+            frame.renders += 1;
+            frame.renderMs += dt;
+            frame.calls = inst.info.render.calls;
+            frame.tris = inst.info.render.triangles;
+          }
         }
         return out;
       };
@@ -97,6 +103,21 @@ GL_COUNTERS = """
     get() { try { wrapRenderer(threeValue); } catch (err) {} return threeValue; },
     set(v) { threeValue = v; try { wrapRenderer(v); } catch (err) {} },
   });
+  // Per animation frame: JS time and what the city renderer drew in that frame.
+  const raf = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = function (cb) {
+    return raf((ts) => {
+      window.__glTs = ts;
+      let e = state.frameLog.get(ts);
+      if (!e) {
+        e = { ts, js: 0, renders: 0, renderMs: 0, calls: 0, tris: 0 };
+        state.frameLog.set(ts, e);
+        state.frameOrder.push(ts);
+      }
+      const t0 = performance.now();
+      try { cb(ts); } finally { e.js += performance.now() - t0; }
+    });
+  };
 })();
 """
 
@@ -106,9 +127,15 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class QuietServer(http.server.ThreadingHTTPServer):
+    # Cold loads fetch many files at once; serve them in parallel with a deep accept queue.
+    daemon_threads = True
+    request_queue_size = 128
+
+
 def serve(root):
     handler = functools.partial(QuietHandler, directory=str(root))
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    httpd = QuietServer(("127.0.0.1", 0), handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, f"http://127.0.0.1:{httpd.server_address[1]}/index.html"
 
@@ -1176,16 +1203,79 @@ def city_state(page):
     return page.evaluate("() => (window.CityLife && window.CityLife.getState) ? window.CityLife.getState() : null")
 
 
-def render_cost(page, ms=1000):
-    page.evaluate("window.__gl.cityMaxMs = 0")
-    start = page.evaluate("({n: window.__gl.cityRenders, ms: window.__gl.cityRenderMs, t: performance.now()})")
-    page.wait_for_timeout(ms)
-    end = page.evaluate("({n: window.__gl.cityRenders, ms: window.__gl.cityRenderMs, t: performance.now(), max: window.__gl.cityMaxMs})")
-    frames = end["n"] - start["n"]
-    elapsed = (end["t"] - start["t"]) / 1000
-    mean_ms = (end["ms"] - start["ms"]) / frames if frames else -1
-    return {"frames": frames, "seconds": round(elapsed, 2), "fps": round(frames / elapsed if elapsed else 0, 1),
-            "meanFrameMs": round(mean_ms, 3), "maxFrameMs": round(end["max"], 3)}
+def frame_budget(page, ms=1200):
+    # Collect real animation frames in the page: interval, long frames, JS ms per frame and draw calls.
+    page.evaluate("""() => { const g = window.__gl; g.frameLog = new Map(); g.frameOrder = []; }""")
+    cost = page.evaluate("""async (ms) => {
+      const g = window.__gl;
+      const raf = window.requestAnimationFrame.bind(window);
+      const t0 = performance.now();
+      await new Promise((resolve) => {
+        const tick = () => {
+          if (performance.now() - t0 < ms) raf(tick);
+          else resolve();
+        };
+        raf(tick);
+      });
+      const rows = g.frameOrder.map((ts) => g.frameLog.get(ts)).filter(Boolean).sort((a, b) => a.ts - b.ts);
+      const pct = (arr, p) => {
+        if (!arr.length) return null;
+        const s = [...arr].sort((a, b) => a - b);
+        return s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))];
+      };
+      const gaps = [];
+      for (let i = 1; i < rows.length; i++) gaps.push(rows[i].ts - rows[i - 1].ts);
+      const rendered = rows.filter((r) => r.renders > 0);
+      const js = rows.map((r) => r.js);
+      const calls = rendered.map((r) => r.calls);
+      const tris = rendered.map((r) => r.tris);
+      const r2 = (v) => (v === null || v === undefined ? null : Math.round(v * 100) / 100);
+      return {
+        seconds: Math.round((performance.now() - t0) / 10) / 100,
+        rafTicks: rows.length,
+        frames: rendered.length,
+        p50FrameMs: r2(pct(gaps, 50)), p95FrameMs: r2(pct(gaps, 95)),
+        maxFrameMs: gaps.length ? r2(Math.max(...gaps)) : null,
+        longFramesOver25: gaps.filter((v) => v > 25).length,
+        longFramesOver50: gaps.filter((v) => v > 50).length,
+        rafJsP50: r2(pct(js, 50)), rafJsP95: r2(pct(js, 95)),
+        cityRenderP95: r2(pct(rendered.map((e) => e.renderMs), 95)),
+        drawCallsP50: r2(pct(calls, 50)), drawCallsP95: r2(pct(calls, 95)),
+        trianglesP95: r2(pct(tris, 95)),
+      };
+    }""", ms)
+    cost["longFrameLimit"] = max(2, math.ceil(cost["frames"] * 0.05))
+    return cost
+
+
+def frame_budget_problem(cost, max_p95_ms, max_draw_calls):
+    if cost["frames"] < 20:
+        return f"fewer than 20 rendered frames ({cost['frames']})"
+    if not cost["p95FrameMs"] or cost["p95FrameMs"] > max_p95_ms:
+        return f"p95 frame time {cost['p95FrameMs']} ms is over {max_p95_ms} ms"
+    if cost["longFramesOver50"] > cost["longFrameLimit"]:
+        return f"{cost['longFramesOver50']} frames over 50 ms (limit {cost['longFrameLimit']})"
+    if not cost["rafJsP95"] or cost["rafJsP95"] > 20:
+        return f"p95 per-frame JS {cost['rafJsP95']} ms is over 20 ms"
+    if not cost["drawCallsP95"] or cost["drawCallsP95"] > max_draw_calls:
+        return f"p95 draw calls {cost['drawCallsP95']} is over {max_draw_calls}"
+    return ""
+
+
+def wait_follow_close(page, max_dist=11, timeout_s=8):
+    # Wait for the follow camera lerp to settle, with a deadline instead of a fixed sleep.
+    deadline = time.time() + timeout_s
+    state = None
+    dist = 99.0
+    while time.time() < deadline:
+        state = city_state(page)
+        if state and state.get("following") and state.get("camera") and state.get("position"):
+            cam, pos = state["camera"], state["position"]
+            dist = ((cam["x"] - pos["x"]) ** 2 + (cam["y"] - pos["y"]) ** 2 + (cam["z"] - pos["z"]) ** 2) ** 0.5
+            if dist < max_dist:
+                return state, dist
+        page.wait_for_timeout(80)
+    return state, dist
 
 
 def wait_stat(page, avatar_id, key, minimum, timeout_s=30):
@@ -1251,6 +1341,21 @@ def run_avatar_world_checks(browser, url, viewport, results, shots):
 
     # Link the harness: the avatar spawns at a residential house and the intro starts.
     create_linked_avatar(page, "Mira", ["Growing food", "Research"])
+    # Sample the intro camera on every animation frame in the page, not on a sleep timer.
+    page.evaluate("""() => {
+      const A = window.__sweep = { angles: [], ts: [], on: true };
+      const raf = window.requestAnimationFrame.bind(window);
+      const tick = (ts) => {
+        if (!A.on) return;
+        const s = window.CityLife && window.CityLife.getState ? window.CityLife.getState() : null;
+        if (s && s.present && s.intro === 'spiral' && s.camera && s.position) {
+          A.angles.push(Math.atan2(s.camera.z - s.position.z, s.camera.x - s.position.x));
+          A.ts.push(ts);
+        }
+        raf(tick);
+      };
+      raf(tick);
+    }""")
     page.wait_for_timeout(150)
     start = city_state(page)
     homes = ["R1", "A2", "C2", "S1", "S2"]
@@ -1266,19 +1371,19 @@ def run_avatar_world_checks(browser, url, viewport, results, shots):
     })""")
     check(results, f"{viewport}: during the intro the name button is hidden", focus["nameBtnHidden"], focus)
 
-    intro_cost = render_cost(page, 900)
+    intro_cost = frame_budget(page, 1200)
     fx = city_state(page)
     check(results, f"{viewport}: intro fires smoke puffs and confetti",
           bool(start and start["intro"] == "spiral" and ((fx["fx"]["smoke"] > 0 and fx["fx"]["confetti"] > 0) or fx["intro"] != "spiral")),
           fx and fx["fx"])
     page.screenshot(path=str(shots / f"{viewport}-20-intro.jpg"), type="jpeg", quality=80)
+    intro_problem = frame_budget_problem(intro_cost, 50, 1800)
     check(results, f"{viewport}: city stays within the frame budget during the intro",
-          intro_cost["frames"] >= 20 and 0 < intro_cost["meanFrameMs"] < 16.7, intro_cost)
+          not intro_problem, {**intro_cost, "problem": intro_problem} if intro_problem else intro_cost)
 
     # The intro ends with the agent's own two lines, spoken in its name.
     seen_lines = []
     deadline = time.time() + 12
-    camera_orbit = []
     while time.time() < deadline:
         snap = page.evaluate("""() => {
           const s = window.CityLife.getState();
@@ -1286,11 +1391,8 @@ def run_avatar_world_checks(browser, url, viewport, results, shots):
           return { intro: s.intro,
             bubble: !speech.hidden,
             speaker: speech.querySelector('.avatar-speech-name').textContent,
-            text: speech.querySelector('.avatar-speech-text').textContent,
-            camera: s.camera, position: s.position };
+            text: speech.querySelector('.avatar-speech-text').textContent };
         }""")
-        if snap["intro"] == "spiral":
-            camera_orbit.append((snap["camera"]["x"] - snap["position"]["x"], snap["camera"]["z"] - snap["position"]["z"]))
         if snap["bubble"] and (not seen_lines or seen_lines[-1] != snap["text"]):
             seen_lines.append(snap["text"])
             if snap["text"] == "I'm home.":
@@ -1304,12 +1406,21 @@ def run_avatar_world_checks(browser, url, viewport, results, shots):
           seen_lines[:2] == ["I'm home.", "My journey is beginning."] and after_intro["intro"] == "none"
           and after_intro["phase"] == "city" and abs(after_intro["position"]["y"] - 0.08) < 0.05,
           {"lines": seen_lines, "state": after_intro and {k: after_intro[k] for k in ("intro", "phase", "position")}})
-    # Camera sweep check: its angle around the avatar changes across the spiral.
-    angles = set()
-    for dx, dz in camera_orbit:
-        angles.add(round(math.atan2(dz, dx) * 8 / math.pi))
+    # Camera sweep check: real per-frame samples from the page, angle around the avatar over the spiral.
+    sweep = page.evaluate("() => { window.__sweep.on = false; return window.__sweep; }")
+    swept = sweep["angles"]
+    angle_buckets = {round(a * 8 / math.pi) for a in swept}
+    sweep_rad = 0.0
+    for i in range(1, len(swept)):
+        step = swept[i] - swept[i - 1]
+        while step > math.pi:
+            step -= 2 * math.pi
+        while step < -math.pi:
+            step += 2 * math.pi
+        sweep_rad += abs(step)
     check(results, f"{viewport}: the intro camera sweeps around the avatar",
-          len(angles) >= 6, f"angleBuckets={len(angles)} samples={len(camera_orbit)}")
+          len(angle_buckets) >= 6 and sweep_rad >= 5.5,
+          f"angleBuckets={len(angle_buckets)} sweepRadians={round(sweep_rad, 2)} samples={len(swept)}")
     page.screenshot(path=str(shots / f"{viewport}-20b-after-intro.jpg"), type="jpeg", quality=80)
 
     stored_life = page.evaluate("() => JSON.parse(localStorage.getItem('tiffanys-city.life.v1') || '{}')")
@@ -1327,6 +1438,40 @@ def run_avatar_world_checks(browser, url, viewport, results, shots):
     }""")
     check(results, f"{viewport}: landed avatar shows its name button in the city",
           not name_btn["hidden"] and name_btn["text"] == "Mira" and name_btn["w"] > 0 and name_btn["inView"], name_btn)
+
+    # Name button placement builds no strings while the avatar stands still at work.
+    still = None
+    deadline = time.time() + 20
+    while time.time() < deadline:
+        cur = city_state(page)
+        btn_hidden = page.evaluate("document.getElementById('avatar-name-btn').hidden")
+        if cur and cur.get("mode") == "work" and btn_hidden is False:
+            still = cur
+            break
+        page.wait_for_timeout(120)
+    alloc = {"frames": 0, "toFixedCalls": -1}
+    if still:
+        page.evaluate("""() => {
+          if (!Number.prototype.__origToFixed) {
+            Number.prototype.__origToFixed = Number.prototype.toFixed;
+            Number.prototype.toFixed = function (...args) { window.__toFixedCalls += 1; return Number.prototype.__origToFixed.apply(this, args); };
+          }
+          window.__toFixedCalls = 0;
+          const g = window.__gl; g.frameLog = new Map(); g.frameOrder = [];
+        }""")
+        page.wait_for_timeout(500)
+        alloc = page.evaluate("""() => {
+          const g = window.__gl;
+          const rows = g.frameOrder.map((ts) => g.frameLog.get(ts)).filter(Boolean);
+          const rendered = rows.filter((e) => e.renders > 0).length;
+          const calls = window.__toFixedCalls;
+          if (Number.prototype.__origToFixed) { Number.prototype.toFixed = Number.prototype.__origToFixed; delete Number.prototype.__origToFixed; }
+          return { frames: rendered, rafTicks: rows.length, toFixedCalls: calls };
+        }""")
+    # A still avatar allows at most a couple of placement updates (a few calls), not two calls per frame.
+    alloc_limit = max(4, alloc["frames"] // 5) if alloc["frames"] else 4
+    check(results, f"{viewport}: the name button builds no transform strings while the avatar stands still",
+          bool(still) and alloc["frames"] >= 5 and alloc["toFixedCalls"] <= alloc_limit, alloc)
 
     # Reload: the intro never replays for the same avatar.
     page.reload(wait_until="load", timeout=30000)
@@ -1346,8 +1491,7 @@ def run_avatar_world_checks(browser, url, viewport, results, shots):
     # Name button -> ID card, birth certificate, live stats, and the follow camera.
     page.wait_for_timeout(300)
     click(page, "#avatar-name-btn")
-    page.wait_for_timeout(1200)
-    follow_state = city_state(page)
+    follow_state, cam_close = wait_follow_close(page, 11, 8)
     record = page.evaluate("""() => {
       const layer = document.getElementById('city-record-modal');
       const a = document.activeElement;
@@ -1364,16 +1508,14 @@ def run_avatar_world_checks(browser, url, viewport, results, shots):
           and record["open"] and record["focusInside"] and record["idCard"] and "Mira" in record["idText"]
           and record["cert"] and record["certRows"] == ["Name", "Date of birth", "Stage", "Proportions", "Provider", "Interests", "Record ID"]
           and not record["leaveHidden"], {**(follow_state or {}), **{k: record[k] for k in ("open", "idCard", "cert", "focusInside")}})
-    cam_close = ((follow_state["camera"]["x"] - follow_state["position"]["x"]) ** 2
-                 + (follow_state["camera"]["y"] - follow_state["position"]["y"]) ** 2
-                 + (follow_state["camera"]["z"] - follow_state["position"]["z"]) ** 2) ** 0.5 if follow_state else 99
-    check(results, f"{viewport}: follow camera moves in close to the avatar", cam_close < 11, round(cam_close, 2))
+    check(results, f"{viewport}: follow camera moves in close to the avatar", bool(follow_state and follow_state["following"] and cam_close < 11), round(cam_close, 2))
     page.wait_for_timeout(400)
     page.screenshot(path=str(shots / f"{viewport}-21-record-follow.jpg"), type="jpeg", quality=80)
 
-    follow_cost = render_cost(page, 1000)
+    follow_cost = frame_budget(page, 1200)
+    follow_problem = frame_budget_problem(follow_cost, 40, 1200)
     check(results, f"{viewport}: city stays within the frame budget while following the avatar",
-          follow_cost["frames"] >= 20 and 0 < follow_cost["meanFrameMs"] < 16.7, follow_cost)
+          not follow_problem, {**follow_cost, "problem": follow_problem} if follow_problem else follow_cost)
     pos_a = city_state(page)["position"]
     moved_follow = wait_move(page, pos_a, 0.5, 9)
     check(results, f"{viewport}: the avatar keeps moving while the camera follows it", moved_follow > 0.5, round(moved_follow, 2))
@@ -1673,15 +1815,33 @@ def roles_state(page):
     return s.get("roles") if s else None
 
 
-def wait_roles_ready(page, timeout_s=15):
-    deadline = time.time() + timeout_s
+def wait_roles_ready(page, timeout_s=15, interval_ms=250):
+    # Cold loads can come up with empty role lists; keep retrying until both lists are complete.
+    started = time.time()
+    deadline = started + timeout_s
+    attempts = 0
     roles = None
     while time.time() < deadline:
+        attempts += 1
         roles = roles_state(page)
-        if roles and roles.get("residents") and roles.get("officers"):
-            return roles
-        page.wait_for_timeout(200)
-    return roles
+        if roles and len(roles.get("residents") or []) == 4 and len(roles.get("officers") or []) == 2:
+            return roles, {"attempts": attempts, "seconds": round(time.time() - started, 1)}
+        page.wait_for_timeout(interval_ms)
+    return None, {"attempts": attempts, "seconds": round(time.time() - started, 1)}
+
+
+def env_fingerprint(page, viewport):
+    base = {"viewport": VIEWPORTS[viewport], "time": datetime.now(timezone.utc).isoformat()}
+    try:
+        base.update(page.evaluate("""() => ({
+          userAgent: navigator.userAgent, platform: navigator.platform,
+          cores: navigator.hardwareConcurrency || null, memoryGb: navigator.deviceMemory || null,
+          languages: navigator.languages, dpr: window.devicePixelRatio || 1,
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+        })"""))
+    except Exception as err:  # noqa: BLE001 - keep the failure report even if the page is gone
+        base["error"] = str(err)[:200]
+    return base
 
 
 def role_speech_dom(page, el_id):
@@ -1718,11 +1878,24 @@ def run_world_roles_checks(browser, url, viewport, results, shots):
     page.goto(url, wait_until="load", timeout=30000)
     page.wait_for_timeout(500)
     phase = enter_city(page)
-    roles = wait_roles_ready(page)
+    roles, attempt = wait_roles_ready(page)
+    if not roles:
+        real_errors = [e for e in errors if "ERR_FAILED" not in e and "net::" not in e]
+        give_up = {
+            "message": f"roles did not build after {attempt['attempts']} tries in {attempt['seconds']} s",
+            "phase": phase,
+            "pageErrors": real_errors,
+            "roles": roles_state(page),
+            "env": env_fingerprint(page, viewport),
+        }
+        check(results, f"{viewport}: residents and officers are in the city scene", False, json.dumps(give_up))
+        context.close()
+        return {"rolesStartupFailure": give_up}
     check(results, f"{viewport}: residents and officers are in the city scene",
           bool(phase == "city" and roles and len(roles["residents"]) == 4 and len(roles["officers"]) == 2
                and all(r["inScene"] for r in roles["residents"]) and all(o["inScene"] for o in roles["officers"])),
-          roles and {"residents": [(r["id"], r["mode"]) for r in roles["residents"]], "officers": [(o["id"], o["mode"]) for o in roles["officers"]]})
+          {"attempts": attempt["attempts"], **{"residents": [(r["id"], r["mode"]) for r in roles["residents"]],
+                                                   "officers": [(o["id"], o["mode"]) for o in roles["officers"]]}})
     wave = page.evaluate("async () => (await import('./js/roles.js')).roleLines()")
     leaks = page.evaluate("async () => (await import('./js/roles.js')).LEAKS")
     check(results, f"{viewport}: at least one role is on screen in the free city view",
@@ -1797,7 +1970,7 @@ def run_world_roles_checks(browser, url, viewport, results, shots):
     for kind in ("locked-door", "questions", "visitor"):
         free = wait_officers_free(page, 30)
         before = roles_state(page)
-        if not free or not before:
+        if not free or not before or not before.get("officers"):
             leak_report[kind] = {"ok": False, "why": "officer not free"}
             continue
         start = {o["id"]: (o["world"]["x"], o["world"]["z"]) for o in before["officers"]}
@@ -1861,6 +2034,51 @@ def run_world_roles_checks(browser, url, viewport, results, shots):
           and council["focusables"] == 0 and len(council["laws"]) >= 3 and not council["overflowX"] and council["inView"],
           {k: council[k] for k in ("open", "aria", "drawer", "kicker", "laws", "focusables", "overflowX", "inView")}
           | {"seats": [(s["title"], s["status"], s["interactive"]) for s in council["seats"]]})
+    page.wait_for_timeout(100)
+    trap = page.evaluate("""() => {
+      const sheet = document.getElementById('council-sheet');
+      const active = document.activeElement;
+      const focusables = [...sheet.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.disabled && el.getClientRects().length > 0);
+      const siblings = [...sheet.parentElement.children].filter((el) => el !== sheet);
+      return {
+        activeId: active ? (active.id || active.tagName) : null,
+        inside: Boolean(active && sheet.contains(active)),
+        count: focusables.length,
+        firstId: focusables[0] ? focusables[0].id : null,
+        lastId: focusables[focusables.length - 1] ? focusables[focusables.length - 1].id : null,
+        inertSiblings: siblings.length > 0 && siblings.every((el) => el.inert),
+        topbarInert: Boolean(document.getElementById('topbar').inert),
+        role: sheet.getAttribute('role'), modal: sheet.getAttribute('aria-modal'),
+      };
+    }""")
+    check(results, f"{viewport}: the council sheet traps focus and makes the page behind it inert",
+          trap["inside"] and trap["activeId"] == "close-council-btn" and trap["count"] >= 1
+          and trap["inertSiblings"] and trap["topbarInert"] and trap["role"] == "dialog" and trap["modal"] == "true", trap)
+    page.evaluate("""() => {
+      const sheet = document.getElementById('council-sheet');
+      const items = [...sheet.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.disabled && el.getClientRects().length > 0);
+      if (items.length) items[items.length - 1].focus();
+    }""")
+    forward = []
+    for _ in range(3):
+        page.keyboard.press("Tab")
+        forward.append(page.evaluate("document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null"))
+    page.evaluate("""() => {
+      const sheet = document.getElementById('council-sheet');
+      const items = [...sheet.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => !el.disabled && el.getClientRects().length > 0);
+      if (items.length) items[0].focus();
+    }""")
+    backward = []
+    for _ in range(2):
+        page.keyboard.press("Shift+Tab")
+        backward.append(page.evaluate("document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null"))
+    check(results, f"{viewport}: Tab from the last council control wraps to the first and Shift+Tab back",
+          bool(trap["firstId"] and trap["lastId"] == "close-council-btn")
+          and all(x == trap["firstId"] for x in forward) and all(x == trap["lastId"] for x in backward),
+          {"first": trap["firstId"], "last": trap["lastId"], "Tab": forward, "Shift+Tab": backward})
     seat_box = page.evaluate("() => { const r = document.querySelector('#council-seats .council-seat').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }")
     page.mouse.click(seat_box["x"], seat_box["y"])
     page.wait_for_timeout(200)
@@ -1891,29 +2109,39 @@ def run_world_roles_checks(browser, url, viewport, results, shots):
       aria: document.getElementById('council-sheet').getAttribute('aria-hidden'),
       drawer: document.getElementById('viewport').dataset.drawer || '',
       btn: document.getElementById('council-btn').getAttribute('aria-expanded'),
+      activeId: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null,
     })""")
     check(results, f"{viewport}: Escape closes the council sheet and clears the drawer state",
-          not closed["open"] and closed["aria"] == "true" and closed["drawer"] == "" and closed["btn"] == "false", closed)
+          not closed["open"] and closed["aria"] == "true" and closed["drawer"] == "" and closed["btn"] == "false"
+          and closed["activeId"] == "council-btn", closed)
     click(page, "#council-btn")
     page.wait_for_timeout(300)
     click(page, "#close-council-btn")
     page.wait_for_timeout(300)
     reclosed = page.evaluate("document.getElementById('council-sheet').classList.contains('is-open')")
     check(results, f"{viewport}: the council Close button shuts the sheet", reclosed is False, reclosed)
+    focus_after_close = page.evaluate("""() => {
+      const sheet = document.getElementById('council-sheet');
+      const siblings = [...sheet.parentElement.children].filter((el) => el !== sheet);
+      return { activeId: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null,
+               anyInert: siblings.some((el) => el.inert) };
+    }""")
+    check(results, f"{viewport}: closing the council sheet restores focus and clears inert",
+          focus_after_close["activeId"] == "council-btn" and not focus_after_close["anyInert"], focus_after_close)
 
     # Every role line and spoken bubble scanned clean.
     bad_bubbles = [t for t in bubble_texts + title_texts if secret_re.search(t or "")]
     check(results, f"{viewport}: every resident and officer line is free of sandbox, experiment, mission, tier and verifier wording",
           not bad_lines and not bad_bubbles and len(bubble_texts) >= 2, {"lines": len(wave), "badLines": bad_lines, "badBubbles": bad_bubbles})
 
-    # Frame cost with residents and officers active in the city view.
+    # Frame cost with residents and officers active in the city view (rule v127: p95, long frames, JS ms, draw calls).
     page.wait_for_timeout(400)
-    city_cost = render_cost(page, 1000)
+    city_cost = frame_budget(page, 1200)
     active_roles = roles_state(page)
+    city_problem = frame_budget_problem(city_cost, 50, 1800)
     check(results, f"{viewport}: city stays within the frame budget with residents and officers active",
-          bool(city_cost["frames"] >= 20 and 0 < city_cost["meanFrameMs"] < 16.7 and active_roles
-               and len(active_roles["residents"]) == 4 and len(active_roles["officers"]) == 2),
-          {**city_cost, "residents": 4, "officers": 2})
+          not city_problem and bool(active_roles and len(active_roles["residents"]) == 4 and len(active_roles["officers"]) == 2),
+          {**city_cost, "residents": 4, "officers": 2, **({"problem": city_problem} if city_problem else {})})
 
     # D. Residents and officers stay live in the follow camera; existing avatar flow still works.
     create_linked_avatar(page, "Mira", ["Care"])
@@ -1938,9 +2166,10 @@ def run_world_roles_checks(browser, url, viewport, results, shots):
           bool(follow and follow["following"] and follow["phase"] == "follow" and f1 and f2
                and all(r["inScene"] for r in f2["residents"] + f2["officers"]) and moved_roles >= 1),
           {"following": bool(follow and follow["following"]), "phase": follow and follow["phase"], "moved": moved_roles})
-    follow_cost = render_cost(page, 900)
+    follow_cost = frame_budget(page, 1200)
+    follow_problem = frame_budget_problem(follow_cost, 40, 1200)
     check(results, f"{viewport}: follow camera stays within the frame budget with roles active",
-          follow_cost["frames"] >= 20 and 0 < follow_cost["meanFrameMs"] < 16.7, follow_cost)
+          not follow_problem, {**follow_cost, "problem": follow_problem} if follow_problem else follow_cost)
     page.screenshot(path=str(shots / f"{viewport}-34-follow-roles.jpg"), type="jpeg", quality=80, timeout=30000)
     click(page, "#follow-leave-btn")
     page.wait_for_timeout(200)

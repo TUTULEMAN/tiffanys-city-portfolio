@@ -910,6 +910,17 @@
     return projected;
   }
 
+  // Overlay transforms are built only when the rounded place changes, so an idle frame allocates no strings.
+  function placeOverlay(el, view, x, y) {
+    const rx = Math.round(x * 10) / 10;
+    const ry = Math.round(y * 10) / 10;
+    if (view.x === rx && view.y === ry) return;
+    view.x = rx;
+    view.y = ry;
+    el.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0) translate(-50%, -100%)`;
+  }
+
+  const speechView = { x: NaN, y: NaN };
   function positionAbove(wx, wy, wz, el) {
     const p = projectToScreen(wx, wy, wz);
     if (!p.visible) { el.hidden = true; return; }
@@ -917,12 +928,12 @@
     const half = Math.min(global.innerWidth * 0.5 - 4, Math.max(70, (el.offsetWidth || 140) * 0.5));
     const x = clamp(p.x, half, Math.max(half, global.innerWidth - half));
     const y = clamp(p.y, 78, global.innerHeight - 60);
-    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    placeOverlay(el, speechView, x, y);
   }
 
   // The name button DOM is written only when its text, place or visibility changes.
-  const nameBtnView = { text: '', transform: '' };
-  function setNameBtn(hidden, text, transform) {
+  const nameBtnView = { text: '', x: NaN, y: NaN };
+  function setNameBtn(hidden, text, x, y) {
     if (dom.nameBtn.hidden !== hidden) dom.nameBtn.hidden = hidden;
     if (hidden) return;
     if (nameBtnView.text !== text) {
@@ -930,10 +941,7 @@
       dom.nameBtn.textContent = text;
       dom.nameBtn.setAttribute('aria-label', `Open records for ${text}`);
     }
-    if (nameBtnView.transform !== transform) {
-      nameBtnView.transform = transform;
-      dom.nameBtn.style.transform = transform;
-    }
+    placeOverlay(dom.nameBtn, nameBtnView, x, y);
   }
 
   function updateOverlays() {
@@ -961,7 +969,7 @@
     }
     const x = clamp(p.x, 70, Math.max(90, global.innerWidth - 70));
     const y = clamp(p.y, 90, Math.max(100, global.innerHeight - 70));
-    setNameBtn(false, state.name, `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`);
+    setNameBtn(false, state.name, x, y);
   }
 
   // --- Per-frame update, called by app.js from the main render loop ---

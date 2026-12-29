@@ -102,7 +102,10 @@ assert.ok(afterHuman.slice(1).every((s) => s.open), "other seats stay open");
 // --- Council UI has no interactive seat and renders open status ---
 assert.equal(LAWS.length >= 3, true, "the notice board lists current laws");
 for (const law of LAWS) assert.ok(law.length > 8 && /[.!?]$/.test(law), `law is a short sentence: ${law}`);
-assert.ok(!/<(button|input|select|textarea|a)\b|tabindex/i.test(rolesUiSource), "roles UI builds no interactive seats");
+// The focus trap queries existing controls; it must never create interactive elements or focusable seats.
+const builtTags = [...rolesUiSource.matchAll(/createElement\("([^"]+)"\)/g)].map((m) => m[1]);
+assert.deepEqual([...new Set(builtTags)].sort(), ["div", "li", "p", "span", "strong"], "roles UI builds no interactive seats");
+assert.ok(!/setAttribute\("(tabindex|role)"|innerHTML/.test(rolesUiSource), "roles UI adds no focusable or clickable seats");
 assert.ok(rolesUiSource.includes('status.textContent = seat.open ? "Open" : "Held"'), "empty seats are marked open");
 assert.ok(!rolesUiSource.includes("Residents and agents cannot take a seat"), "seat rule text is not duplicated in JS");
 assert.ok(rolesUiSource.includes("createElement(\"li\")"), "seats and laws render as plain list items");
