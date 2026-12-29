@@ -1278,6 +1278,23 @@ def wait_follow_close(page, max_dist=11, timeout_s=8):
     return state, dist
 
 
+def wait_council_in_view(page, timeout_s=6):
+    # Wait for the council sheet slide to settle: poll its rect until it sits inside the viewport.
+    deadline = time.time() + timeout_s
+    rect = None
+    tries = 0
+    while time.time() < deadline:
+        tries += 1
+        rect = page.evaluate("""() => {
+          const r = document.getElementById('council-sheet').getBoundingClientRect();
+          return { left: r.left, right: r.right, width: r.width, innerWidth: window.innerWidth };
+        }""")
+        if rect["left"] >= -1 and rect["right"] <= rect["innerWidth"] + 1 and rect["width"] > 100:
+            return True, rect, tries
+        page.wait_for_timeout(60)
+    return False, rect, tries
+
+
 def wait_stat(page, avatar_id, key, minimum, timeout_s=30):
     deadline = time.time() + timeout_s
     value = 0
@@ -2010,7 +2027,7 @@ def run_world_roles_checks(browser, url, viewport, results, shots):
 
     # C. Founding council: seats are open, human held only, and a click cannot take one.
     click(page, "#council-btn")
-    page.wait_for_timeout(750)
+    sheet_ready, sheet_rect, sheet_tries = wait_council_in_view(page)
     council = page.evaluate("""() => {
       const sheet = document.getElementById('council-sheet');
       const seats = [...document.querySelectorAll('#council-seats .council-seat')].map((li) => ({
@@ -2031,9 +2048,11 @@ def run_world_roles_checks(browser, url, viewport, results, shots):
           council["open"] and council["aria"] == "false" and council["drawer"] == "open"
           and council["kicker"].lower() == "city governance" and len(council["seats"]) == 5
           and all(s["status"] == "Open" and s["interactive"] == 0 and len(s["title"]) > 4 for s in council["seats"])
-          and council["focusables"] == 0 and len(council["laws"]) >= 3 and not council["overflowX"] and council["inView"],
+          and council["focusables"] == 0 and len(council["laws"]) >= 3 and not council["overflowX"]
+          and sheet_ready and council["inView"],
           {k: council[k] for k in ("open", "aria", "drawer", "kicker", "laws", "focusables", "overflowX", "inView")}
-          | {"seats": [(s["title"], s["status"], s["interactive"]) for s in council["seats"]]})
+          | {"seats": [(s["title"], s["status"], s["interactive"]) for s in council["seats"]],
+             "sheetWait": {"ready": sheet_ready, "tries": sheet_tries, "rect": sheet_rect}})
     page.wait_for_timeout(100)
     trap = page.evaluate("""() => {
       const sheet = document.getElementById('council-sheet');

@@ -5,6 +5,7 @@ import {
   WALK_SPEED, WORK_SECONDS, HOME_SECONDS, OFFICER_SPEED, RESPOND_SECONDS,
   councilState,
 } from "./roles.js";
+import { createInertLock } from "./inert.js";
 
 const councilBtn = document.getElementById("council-btn");
 const councilSheet = document.getElementById("council-sheet");
@@ -60,21 +61,7 @@ function syncDrawer() {
 }
 
 let councilOpener = null;
-let councilInerted = [];
-
-function clearCouncilInert() {
-  for (const el of councilInerted) el.inert = false;
-  councilInerted = [];
-}
-
-function setCouncilInert(layer) {
-  clearCouncilInert();
-  for (const el of layer.parentElement.children) {
-    if (el === layer || el.inert) continue;
-    el.inert = true;
-    councilInerted.push(el);
-  }
-}
+const councilInert = createInertLock();
 
 function councilFocusables() {
   return Array.from(councilSheet.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'))
@@ -94,7 +81,7 @@ function openCouncil() {
   councilSheet.classList.add("is-open");
   councilSheet.setAttribute("aria-hidden", "false");
   if (councilBtn) councilBtn.setAttribute("aria-expanded", "true");
-  setCouncilInert(councilSheet);
+  councilInert.set(councilSheet);
   if (closeCouncilBtn) closeCouncilBtn.focus({ preventScroll: true });
   syncDrawer();
 }
@@ -104,7 +91,7 @@ function closeCouncil() {
   councilSheet.classList.remove("is-open");
   councilSheet.setAttribute("aria-hidden", "true");
   if (councilBtn) councilBtn.setAttribute("aria-expanded", "false");
-  clearCouncilInert();
+  councilInert.clear();
   syncDrawer();
   const opener = councilOpener;
   councilOpener = null;

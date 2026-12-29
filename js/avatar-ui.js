@@ -15,6 +15,7 @@ import {
   UNKNOWN_RELATION, NOT_RECORDED, providerLabel, buildIdCard, buildCertificate,
   buildRelationshipTree,
 } from "./records.js";
+import { createInertLock } from "./inert.js";
 
 // --- DOM references ---
 const openBtn = document.getElementById("avatar-open-btn");
@@ -111,7 +112,7 @@ let draftDesign = defaultDesign();
 let draftInterests = [];
 let chosenProvider = null;
 const focusStack = [];
-let inerted = [];
+const backgroundInert = createInertLock();
 let switcherKey = null;
 let preview = null;
 let previewReady = false;
@@ -138,27 +139,13 @@ function fillSelect(select, list) {
   }
 }
 
-function clearBackgroundInert() {
-  for (const el of inerted) el.inert = false;
-  inerted = [];
-}
-
-function setBackgroundInert(layer) {
-  clearBackgroundInert();
-  for (const el of layer.parentElement.children) {
-    if (el === layer || el.inert) continue;
-    el.inert = true;
-    inerted.push(el);
-  }
-}
-
 function showModal(layer, focusTarget, { keepFocus = false } = {}) {
   if (!keepFocus) {
     const active = document.activeElement;
     if (active instanceof HTMLElement && active !== document.body) focusStack.push(active);
   }
   layer.hidden = false;
-  setBackgroundInert(layer);
+  backgroundInert.set(layer);
   const card = layer.querySelector(".onboarding-card, .record-drawer");
   if (card) card.scrollTop = 0;
   if (focusTarget) focusTarget.focus({ preventScroll: true });
@@ -167,7 +154,7 @@ function showModal(layer, focusTarget, { keepFocus = false } = {}) {
 function closeModal(layer, { restoreFocus = true, keepFocus = false } = {}) {
   if (layer === avatarModal) stopPreview();
   layer.hidden = true;
-  clearBackgroundInert();
+  backgroundInert.clear();
   const target = keepFocus ? null : focusStack.pop();
   if (restoreFocus && target && document.contains(target)) target.focus();
 }

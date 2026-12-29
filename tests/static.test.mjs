@@ -32,7 +32,7 @@ for (const required of [
 
 // --- Module imports resolve to real files ---
 for (const mod of ["js/avatar-ui.js", "js/registry-ui.js", "js/avatar.js", "js/records.js", "js/aging.js",
-  "js/interests.js", "js/avatar-3d.js", "js/life.js"]) {
+  "js/interests.js", "js/avatar-3d.js", "js/life.js", "js/roles-ui.js", "js/inert.js"]) {
   const source = read(mod);
   for (const match of source.matchAll(/from\s+"(\.[^"]+)"/g)) {
     const target = path.resolve(path.join(root, path.dirname(mod)), match[1]);
@@ -82,7 +82,10 @@ assert.equal((html.match(/demo-tag/g) || []).length, 0, "no repeated demo tags")
 assert.ok(!css.includes("demo-tag") && !css.includes("onboarding-kicker") && !css.includes("onboarding-rule"), "no CSS rules for removed markup");
 assert.ok(!/\.onboarding-layer\s+\[hidden\]/.test(css), "no redundant hide rule for modal descendants");
 assert.ok(/document\.addEventListener\("keydown"/.test(uiSource), "document-level keydown listener closes modals");
-assert.ok(/\.inert\s*=\s*true/.test(uiSource), "background is made inert while a modal is open");
+const inertSource = read("js/inert.js");
+assert.ok(/\.inert\s*=\s*true/.test(inertSource) && uiSource.includes("backgroundInert.set(layer)")
+  && read("js/roles-ui.js").includes("councilInert.set(councilSheet)"),
+  "background is made inert while a modal is open");
 assert.ok(/event\.key === "Tab"/.test(uiSource), "Tab is trapped inside the open modal");
 assert.ok(/data-avatar-id/.test(uiSource), "avatar switcher uses delegated chips");
 assert.ok(/id="panel-connect-btn"/.test(html), "the connect job stays reachable inside the one panel");
@@ -332,7 +335,8 @@ assert.ok(/function setNameBtn\(/.test(cityLifeSource) && !/dom\.nameBtn\.style\
 assert.ok(/id="council-sheet"[^>]*role="dialog" aria-modal="true"/.test(html), "council sheet is marked as a modal dialog");
 assert.ok(rolesUiSource.includes("event.key !== \"Tab\"") && rolesUiSource.includes("councilSheet.contains(active)"),
   "council sheet traps Tab inside the open sheet");
-assert.ok(rolesUiSource.includes("el.inert = true") && rolesUiSource.includes("councilInerted"),
+assert.ok(rolesUiSource.includes("createInertLock(") && rolesUiSource.includes("councilInert.set(councilSheet)")
+  && rolesUiSource.includes("councilInert.clear()"),
   "council sheet makes the page behind it inert while open");
 assert.ok(/councilOpener = active/.test(rolesUiSource) && /opener\.focus\(\{ preventScroll: true \}\)/.test(rolesUiSource),
   "council sheet restores focus to the button that opened it");
@@ -355,5 +359,8 @@ assert.ok(browserSource.includes("def wait_roles_ready(") && browserSource.inclu
   "roles startup retries and records page errors, roles state and environment");
 assert.ok(browserSource.includes("class QuietServer(http.server.ThreadingHTTPServer)"),
   "the test server serves cold-load requests in parallel");
+assert.ok(browserSource.includes("def wait_council_in_view(") && browserSource.includes("wait_council_in_view(page)")
+  && !/click\(page, "#council-btn"\)\n\s+page\.wait_for_timeout\(750\)/.test(browserSource),
+  "the council sheet slide is awaited by a rect condition, not a fixed sleep");
 
 console.log("all static checks pass");
