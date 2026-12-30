@@ -5,7 +5,6 @@
   const viewport = document.getElementById('viewport');
   const cityCanvas = document.getElementById('city-canvas');
   const skyCanvas = document.getElementById('sky-canvas');
-  const skyCtx = skyCanvas.getContext('2d');
   const cloudVeil = document.getElementById('cloud-veil');
   const brandBtn = document.getElementById('brand-btn');
   const enterCta = document.getElementById('enter-cta');
@@ -76,7 +75,6 @@
   const bpKicker = document.getElementById('bp-kicker');
   const bpTabs = Array.from(document.querySelectorAll('.bp-tab'));
   const guidePrompt = document.getElementById('guide-prompt');
-  const interiorBar = document.getElementById('interior-bar');
   const interiorFpBtn = document.getElementById('interior-fp-btn');
   const interiorTpBtn = document.getElementById('interior-tp-btn');
   const interiorHandbookBtn = document.getElementById('interior-handbook-btn');
@@ -118,7 +116,6 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
-  const easeInCubic = (t) => t * t * t;
 
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -139,7 +136,6 @@
 
   // --- Stylized 3D Cloud Intro (rendered directly in Three.js, no photorealistic image) ---
   skyCanvas.style.display = 'none';
-  function renderSky() {}
 
   // --- Procedural PBR Textures ---
   function makeWoodTexture(base = '#a87a4a', plank = '#7c552e') {
@@ -228,7 +224,6 @@
   const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 1.5, 0);
   const SKY_CAM_POS = new THREE.Vector3(0, 62, 86);
   const SKY_CAM_TARGET = new THREE.Vector3(0, 48, -24);
-  const DIVE_START_POS = new THREE.Vector3(92, 84, 118);
   camera.position.copy(SKY_CAM_POS);
   camera.lookAt(SKY_CAM_TARGET);
 
@@ -296,7 +291,6 @@
   // --- Stylized 3D Cloud Deck (matches the architectural maquette / game-y city vibe) ---
   const cloudDeckGroup = new THREE.Group();
   scene.add(cloudDeckGroup);
-  const cloudClusters = [];
   {
     const cloudMatMain = new THREE.MeshStandardMaterial({ color: 0xe6e9ec, roughness: 0.96, metalness: 0.0 });
     const cloudMatShade = new THREE.MeshStandardMaterial({ color: 0xd0d7de, roughness: 0.98, metalness: 0.0 });
@@ -319,7 +313,6 @@
       const z = (cr() - 0.5) * 160;
       cluster.position.set(x, y, z);
       cloudDeckGroup.add(cluster);
-      cloudClusters.push({ group: cluster, baseX: x, speed: 0.55 + cr() * 0.75 });
     }
   }
 
@@ -468,19 +461,10 @@
     return allPlots.find((p) => p.id === id) || cityData.plots.find((p) => p.id === id) || null;
   }
 
-  // Region camera views + legacy district camera presets
+  // Region camera views
   const REGION_VIEWS = {
     downtown: { pos: new THREE.Vector3(74, 58, 98), target: new THREE.Vector3(0, 1.5, 0) },
     living: { pos: new THREE.Vector3(82, 54, 212), target: new THREE.Vector3(10, 1.2, 144) },
-  };
-  const DISTRICT_VIEWS = {
-    all: REGION_VIEWS.downtown,
-    downtown: REGION_VIEWS.downtown,
-    living: REGION_VIEWS.living,
-    commercial: { pos: new THREE.Vector3(-42, 34, 14), target: new THREE.Vector3(-46, 5, -24) },
-    civic: { pos: new THREE.Vector3(8, 30, 32), target: new THREE.Vector3(-6, 1.2, -6) },
-    residential: { pos: new THREE.Vector3(46, 26, 36), target: new THREE.Vector3(26, 1, -6) },
-    beach: { pos: new THREE.Vector3(96, 26, 28), target: new THREE.Vector3(60, 1, -4) },
   };
 
   function buildWorld(data) {
@@ -1013,32 +997,6 @@
     driveToRegion(activeRegion === 'living' ? 'downtown' : 'living');
   }
 
-  function flyToDistrict(name) {
-    if (name === 'living' || name === 'downtown') {
-      driveToRegion(name);
-      return;
-    }
-    if (name === 'all') {
-      driveToRegion('downtown');
-      return;
-    }
-    const view = DISTRICT_VIEWS[name] || REGION_VIEWS.downtown;
-    closeBuildingAnalytics();
-    clearGhostState();
-    targetViewOffset = 0;
-    spiralState = null;
-    controls.enabled = false;
-    returnState = {
-      startPos: camera.position.clone(),
-      startTarget: controls.target.clone(),
-      endPos: view.pos.clone(),
-      endTarget: view.target.clone(),
-      elapsed: 0,
-      duration: prefersReducedMotion ? 0.35 : 1.3,
-    };
-    setPhase('city');
-  }
-
   if (regionToggleBtn) {
     regionToggleBtn.addEventListener('click', toggleRegion);
     updateRegionToggleUI();
@@ -1266,7 +1224,10 @@
     timelineSheet.classList.remove('is-open');
     timelineSheet.setAttribute('aria-hidden', 'true');
     timelineBtn.setAttribute('aria-expanded', 'false');
-    if (!marketSheet || !marketSheet.classList.contains('is-open')) delete viewport.dataset.drawer;
+    const councilEl = document.getElementById('council-sheet');
+    if ((!marketSheet || !marketSheet.classList.contains('is-open')) && (!councilEl || !councilEl.classList.contains('is-open'))) {
+      delete viewport.dataset.drawer;
+    }
   }
 
   function renderDetailMarket(plot) {
@@ -1475,7 +1436,10 @@
     marketSheet.classList.remove('is-open');
     marketSheet.setAttribute('aria-hidden', 'true');
     if (marketBtn) marketBtn.setAttribute('aria-expanded', 'false');
-    if (!timelineSheet || !timelineSheet.classList.contains('is-open')) delete viewport.dataset.drawer;
+    const councilEl = document.getElementById('council-sheet');
+    if ((!timelineSheet || !timelineSheet.classList.contains('is-open')) && (!councilEl || !councilEl.classList.contains('is-open'))) {
+      delete viewport.dataset.drawer;
+    }
   }
 
   if (marketBtn && marketSheet) {

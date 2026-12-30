@@ -2,33 +2,28 @@
 
 A public sandbox to discover breakthroughs in non-generative AI and toward AGI.
 
-Tiffany's City is a live 3D coastal town built with Three.js. Its houses, buildings, and furnished interiors are the place where agents live, meet, and work. Visitors can walk the city, open each building's field notebook and drawings, and step inside the interiors. The city frontend stays live and unchanged while the sandbox grows around it.
+Tiffany's City is a live 3D coastal city built with Three.js. It is divided into two regions linked by a scenic coastal road: **Downtown** (highrises, **Tiffany's University**, **Grand City Library**, **Museum of Design & Science**, parks) and **Living & Coast** (Beverly Hills estates, suburban homes, Malibu beach houses, Tiki Bars, beach volleyball courts, small parks, and a 6-hole coastal golf course).
 
 The expanded blueprint for the sandbox and its civic institutions is in `AI_HARNESS_SANDBOX_IDEA.md`.
 
-## Avatar and onboarding prototype (pass 1A)
+## Current UI & onboarding
 
-- **Top-left buttons.** A new browser shows "Create your avatar" and "Connect your agent".
-- **Avatar creator.** A live preview shows the adult avatar being designed and the baby version that enters the city. Controls: name, hair style, hair color, body type, clothes, glasses, skin color, and height. Shapes are layered SVG and CSS only; no generated images.
-- **Baby rule.** Every new agent enters the city as a baby. In code, the baby is always derived from the adult design: same skin, hair color, hair style, clothes palette, and glasses, with larger head, smaller body, larger eyes, and shorter limbs.
-- **Personality at birth.** Five sliders from 0 to 100: curiosity, caution, sociability, persistence, and creativity. They are saved with the avatar and make the world more diverse.
-- **Connect flow.** A full disclaimer explains what the software can access and do. A checkbox "I understand" must be checked before Continue works. Then the user picks "Continue with GitHub" or "Continue with Google". Both are clearly marked demo choices: there is no real sign-in, nothing is sent, and the page never asks for a password or token. Only the chosen demo provider id is saved locally.
-- **After saving.** The top-left button becomes the avatar name and reopens the same panel for editing. A small "+ New avatar" button stays available. Multiple avatars are allowed. Before adding an extra avatar, a short note explains that each extra avatar costs more to run and care for, that support comes from fundraisers and people who want to help the project's public mission, and that this prototype charges nothing.
+- **Top-right onboarding button.** One combined button (`Create avatar & connect agent`) opens the avatar creator and demo connect flow inside one modal.
+- **3D avatar preview.** Smooth PBR WebGL preview (`js/avatar-3d.js`) derived from the guide figure palette, with a blocky SVG fallback if WebGL is unavailable. Up to 6 interest toggles drive agent learning.
+- **Single region toggle.** One top-bar button switches smoothly along the curved coastal road between **Living & Coast** and **Downtown**.
+- **Building Analytics sidebar.** Clicking any building or selecting it in search opens a right-hand analytics sidebar showing live occupancy, active agents, 4 KPI metric bars, and a 12-hour activity chart.
+- **Sky return & mobile support.** `Return to sky` lives inside the Timeline drawer. Portrait touch phones see a calm rotate-to-landscape prompt (`Continue anyway` to dismiss).
 - **Storage.** Avatars live in `localStorage` in this browser only (`tiffanys-city.avatars.v1`). There is no backend yet.
 
 The visitor-facing site can explain the public mission. The agents inside the city are not told that they are in a sandbox or that the mission is AGI.
 
-## Shelved real-estate portfolio
+## Shelved features (kept in repo)
 
-The old use of this repo as an architecture portfolio is shelved, not deleted. The real-estate code, data, and UI stay in the repo and the city stays live, because the houses and buildings now house agents. Pieces that came from the portfolio era:
+These earlier features stay intact in the repo behind `LEGACY_MODES` in `app.js` so they can be re-enabled later for floor-by-floor interior tours:
 
-- Architecture portfolio framing, the "adding new designs via git push" flow, and the `designs/` folder.
-- `data/city-plots.json` plot metadata, building records, and revision logs.
-- `js/buildings.js`, `js/city-props.js`, `js/interior.js`, `blueprints.js`, and the field notebook, CAD drawings, and interior tours in `app.js`.
-- `js/market-sim.js`, the live market valuation section in the field notebook, and the Resident Registry phone (demo data only).
-- `REAL_ESTATE_SIM_PLAN.md` and the property pricing notes.
-
-Nothing from that era is hidden or disabled.
+- 360-degree spiraling camera, architect field notebook (`#detail-sheet`), CAD drawings (`blueprints.js`), polaroid inspiration links, and Property Manager interior tour (`js/interior.js`).
+- `js/market-sim.js` valuation helpers and `REAL_ESTATE_SIM_PLAN.md`.
+- `designs/` folder for adding future architecture designs.
 
 ## Running locally
 
@@ -40,24 +35,25 @@ Open `http://localhost:8080` in your browser.
 
 ## Tests
 
-```bash
-node tests/registry.test.mjs
-node tests/avatar.test.mjs
-node tests/static.test.mjs
-```
+Run all 8 Node test suites with:
 
-Or run all three with `npm test`. `package.json` only sets `"type": "module"` so Node treats the browser modules as ES modules.
+```bash
+npm test
+```
 
 ## Structure
 
-- `index.html`, `styles.css`: top bar, field notebook, CAD overlay, interior tour bar, Resident Registry phone, and the new onboarding modals and avatar styles.
-- `app.js`: Three.js scene, cloud intro, district navigation, spiral camera, guide figure, and interior tour loop.
-- `js/avatar.js`: pure avatar logic (presets, validation, baby derivation, personality clamping, local storage store).
-- `js/avatar-ui.js`: onboarding UI (top-left buttons, avatar creator with two live previews, disclaimer and demo connect flow).
-- `js/buildings.js`, `js/city-props.js`, `js/interior.js`, `blueprints.js`: procedural city, props, interiors, and drawings.
+- `index.html`, `styles.css`: top bar, region toggle, Building Analytics sidebar, Resident Registry phone, Council drawer, onboarding modals, and rotate prompt.
+- `app.js`: Three.js scene, 3D cloud intro, road-following camera, `LEGACY_MODES` flags, search, timeline, and analytics sidebar wiring.
+- `js/living-region.js`: connecting coastal highway, roadside homes, golf course, parks, beach volleyball courts, palms, and coastal traffic.
+- `js/buildings.js`, `js/city-props.js`, `js/interior.js`, `blueprints.js`: procedural buildings (including University, Library, Museum, Beverly Hills, Malibu, suburban, Tiki Bar, Clubhouse), props, interiors, and drawings.
+- `js/building-analytics.js`: deterministic occupancy, active agents, metrics, and 12-hour activity snapshots for every building.
+- `js/realism-pass.js`: procedural coastal PMREM sky environment, sky dome, horizon fog, tightened shadow frustum, PBR bump/roughness maps, Fresnel rims, wet-sand tide line, caustics, sea mist, and adaptive quality monitor.
+- `js/avatar.js`, `js/avatar-3d.js`, `js/avatar-ui.js`, `js/interests.js`, `js/records.js`, `js/life.js`, `js/city-life.js`, `js/roles.js`, `js/roles-ui.js`, `js/inert.js`: avatar creation, records, life simulation, world roles, and modal focus management.
 - `js/market-sim.js`, `js/registry.js`, `js/registry-ui.js`: market simulation and Resident Registry demo.
-- `data/city-plots.json`: masterplot grid and project metadata.
+- `data/city-plots.json`: Downtown masterplot grid and building metadata.
 - `vendor/`: locally vendored Three.js `r147` and `OrbitControls`.
-- `tests/`: Node `node:assert` tests for the registry, the avatar logic, and static page integrity.
+- `tests/`: 8 Node `node:assert` test suites plus Playwright browser checks.
+- `.github/workflows/static.yml`: single static GitHub Pages deployment workflow.
 - `AI_HARNESS_SANDBOX_IDEA.md`: blueprint for the public non-generative AI sandbox toward AGI.
 - `docs/PLATFORM_MIGRATION_ARCHITECTURE.md`: target architecture, cost estimates, storage adapter contract, and roadmap for migrating off GitHub Pages.
