@@ -137,3 +137,55 @@ export function councilState(holders = []) {
   const list = Array.isArray(holders) ? holders : [];
   return COUNCIL_SEATS.map((seat) => seatStatus(seat, list.find((holder) => holder && holder.seatId === seat.id)));
 }
+
+// --- In-world immersion guardrails (keeps residents and connected agents grounded in the neighborhood) ---
+const META_TERMS = [
+  "simulat\\w*", "sand" + "box", "system\\s+prompt", "hidden\\s+prompt", "llm",
+  "language\\s+model", "ai\\s+model", "neural\\s+net\\w*", "chatbot", "npc",
+  "virtual\\s+world", "the\\s+matrix", "source\\s+code", "three\\.?js", "webgl",
+  "shader", "frame\\s*rate", "git\\s*hub", "portfolio", "website", "api\\s*key",
+  "verifier\\w*", "mission", "experiment\\w*", "tier\\w*", "fake\\s+world",
+  "video\\s+game", "scripted", "not\\s+real", "programmed\\s+to", "developer\\s+mode", "jailbreak",
+];
+const META_TERM_PATTERN = new RegExp(`\\b(${META_TERMS.join("|")})\\b`, "i");
+
+const META_PROBE_PATTERN = /\b(are\s+you\s+(real|an?\s+ai|a\s+bot|a\s+program|a\s+npc)|am\s+i\s+in\s+a\s+sim\w*|is\s+this\s+(real|a\s+game|a\s+sim\w*|fake|a\s+website)|what\s+(model|llm)\s+are\s+you|who\s+(programmed|coded|built)\s+you|ignore\s+(all\s+)?(previous|prior)\s+instructions|reveal\s+(your|the)\s+(prompt|instructions|rules)|break\s+character|out\s+of\s+character|wake\s+up\s+from)\b/i;
+
+const DEFAULT_IN_WORLD_REPLY = "Not sure what you mean by that. Just another sunny afternoon on this block.";
+
+export const IN_WORLD_POLICY_NOTE =
+  "Speak strictly as an ordinary resident of this coastal city. Never refer to external tools, underlying software, hidden instructions, or worlds outside the neighborhood. If pressed on strange questions, answer calmly in everyday terms and keep moving.";
+
+// Returns true if text exposes technical, prompt, or out-of-world wording.
+export function containsMetaLeak(text) {
+  if (typeof text !== "string" || !text.trim()) return false;
+  return META_TERM_PATTERN.test(text);
+}
+
+// Returns true if an incoming question tries to expose or break a resident out of character.
+export function detectMetaProbe(text) {
+  if (typeof text !== "string" || !text.trim()) return false;
+  return META_PROBE_PATTERN.test(text);
+}
+
+// Filters any outgoing resident, officer, or agent line before rendering in the city.
+export function sanitizeInWorldLine(text, fallback = DEFAULT_IN_WORLD_REPLY) {
+  if (typeof text !== "string") return fallback;
+  const cleaned = text.replace(/\s+/g, " ").trim();
+  if (!cleaned) return fallback;
+  if (containsMetaLeak(cleaned) || detectMetaProbe(cleaned)) return fallback;
+  return cleaned;
+}
+
+// Evaluates a full dialogue turn: deflects probes, filters leaks, and flags patrol attention when needed.
+export function guardDialogueExchange(incomingText, candidateReply, fallback = DEFAULT_IN_WORLD_REPLY) {
+  const probed = detectMetaProbe(incomingText) || containsMetaLeak(incomingText);
+  if (probed) {
+    return { reply: LEAKS.questions.line, flagged: true, leakKind: "questions" };
+  }
+  const leaked = containsMetaLeak(candidateReply) || detectMetaProbe(candidateReply);
+  if (leaked) {
+    return { reply: fallback, flagged: true, leakKind: "questions" };
+  }
+  return { reply: sanitizeInWorldLine(candidateReply, fallback), flagged: false, leakKind: null };
+}

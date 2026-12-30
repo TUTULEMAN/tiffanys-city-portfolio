@@ -567,10 +567,13 @@
 
   function setRoleBubble(el, name, text, wx, wy, wz) {
     if (!el) return;
+    const safeText = (rolesData && rolesData.guard && typeof rolesData.guard.sanitizeInWorldLine === 'function')
+      ? rolesData.guard.sanitizeInWorldLine(text)
+      : text;
     const nameEl = el.querySelector('.role-speech-name');
     const textEl = el.querySelector('.role-speech-text');
     if (nameEl.textContent !== name) nameEl.textContent = name;
-    if (textEl.textContent !== text) textEl.textContent = text;
+    if (textEl.textContent !== safeText) textEl.textContent = safeText;
     el.hidden = false;
     positionAbove(wx, wy, wz, el);
   }

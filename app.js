@@ -142,10 +142,20 @@
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const g = c.getContext('2d');
     g.fillStyle = base; g.fillRect(0, 0, 256, 256);
+    const r = mulberry32(211);
     for (let y = 0; y < 256; y += 16) {
-      g.fillStyle = y % 32 === 0 ? 'rgba(255,244,225,0.08)' : 'rgba(60,40,20,0.08)';
+      const tint = (r() - 0.5) * 0.14;
+      g.fillStyle = tint >= 0 ? `rgba(255,244,225,${0.05 + tint})` : `rgba(42,26,14,${0.05 - tint})`;
       g.fillRect(0, y, 256, 15);
+      // Fine horizontal wood fibers
+      for (let f = 0; f < 5; f++) {
+        g.fillStyle = r() < 0.5 ? 'rgba(60,38,18,0.12)' : 'rgba(244,226,196,0.08)';
+        g.fillRect(0, y + 1 + r() * 13, 256, 1);
+      }
       g.fillStyle = plank; g.fillRect(0, y + 15, 256, 1);
+      // Staggered plank butt joints
+      const jx = ((y / 16) * 73 + 31) % 256;
+      g.fillRect(jx, y, 1, 15);
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -155,14 +165,20 @@
   function makeBrickTexture() {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = '#c8bfb2'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#c4b8aa'; g.fillRect(0, 0, 256, 256);
     const r = mulberry32(42);
     for (let row = 0; row < 16; row++) {
       const offset = row % 2 === 0 ? 0 : 16;
       for (let col = -1; col < 9; col++) {
-        const shade = Math.floor((r() - 0.5) * 26);
-        g.fillStyle = `rgb(${155 + shade}, ${76 + Math.floor(shade * 0.5)}, ${60 + Math.floor(shade * 0.4)})`;
-        g.fillRect(col * 32 + offset + 1, row * 16 + 1, 30, 14);
+        const shade = Math.floor((r() - 0.5) * 34);
+        const warm = Math.floor((r() - 0.5) * 14);
+        g.fillStyle = `rgb(${156 + shade + warm}, ${76 + Math.floor(shade * 0.48)}, ${58 + Math.floor(shade * 0.36)})`;
+        const bx = col * 32 + offset + 1;
+        const by = row * 16 + 1;
+        g.fillRect(bx, by, 30, 14);
+        // Subtle lower shadow lip for mortar depth
+        g.fillStyle = 'rgba(42,24,18,0.18)';
+        g.fillRect(bx, by + 12, 30, 2);
       }
     }
     const tex = new THREE.CanvasTexture(c);
@@ -176,9 +192,10 @@
     const g = c.getContext('2d');
     g.fillStyle = '#6f8e56'; g.fillRect(0, 0, 256, 256);
     const r = mulberry32(123);
-    for (let i = 0; i < 3600; i++) {
-      g.fillStyle = r() < 0.5 ? 'rgba(138,170,104,0.22)' : 'rgba(62,84,44,0.2)';
-      g.fillRect(r() * 256, r() * 256, 2, 2);
+    for (let i = 0; i < 4200; i++) {
+      const v = r();
+      g.fillStyle = v < 0.45 ? 'rgba(148,176,108,0.24)' : v < 0.85 ? 'rgba(58,78,42,0.22)' : 'rgba(168,154,104,0.14)';
+      g.fillRect(r() * 256, r() * 256, 2 + r() * 1.5, 2 + r() * 1.5);
     }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
@@ -191,12 +208,19 @@
     const g = c.getContext('2d');
     g.fillStyle = col; g.fillRect(0, 0, 256, 256);
     const r = mulberry32(77);
-    for (let i = 0; i < 1400; i++) {
-      g.fillStyle = r() < 0.5 ? 'rgba(255,252,245,0.16)' : 'rgba(90,82,70,0.08)';
-      g.fillRect(r() * 256, r() * 256, 3 + r() * 8, 1 + r() * 3);
+    for (let i = 0; i < 1800; i++) {
+      g.fillStyle = r() < 0.5 ? 'rgba(255,252,245,0.18)' : 'rgba(84,78,70,0.09)';
+      g.fillRect(r() * 256, r() * 256, 3 + r() * 10, 1 + r() * 3);
     }
-    g.strokeStyle = 'rgba(110,102,90,0.14)';
+    // Subtle architectural cast-concrete panel seams & tie dots
+    g.strokeStyle = 'rgba(92,86,78,0.16)';
     for (let y = 0; y < 256; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
+    g.strokeStyle = 'rgba(92,86,78,0.1)';
+    for (let x = 0; x < 256; x += 128) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
+    g.fillStyle = 'rgba(72,68,62,0.18)';
+    for (let y = 16; y < 256; y += 64) {
+      for (let x = 16; x < 256; x += 64) { g.fillRect(x, y, 2, 2); }
+    }
     const tex = new THREE.CanvasTexture(c);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     return tex;
@@ -255,9 +279,13 @@
   sun.shadow.bias = -0.00045;
   sun.shadow.normalBias = 0.03;
   scene.add(sun);
-  const rim = new THREE.DirectionalLight(0x9cb8d4, 0.26);
+  const rim = new THREE.DirectionalLight(0x9cb8d4, 0.28);
   rim.position.set(-64, 28, -42);
   scene.add(rim);
+  // Subtle warm sand/plaza bounce light lifting shaded soffits and tree canopies
+  const bounceFill = new THREE.DirectionalLight(0xf0dfc2, 0.22);
+  bounceFill.position.set(18, 12, 95);
+  scene.add(bounceFill);
 
   // Shared Grounded PBR Materials (high-contrast architectural daylight matching reference)
   const MAT = {
@@ -292,12 +320,28 @@
     if (m.map) m.map.anisotropy = maxAniso;
   });
 
-  // --- Stylized 3D Cloud Deck (matches the architectural maquette / game-y city vibe) ---
+  // --- Stylized 3D Cloud Deck (fades smoothly during dive/ascend instead of popping out) ---
   const cloudDeckGroup = new THREE.Group();
   scene.add(cloudDeckGroup);
+  const cloudMatMain = new THREE.MeshStandardMaterial({
+    color: 0xeaf0f4, roughness: 0.96, metalness: 0.0, transparent: true, opacity: 1.0, depthWrite: true
+  });
+  const cloudMatShade = new THREE.MeshStandardMaterial({
+    color: 0xd0d9e2, roughness: 0.98, metalness: 0.0, transparent: true, opacity: 1.0, depthWrite: true
+  });
+  let lastCloudDeckOpacity = 1.0;
+  function setCloudDeckOpacity(val) {
+    const a = clamp(val, 0, 1);
+    if (Math.abs(a - lastCloudDeckOpacity) < 0.005 && (a === 0 || a === 1) === (lastCloudDeckOpacity === 0 || lastCloudDeckOpacity === 1)) return;
+    lastCloudDeckOpacity = a;
+    cloudMatMain.opacity = a;
+    cloudMatShade.opacity = a * 0.96;
+    const solid = a >= 0.98;
+    cloudMatMain.depthWrite = solid;
+    cloudMatShade.depthWrite = solid;
+    cloudDeckGroup.visible = a > 0.015;
+  }
   {
-    const cloudMatMain = new THREE.MeshStandardMaterial({ color: 0xe6e9ec, roughness: 0.96, metalness: 0.0 });
-    const cloudMatShade = new THREE.MeshStandardMaterial({ color: 0xd0d7de, roughness: 0.98, metalness: 0.0 });
     const puffGeo = new THREE.IcosahedronGeometry(1, 1);
     const cr = mulberry32(404);
     for (let i = 0; i < 34; i++) {
@@ -2045,9 +2089,13 @@
 
     // Drift instanced 3D cloud deck gently when visible (zero per-cluster matrix churn)
     const showClouds = phase === 'sky' || phase === 'intro' || phase === 'diving' || phase === 'ascending';
-    cloudDeckGroup.visible = showClouds;
     if (showClouds) {
       cloudDeckGroup.position.x = Math.sin(globalTime * 0.08) * 5;
+      if (phase === 'sky' || phase === 'intro') {
+        setCloudDeckOpacity(1.0);
+      }
+    } else {
+      setCloudDeckOpacity(0.0);
     }
 
     // Ambient city motion
@@ -2284,9 +2332,12 @@
       camera.position.lerpVectors(SKY_CAM_POS, DEFAULT_CAM_POS, ease);
       _tmpLook.lerpVectors(SKY_CAM_TARGET, DEFAULT_CAM_TARGET, ease);
       camera.lookAt(_tmpLook);
-      const veilStr = String(clamp(Math.exp(-Math.pow((p - 0.45) / 0.14, 2)) * 0.72, 0, 0.72));
+      const f = clamp((p - 0.16) / 0.68, 0, 1);
+      setCloudDeckOpacity(1 - f * f * (3 - 2 * f));
+      const veilStr = String(clamp(Math.exp(-Math.pow((p - 0.44) / 0.15, 2)) * 0.58, 0, 0.58));
       cloudVeil.style.opacity = veilStr; lastCloudVeilOpacity = veilStr;
       if (p >= 1) {
+        setCloudDeckOpacity(0);
         cloudVeil.style.opacity = '0'; lastCloudVeilOpacity = '0';
         controls.target.copy(DEFAULT_CAM_TARGET);
         camera.position.copy(DEFAULT_CAM_POS);
@@ -2299,9 +2350,12 @@
       camera.position.lerpVectors(DEFAULT_CAM_POS, SKY_CAM_POS, ease);
       _tmpLook.lerpVectors(DEFAULT_CAM_TARGET, SKY_CAM_TARGET, ease);
       camera.lookAt(_tmpLook);
-      const veilStr = String(clamp(Math.exp(-Math.pow((p - 0.52) / 0.15, 2)) * 0.7, 0, 0.7));
+      const f = clamp((p - 0.14) / 0.68, 0, 1);
+      setCloudDeckOpacity(f * f * (3 - 2 * f));
+      const veilStr = String(clamp(Math.exp(-Math.pow((p - 0.52) / 0.15, 2)) * 0.58, 0, 0.58));
       cloudVeil.style.opacity = veilStr; lastCloudVeilOpacity = veilStr;
       if (p >= 1) {
+        setCloudDeckOpacity(1);
         cloudVeil.style.opacity = '0'; lastCloudVeilOpacity = '0';
         setPhase('intro');
       }

@@ -3,7 +3,7 @@
 import {
   RESIDENTS, OFFICERS, LEAKS, SERVICE_DOOR, LAWS,
   WALK_SPEED, WORK_SECONDS, HOME_SECONDS, OFFICER_SPEED, RESPOND_SECONDS,
-  councilState,
+  councilState, containsMetaLeak, detectMetaProbe, sanitizeInWorldLine, guardDialogueExchange,
 } from "./roles.js";
 import { createInertLock, trapTab } from "./inert.js";
 
@@ -100,6 +100,12 @@ function sendRoles() {
     officers: OFFICERS,
     leaks: LEAKS,
     serviceDoor: SERVICE_DOOR,
+    guard: {
+      containsMetaLeak,
+      detectMetaProbe,
+      sanitizeInWorldLine,
+      guardDialogueExchange,
+    },
     timing: {
       walkSpeed: WALK_SPEED,
       workSeconds: WORK_SECONDS,

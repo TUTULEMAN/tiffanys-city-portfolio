@@ -249,79 +249,212 @@
     mat.needsUpdate = true;
   }
 
+  function makeSandAlbedoCanvas(size) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = '#cfc1a7';
+    g.fillRect(0, 0, size, size);
+    const r = seededRand(151);
+    // Soft wind-rippled coastal dune bands
+    for (let y = 0; y < size; y += 8) {
+      const wave = Math.sin(y * 0.16) * 0.5 + 0.5;
+      g.fillStyle = wave > 0.5 ? 'rgba(226,214,190,0.22)' : 'rgba(164,148,122,0.18)';
+      g.fillRect(0, y, size, 4 + (y % 3));
+    }
+    // Fine quartz grains & tiny shell flecks
+    for (let i = 0; i < 4200; i++) {
+      const x = r() * size;
+      const y = r() * size;
+      const q = r();
+      if (q < 0.45) g.fillStyle = 'rgba(244,236,220,0.28)';
+      else if (q < 0.85) g.fillStyle = 'rgba(154,136,110,0.22)';
+      else g.fillStyle = 'rgba(122,108,88,0.2)';
+      g.fillRect(x, y, 1 + r() * 2, 1 + r() * 1.5);
+    }
+    return c;
+  }
+
+  function makeFoliageCanvas(size, seed, baseHex, hiHex, loHex) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = baseHex;
+    g.fillRect(0, 0, size, size);
+    const r = seededRand(seed);
+    for (let i = 0; i < 2400; i++) {
+      const x = r() * size;
+      const y = r() * size;
+      const rad = 1.8 + r() * 4.2;
+      g.fillStyle = r() < 0.48 ? hiHex : loHex;
+      g.beginPath();
+      g.ellipse(x, y, rad, rad * (0.55 + r() * 0.4), r() * Math.PI, 0, Math.PI * 2);
+      g.fill();
+    }
+    return c;
+  }
+
+  function makeBarkCanvas(size) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = '#4e3c2d';
+    g.fillRect(0, 0, size, size);
+    const r = seededRand(317);
+    for (let i = 0; i < 180; i++) {
+      const x = r() * size;
+      const w = 1.5 + r() * 4.5;
+      g.fillStyle = r() < 0.5 ? 'rgba(98,76,56,0.45)' : 'rgba(38,28,20,0.52)';
+      g.fillRect(x, 0, w, size);
+    }
+    for (let i = 0; i < 400; i++) {
+      g.fillStyle = r() < 0.5 ? 'rgba(116,92,68,0.25)' : 'rgba(28,20,14,0.3)';
+      g.fillRect(r() * size, r() * size, 3 + r() * 6, 8 + r() * 22);
+    }
+    return c;
+  }
+
   function enhancePbrMaterials(THREE, MAT, maxAniso) {
     if (!MAT) return;
     const aniso = Math.min(maxAniso || 4, 4);
 
-    // Matte natural procedural noise + bump maps (128x128 = 4x faster startup, breaks flat CGI planes)
-    const sandBump = new THREE.CanvasTexture(makeNoiseCanvas(128, 101, 128, 72, 8, 2));
+    // Rich coastal sand albedo + deeper wind-ripple bump
+    const sandMap = new THREE.CanvasTexture(makeSandAlbedoCanvas(256));
+    sandMap.wrapS = sandMap.wrapT = THREE.RepeatWrapping;
+    sandMap.repeat.set(5, 32);
+    sandMap.anisotropy = aniso;
+    if (THREE.sRGBEncoding) sandMap.encoding = THREE.sRGBEncoding;
+
+    const sandBump = new THREE.CanvasTexture(makeNoiseCanvas(128, 101, 128, 96, 14, 3));
     sandBump.wrapS = sandBump.wrapT = THREE.RepeatWrapping;
-    sandBump.repeat.set(8, 28);
+    sandBump.repeat.set(8, 32);
     sandBump.anisotropy = aniso;
 
-    const grassBump = new THREE.CanvasTexture(makeNoiseCanvas(128, 202, 128, 86, 2, 2));
+    const grassBump = new THREE.CanvasTexture(makeNoiseCanvas(128, 202, 128, 96, 3, 3));
     grassBump.wrapS = grassBump.wrapT = THREE.RepeatWrapping;
-    grassBump.repeat.set(20, 22);
+    grassBump.repeat.set(22, 24);
     grassBump.anisotropy = aniso;
 
-    const stoneBump = new THREE.CanvasTexture(makeNoiseCanvas(128, 303, 128, 54, 10, 2));
+    const stoneBump = new THREE.CanvasTexture(makeNoiseCanvas(128, 303, 128, 68, 12, 3));
     stoneBump.wrapS = stoneBump.wrapT = THREE.RepeatWrapping;
     stoneBump.repeat.set(3, 3);
     stoneBump.anisotropy = aniso;
 
-    const woodBump = new THREE.CanvasTexture(makeNoiseCanvas(128, 404, 128, 60, 22, 1));
+    const woodBump = new THREE.CanvasTexture(makeNoiseCanvas(128, 404, 128, 76, 26, 2));
     woodBump.wrapS = woodBump.wrapT = THREE.RepeatWrapping;
     woodBump.repeat.set(2, 2);
     woodBump.anisotropy = aniso;
 
+    const brickBump = new THREE.CanvasTexture(makeNoiseCanvas(128, 505, 128, 92, 14, 6));
+    brickBump.wrapS = brickBump.wrapT = THREE.RepeatWrapping;
+    brickBump.repeat.set(2, 2);
+    brickBump.anisotropy = aniso;
+
+    // Tactile foliage & bark maps so trees read lush & organic instead of flat plastic cones
+    const pineDarkMap = new THREE.CanvasTexture(makeFoliageCanvas(128, 611, '#263b25', 'rgba(66,94,54,0.42)', 'rgba(20,32,20,0.48)'));
+    const pineMidMap = new THREE.CanvasTexture(makeFoliageCanvas(128, 612, '#354f2f', 'rgba(92,124,68,0.42)', 'rgba(30,46,26,0.45)'));
+    const oakMap = new THREE.CanvasTexture(makeFoliageCanvas(128, 613, '#465d37', 'rgba(116,144,78,0.42)', 'rgba(42,58,32,0.42)'));
+    const foliageBump = new THREE.CanvasTexture(makeNoiseCanvas(128, 614, 128, 128, 4, 4));
+    [pineDarkMap, pineMidMap, oakMap, foliageBump].forEach((t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(2, 2);
+      t.anisotropy = aniso;
+    });
+    if (THREE.sRGBEncoding) {
+      pineDarkMap.encoding = THREE.sRGBEncoding;
+      pineMidMap.encoding = THREE.sRGBEncoding;
+      oakMap.encoding = THREE.sRGBEncoding;
+    }
+
+    const barkMap = new THREE.CanvasTexture(makeBarkCanvas(128));
+    barkMap.wrapS = barkMap.wrapT = THREE.RepeatWrapping;
+    barkMap.anisotropy = aniso;
+    if (THREE.sRGBEncoding) barkMap.encoding = THREE.sRGBEncoding;
+
     if (MAT.sand) {
+      MAT.sand.map = sandMap;
       MAT.sand.bumpMap = sandBump;
-      MAT.sand.bumpScale = 0.08;
-      MAT.sand.roughness = 0.96;
-      MAT.sand.envMapIntensity = 0.22;
+      MAT.sand.bumpScale = 0.14;
+      MAT.sand.roughness = 0.94;
+      MAT.sand.envMapIntensity = 0.24;
       MAT.sand.needsUpdate = true;
     }
     if (MAT.grass) {
       MAT.grass.bumpMap = grassBump;
-      MAT.grass.bumpScale = 0.09;
-      MAT.grass.roughness = 0.96;
-      MAT.grass.envMapIntensity = 0.2;
+      MAT.grass.bumpScale = 0.12;
+      MAT.grass.roughness = 0.95;
+      MAT.grass.envMapIntensity = 0.22;
       MAT.grass.needsUpdate = true;
     }
     if (MAT.stone) {
       MAT.stone.bumpMap = stoneBump;
-      MAT.stone.bumpScale = 0.06;
-      MAT.stone.roughness = 0.88;
-      MAT.stone.envMapIntensity = 0.34;
+      MAT.stone.bumpScale = 0.085;
+      MAT.stone.roughness = 0.85;
+      MAT.stone.envMapIntensity = 0.36;
       MAT.stone.needsUpdate = true;
     }
     if (MAT.whiteConcrete) {
       MAT.whiteConcrete.bumpMap = stoneBump;
-      MAT.whiteConcrete.bumpScale = 0.045;
-      MAT.whiteConcrete.roughness = 0.86;
-      MAT.whiteConcrete.envMapIntensity = 0.32;
+      MAT.whiteConcrete.bumpScale = 0.06;
+      MAT.whiteConcrete.roughness = 0.82;
+      MAT.whiteConcrete.envMapIntensity = 0.34;
       MAT.whiteConcrete.needsUpdate = true;
     }
     if (MAT.brick) {
-      MAT.brick.bumpMap = stoneBump;
-      MAT.brick.bumpScale = 0.1;
-      MAT.brick.roughness = 0.92;
-      MAT.brick.envMapIntensity = 0.26;
+      MAT.brick.bumpMap = brickBump;
+      MAT.brick.bumpScale = 0.14;
+      MAT.brick.roughness = 0.9;
+      MAT.brick.envMapIntensity = 0.28;
       MAT.brick.needsUpdate = true;
     }
     if (MAT.cedar) {
       MAT.cedar.bumpMap = woodBump;
-      MAT.cedar.bumpScale = 0.065;
-      MAT.cedar.roughness = 0.86;
-      MAT.cedar.envMapIntensity = 0.32;
+      MAT.cedar.bumpScale = 0.09;
+      MAT.cedar.roughness = 0.84;
+      MAT.cedar.envMapIntensity = 0.34;
       MAT.cedar.needsUpdate = true;
     }
     if (MAT.teak) {
       MAT.teak.bumpMap = woodBump;
-      MAT.teak.bumpScale = 0.07;
-      MAT.teak.roughness = 0.84;
-      MAT.teak.envMapIntensity = 0.34;
+      MAT.teak.bumpScale = 0.095;
+      MAT.teak.roughness = 0.82;
+      MAT.teak.envMapIntensity = 0.36;
       MAT.teak.needsUpdate = true;
+    }
+    if (MAT.pineDark) {
+      MAT.pineDark.map = pineDarkMap;
+      MAT.pineDark.bumpMap = foliageBump;
+      MAT.pineDark.bumpScale = 0.14;
+      MAT.pineDark.roughness = 0.88;
+      MAT.pineDark.envMapIntensity = 0.26;
+      MAT.pineDark.needsUpdate = true;
+    }
+    if (MAT.pineMid) {
+      MAT.pineMid.map = pineMidMap;
+      MAT.pineMid.bumpMap = foliageBump;
+      MAT.pineMid.bumpScale = 0.14;
+      MAT.pineMid.roughness = 0.86;
+      MAT.pineMid.envMapIntensity = 0.28;
+      MAT.pineMid.needsUpdate = true;
+    }
+    if (MAT.oak) {
+      MAT.oak.map = oakMap;
+      MAT.oak.bumpMap = foliageBump;
+      MAT.oak.bumpScale = 0.16;
+      MAT.oak.roughness = 0.88;
+      MAT.oak.envMapIntensity = 0.28;
+      MAT.oak.needsUpdate = true;
+    }
+    if (MAT.trunk) {
+      MAT.trunk.map = barkMap;
+      MAT.trunk.bumpMap = woodBump;
+      MAT.trunk.bumpScale = 0.14;
+      MAT.trunk.roughness = 0.94;
+      MAT.trunk.envMapIntensity = 0.2;
+      MAT.trunk.needsUpdate = true;
     }
 
     // Specular/reflective contrast: glass, water, and brushed metals pick up locked coastal HDRI

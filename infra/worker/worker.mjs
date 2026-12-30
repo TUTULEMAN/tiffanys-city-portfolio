@@ -3,6 +3,8 @@
  * Honors ADMIN_KILL_SWITCH and HARD_MONTHLY_BUDGET_USD before any Tier 2 escalation.
  */
 
+import { sanitizeInWorldLine, containsMetaLeak, IN_WORLD_POLICY_NOTE } from "../../js/roles.js";
+
 const TICK_MS = Math.max(1000, Number(process.env.TICK_INTERVAL_MS || 2000));
 const HARD_MONTHLY_BUDGET_USD = Math.max(0, Number(process.env.HARD_MONTHLY_BUDGET_USD || 5));
 const MAX_DAILY_TIER2_USD = HARD_MONTHLY_BUDGET_USD / 30;
@@ -13,6 +15,14 @@ let tickCount = 0;
 
 export function canEscalateTier2(dailySpendUsd, limitUsd = MAX_DAILY_TIER2_USD) {
   return Number(dailySpendUsd || 0) < Number(limitUsd || 0);
+}
+
+export function guardWorkerSpeech(text, fallback) {
+  return {
+    text: sanitizeInWorldLine(text, fallback),
+    blockedLeak: containsMetaLeak(text),
+    policy: IN_WORLD_POLICY_NOTE,
+  };
 }
 
 export async function runTick() {
