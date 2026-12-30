@@ -53,18 +53,15 @@
         </nav>
       </div>
 
-      <nav id="district-nav" class="district-nav" aria-label="Jump to district">
-        <button id="district-toggle-btn" class="district-toggle-btn" type="button" aria-expanded="false" aria-controls="district-menu">
-          <span class="district-toggle-label">Districts</span>
-          <span class="district-toggle-caret" aria-hidden="true">&#9662;</span>
+      <nav id="region-nav" class="region-nav" aria-label="Switch city region">
+        <button id="region-toggle-btn" class="region-toggle-btn" type="button" data-region="downtown" aria-label="Travel along the coastal road to Living and Coast">
+          <span class="region-toggle-dot" aria-hidden="true"></span>
+          <span id="region-toggle-label">Living &amp; Coast</span>
+          <svg class="region-toggle-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
         </button>
-        <div id="district-menu" class="district-menu">
-          <button class="district-btn is-active" data-district="all" type="button" aria-pressed="true">All</button>
-          <button class="district-btn" data-district="commercial" type="button" aria-pressed="false">Commercial</button>
-          <button class="district-btn" data-district="residential" type="button" aria-pressed="false">Residential</button>
-          <button class="district-btn" data-district="civic" type="button" aria-pressed="false">Civic</button>
-          <button class="district-btn" data-district="beach" type="button" aria-pressed="false">Beach</button>
-        </div>
       </nav>
 
       <div class="topbar-right">
@@ -578,6 +575,52 @@
         <button id="rotate-dismiss-btn" class="onboarding-btn onboarding-btn--ghost" type="button">Continue anyway</button>
       </div>
     </div>
+    <!-- Right-Hand Building Analytics Sidebar (active mode while notebook/spiral/guide are shelved) -->
+    <aside id="analytics-sidebar" class="analytics-sidebar" aria-label="Building analytics" aria-hidden="true">
+      <div class="analytics-head">
+        <div class="analytics-kicker-row">
+          <span id="analytics-region" class="analytics-region">Downtown</span>
+          <span id="analytics-status" class="analytics-status">Active</span>
+        </div>
+        <button id="analytics-close-btn" class="analytics-close" type="button" aria-label="Close building analytics">Close &times;</button>
+      </div>
+      <div class="analytics-body">
+        <h2 id="analytics-title" class="analytics-title">Building Name</h2>
+        <p id="analytics-type" class="analytics-type">District Type</p>
+
+        <div class="analytics-occ-card">
+          <div class="analytics-occ-top">
+            <span class="analytics-occ-label">Agents inside</span>
+            <span id="analytics-occ-count" class="analytics-occ-count">0 / 0</span>
+          </div>
+          <div class="analytics-bar-track" aria-hidden="true">
+            <div id="analytics-occ-fill" class="analytics-bar-fill"></div>
+          </div>
+          <p id="analytics-focus-note" class="analytics-focus-note"></p>
+        </div>
+
+        <section class="analytics-section" aria-label="Key metrics">
+          <h3 class="analytics-sec-title">Live Metrics</h3>
+          <div id="analytics-metrics" class="analytics-metrics"></div>
+        </section>
+
+        <section class="analytics-section" aria-label="Active agents">
+          <h3 class="analytics-sec-title">Active Agents</h3>
+          <ul id="analytics-agents" class="analytics-agents"></ul>
+        </section>
+
+        <section class="analytics-section" aria-label="Hourly activity">
+          <h3 class="analytics-sec-title">Activity (12h)</h3>
+          <div id="analytics-chart" class="analytics-chart" role="img" aria-label="Hourly building occupancy chart"></div>
+          <div class="analytics-chart-axis" aria-hidden="true">
+            <span>8a</span>
+            <span>12p</span>
+            <span>4p</span>
+            <span>8p</span>
+          </div>
+        </section>
+      </div>
+    </aside>
   </main>
 
   <script src="vendor/three.min.js"></script>
@@ -588,6 +631,8 @@
   <script src="js/interior.js"></script>
   <script src="js/market-sim.js"></script>
   <script src="js/city-life.js"></script>
+  <script src="js/living-region.js"></script>
+  <script src="js/building-analytics.js"></script>
   <script src="app.js"></script>
   <script type="module" src="js/registry-ui.js"></script>
   <script type="module" src="js/avatar-ui.js"></script>

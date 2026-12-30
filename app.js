@@ -14,12 +14,31 @@
   const closeTimelineBtn = document.getElementById('close-timeline-btn');
   const timelineSheet = document.getElementById('timeline-sheet');
   const timelineListEl = document.getElementById('timeline-list');
-  const districtNav = document.getElementById('district-nav');
-  const districtToggleBtn = document.getElementById('district-toggle-btn');
-  const districtMenu = document.getElementById('district-menu');
-  const districtBtns = Array.from(document.querySelectorAll('.district-btn'));
+  const regionToggleBtn = document.getElementById('region-toggle-btn');
+  const regionToggleLabel = document.getElementById('region-toggle-label');
   const rotateOverlay = document.getElementById('rotate-overlay');
   const rotateDismissBtn = document.getElementById('rotate-dismiss-btn');
+
+  // Legacy interaction modes kept intact for future floor-by-floor interior tours
+  const LEGACY_MODES = {
+    spiralCamera: false,
+    fieldNotebook: false,
+    interiorGuide: false,
+  };
+
+  // Building Analytics Sidebar refs (active click experience)
+  const analyticsSidebar = document.getElementById('analytics-sidebar');
+  const analyticsCloseBtn = document.getElementById('analytics-close-btn');
+  const analyticsRegion = document.getElementById('analytics-region');
+  const analyticsStatus = document.getElementById('analytics-status');
+  const analyticsTitle = document.getElementById('analytics-title');
+  const analyticsType = document.getElementById('analytics-type');
+  const analyticsOccCount = document.getElementById('analytics-occ-count');
+  const analyticsOccFill = document.getElementById('analytics-occ-fill');
+  const analyticsFocusNote = document.getElementById('analytics-focus-note');
+  const analyticsMetrics = document.getElementById('analytics-metrics');
+  const analyticsAgents = document.getElementById('analytics-agents');
+  const analyticsChart = document.getElementById('analytics-chart');
 
   const searchInput = document.getElementById('property-search');
   const searchResults = document.getElementById('search-results');
@@ -420,11 +439,44 @@
   const pickables = [];
   const craneBooms = [];
   const cars = [];
+  let livingPlots = [];
+  let allPlots = [];
   let cityBuilt = false;
+  let activeRegion = 'downtown';
+  let roadDriveState = null;
 
-  // District overview camera presets for 48x36 realistically zoned grid
+  // Keep shadow frustum anchored to the active region for crisp shadows at zero extra GPU cost
+  scene.add(sun.target);
+  const SUN_OFFSET = new THREE.Vector3(82, 72, 48);
+  function focusSunOnRegion(region) {
+    const tz = region === 'living' ? 146 : 0;
+    const tx = region === 'living' ? 10 : 0;
+    sun.target.position.set(tx, 0, tz);
+    sun.position.set(tx + SUN_OFFSET.x, SUN_OFFSET.y, tz + SUN_OFFSET.z);
+    sun.target.updateMatrixWorld();
+    renderer.shadowMap.needsUpdate = true;
+  }
+
+  function getPlotWorldCenter(plot) {
+    if (plot && plot.worldPos) {
+      return new THREE.Vector3(plot.worldPos.x, 0, plot.worldPos.z);
+    }
+    return gridToWorld(plot.gx + plot.w * 0.5, plot.gy + plot.h * 0.5);
+  }
+
+  function findAnyPlot(id) {
+    return allPlots.find((p) => p.id === id) || cityData.plots.find((p) => p.id === id) || null;
+  }
+
+  // Region camera views + legacy district camera presets
+  const REGION_VIEWS = {
+    downtown: { pos: new THREE.Vector3(74, 58, 98), target: new THREE.Vector3(0, 1.5, 0) },
+    living: { pos: new THREE.Vector3(82, 54, 212), target: new THREE.Vector3(10, 1.2, 144) },
+  };
   const DISTRICT_VIEWS = {
-    all: { pos: new THREE.Vector3(74, 58, 98), target: new THREE.Vector3(0, 1.5, 0) },
+    all: REGION_VIEWS.downtown,
+    downtown: REGION_VIEWS.downtown,
+    living: REGION_VIEWS.living,
     commercial: { pos: new THREE.Vector3(-42, 34, 14), target: new THREE.Vector3(-46, 5, -24) },
     civic: { pos: new THREE.Vector3(8, 30, 32), target: new THREE.Vector3(-6, 1.2, -6) },
     residential: { pos: new THREE.Vector3(46, 26, 36), target: new THREE.Vector3(26, 1, -6) },
@@ -441,47 +493,49 @@
     ROAD_COLS = new Set((data.grid && data.grid.roadCols) || [4, 10, 15, 22, 28, 34, 40]);
     const roadMaxCol = Math.max(...ROAD_COLS);
 
-    // Ground plane extending to horizon
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), MAT.grass);
+    // Ground plane extending seamlessly across Downtown + Coastal Living region to horizon
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(580, 680), MAT.grass);
     ground.rotation.x = -Math.PI * 0.5;
+    ground.position.set(0, 0, 72);
     ground.receiveShadow = true;
     worldGroup.add(ground);
 
-    // Coastal sandy beach strip + ocean along eastern edge (cols >= roadMaxCol + 0.8)
+    // Seamless coastal sandy beach strip + ocean + foam + boardwalk extending south through Living & Coast
     const sandStartX = (roadMaxCol + 0.8 - COLS * 0.5) * TILE;
-    const sand = new THREE.Mesh(new THREE.PlaneGeometry(28, 340), MAT.sand);
+    const sand = new THREE.Mesh(new THREE.PlaneGeometry(28, 520), MAT.sand);
     sand.rotation.x = -Math.PI * 0.5;
-    sand.position.set(sandStartX + 14, 0.025, 0);
+    sand.position.set(sandStartX + 14, 0.025, 90);
     sand.receiveShadow = true;
     worldGroup.add(sand);
 
-    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(260, 440), MAT.ocean);
+    const ocean = new THREE.Mesh(new THREE.PlaneGeometry(280, 620), MAT.ocean);
     ocean.rotation.x = -Math.PI * 0.5;
-    ocean.position.set(sandStartX + 150, 0.035, 0);
+    ocean.position.set(sandStartX + 160, 0.035, 90);
     ocean.receiveShadow = true;
     worldGroup.add(ocean);
 
-    const foam = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 320), MAT.foam);
+    const foam = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 500), MAT.foam);
     foam.rotation.x = -Math.PI * 0.5;
-    foam.position.set(sandStartX + 20.4, 0.045, 0);
+    foam.position.set(sandStartX + 20.4, 0.045, 90);
     worldGroup.add(foam);
 
-    // Timber coastal boardwalk running along the beach district
-    addBox(worldGroup, 1.35, 0.16, ROWS * TILE * 0.94, sandStartX + 0.55, 0.06, 0, MAT.teak, false);
+    // Timber coastal boardwalk running along both Downtown beach and Living & Coast beachfront
+    addBox(worldGroup, 1.35, 0.16, 260, sandStartX + 0.55, 0.06, 72, MAT.teak, false);
 
-    // Distant forested hills along west/north/south (leave east open for the ocean!)
+    // Distant forested hills framing west, north, and south of the expanded two-region map (east stays open for ocean!)
     const hillRand = mulberry32(303);
     const hillGeo = new THREE.ConeGeometry(1, 1, 9);
     const hillMatA = new THREE.MeshStandardMaterial({ color: 0x5c7554, roughness: 0.96 });
     const hillMatB = new THREE.MeshStandardMaterial({ color: 0x526b4b, roughness: 0.96 });
-    for (let i = 0; i < 18; i++) {
-      const ang = Math.PI * 0.35 + (i / 17) * Math.PI * 1.3;
-      const dist = 96 + hillRand() * 44;
-      const hRad = 22 + hillRand() * 24;
-      const hH = 10 + hillRand() * 18;
+    for (let i = 0; i < 22; i++) {
+      const ang = Math.PI * 0.42 + (i / 21) * Math.PI * 1.18;
+      const distX = 112 + hillRand() * 44;
+      const distZ = 156 + hillRand() * 48;
+      const hRad = 24 + hillRand() * 26;
+      const hH = 12 + hillRand() * 20;
       const hill = new THREE.Mesh(hillGeo, i % 2 === 0 ? hillMatA : hillMatB);
       hill.scale.set(hRad, hH, hRad);
-      hill.position.set(Math.cos(ang) * dist, hH * 0.4 - 1.5, Math.sin(ang) * dist);
+      hill.position.set(Math.cos(ang) * distX, hH * 0.4 - 1.5, 68 + Math.sin(ang) * distZ);
       worldGroup.add(hill);
     }
 
@@ -598,6 +652,21 @@
     if (window.CityProps) {
       window.CityProps.buildCityProps(THREE, buildCtx, data);
     }
+
+    // Build connected Living & Coast region, connecting coastal road, golf course, parks, volleyball & palms
+    livingPlots = [];
+    if (window.LivingRegion) {
+      window.LivingRegion.build(THREE, buildCtx, data);
+      if (typeof window.LivingRegion.getLivingPlots === 'function') {
+        livingPlots = window.LivingRegion.getLivingPlots() || [];
+        for (const plot of livingPlots) {
+          const group = window.CityBuildings.buildPlot(THREE, buildCtx, plot);
+          worldGroup.add(group);
+          plotGroups.set(plot.id, group);
+        }
+      }
+    }
+    allPlots = [...cityData.plots, ...livingPlots];
 
     // Animated cars cruising main avenues (no shadow casting so zero orphan baked shadows)
     const carColors = [0x3d4347, 0x5c5b57, 0x6e5f52, 0xbcb8ae, 0x45524b];
@@ -740,25 +809,216 @@
     setPhase('ascending');
   }
 
-  function setDistrictMenuOpen(open) {
-    if (!districtMenu || !districtToggleBtn) return;
-    const isOpen = Boolean(open);
-    districtMenu.classList.toggle('is-open', isOpen);
-    districtToggleBtn.setAttribute('aria-expanded', String(isOpen));
+  let activeAnalyticsPlot = null;
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
-  function flyToDistrict(name) {
+  function updateRegionToggleUI() {
+    if (!regionToggleBtn || !regionToggleLabel) return;
+    const isLiving = activeRegion === 'living';
+    regionToggleBtn.dataset.region = activeRegion;
+    regionToggleLabel.textContent = isLiving ? 'Downtown' : 'Living & Coast';
+    regionToggleBtn.setAttribute(
+      'aria-label',
+      isLiving
+        ? 'Travel along the coastal road back to Downtown'
+        : 'Travel along the coastal road to Living and Coast'
+    );
+  }
+
+  function renderBuildingAnalytics(plot) {
+    if (!analyticsSidebar || !plot || !window.BuildingAnalytics) return;
+    const liveAgents = (window.CityLife && typeof window.CityLife.getRoster === 'function')
+      ? window.CityLife.getRoster()
+      : [];
+    const snap = window.BuildingAnalytics.getSnapshot(plot, globalTime, liveAgents);
+    if (!snap) return;
+
+    if (analyticsRegion) analyticsRegion.textContent = snap.regionLabel;
+    if (analyticsStatus) analyticsStatus.textContent = snap.statusLabel;
+    if (analyticsTitle) analyticsTitle.textContent = snap.buildingName;
+    if (analyticsType) analyticsType.textContent = snap.typeLabel;
+    if (analyticsOccCount) analyticsOccCount.textContent = `${snap.occupantsCount} / ${snap.capacity}`;
+    if (analyticsOccFill) analyticsOccFill.style.transform = `scaleX(${clamp(snap.utilizationPct / 100, 0, 1).toFixed(3)})`;
+    if (analyticsFocusNote) analyticsFocusNote.textContent = snap.focusNote;
+
+    if (analyticsMetrics) {
+      analyticsMetrics.innerHTML = (snap.metrics || []).map((m) => `
+        <div class="analytics-metric-row">
+          <div class="analytics-metric-head">
+            <span>${escapeHtml(m.label)}</span>
+            <span class="analytics-metric-val">${escapeHtml(m.value)}</span>
+          </div>
+          <div class="analytics-bar-track" aria-hidden="true">
+            <div class="analytics-bar-fill" style="transform: scaleX(${clamp((m.pct || 0) / 100, 0, 1).toFixed(3)});"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    if (analyticsAgents) {
+      const agents = snap.activeAgents || [];
+      if (!agents.length) {
+        analyticsAgents.innerHTML = '<li class="analytics-agent-item"><p class="analytics-agent-act">Open parcel ready for future development.</p></li>';
+      } else {
+        analyticsAgents.innerHTML = agents.map((a) => `
+          <li class="analytics-agent-item">
+            <div class="analytics-agent-top">
+              <span class="analytics-agent-name">${escapeHtml(a.name)}</span>
+              <span class="analytics-agent-role">${escapeHtml(a.role)}</span>
+            </div>
+            <p class="analytics-agent-act">${escapeHtml(a.activity)}</p>
+            <div class="analytics-agent-meta">
+              <span>${escapeHtml(a.mood)}</span>
+              <span>${a.energyPct}% energy</span>
+            </div>
+          </li>
+        `).join('');
+      }
+    }
+
+    if (analyticsChart) {
+      const vals = snap.hourlyTraffic || [];
+      const maxVal = Math.max(1, ...vals);
+      const nowIdx = Math.floor((globalTime / 14) % 12);
+      analyticsChart.innerHTML = vals.map((v, i) => `
+        <div class="analytics-chart-bar${i === nowIdx ? ' is-now' : ''}" style="transform: scaleY(${clamp(v / maxVal, 0.08, 1).toFixed(3)});" title="${v} agents"></div>
+      `).join('');
+    }
+  }
+
+  function closeBuildingAnalytics() {
+    activeAnalyticsPlot = null;
+    if (analyticsSidebar) {
+      analyticsSidebar.classList.remove('is-open');
+      analyticsSidebar.setAttribute('aria-hidden', 'true');
+    }
+    targetViewOffset = 0;
+    delete viewport.dataset.analytics;
+  }
+
+  function openBuildingAnalytics(plot) {
+    if (!plot) return;
     if (window.CityLife) window.CityLife.cancelCamera();
-    const view = DISTRICT_VIEWS[name] || DISTRICT_VIEWS.all;
-    districtBtns.forEach((b) => {
-      const active = b.dataset.district === name;
-      b.classList.toggle('is-active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
-    setDistrictMenuOpen(false);
+    if (phase === 'sky' || phase === 'intro') setPhase('city');
+    closeTimeline();
+    closeMarket();
+    clearExteriorGuide();
+    clearGhostState();
+    detailSheet.classList.remove('is-open', 'is-book-open');
+    detailSheet.setAttribute('aria-hidden', 'true');
+    spiralState = null;
+
+    // Sync active region & shadow frustum if user searched directly across regions
+    const plotRegion = plot.region === 'living' ? 'living' : 'downtown';
+    if (plotRegion !== activeRegion) {
+      activeRegion = plotRegion;
+      updateRegionToggleUI();
+      focusSunOnRegion(plotRegion);
+    }
+
+    // Gentle non-spiraling focus pan toward the selected building
+    const center = getPlotWorldCenter(plot);
+    const selfH = window.CityBuildings ? window.CityBuildings.getPlotHeight(plot) : 4.5;
+    const targetPos = new THREE.Vector3(center.x, plot.status === 'built' ? clamp(selfH * 0.34, 1.0, 6.0) : 0.6, center.z);
+    const dist = plot.style === 'skyscraper' ? 32 : plot.style === 'tower' ? 24 : 20;
+    const endPos = new THREE.Vector3(center.x + dist * 0.68, Math.max(selfH * 0.95 + 10, 15), center.z + dist * 0.78);
+
+    activeAnalyticsPlot = plot;
+    renderBuildingAnalytics(plot);
+    if (analyticsSidebar) {
+      analyticsSidebar.classList.add('is-open');
+      analyticsSidebar.setAttribute('aria-hidden', 'false');
+    }
+    viewport.dataset.analytics = 'open';
+    targetViewOffset = width > 820 ? Math.min(width * 0.34, 372) * 0.5 : 0;
+
+    controls.enabled = false;
+    returnState = {
+      startPos: camera.position.clone(),
+      startTarget: controls.target.clone(),
+      endPos,
+      endTarget: targetPos,
+      elapsed: 0,
+      duration: prefersReducedMotion ? 0.25 : 0.9,
+    };
+  }
+
+  function driveToRegion(targetRegion) {
+    const dest = targetRegion === 'living' ? 'living' : 'downtown';
+    if (window.CityLife) window.CityLife.cancelCamera();
+    closeBuildingAnalytics();
+    closeTimeline();
+    closeMarket();
+    clearExteriorGuide();
     clearGhostState();
     detailSheet.classList.remove('is-book-open', 'is-open');
     detailSheet.setAttribute('aria-hidden', 'true');
+    targetViewOffset = 0;
+    spiralState = null;
+    returnState = null;
+
+    activeRegion = dest;
+    updateRegionToggleUI();
+    focusSunOnRegion(dest);
+
+    const curve = (window.LivingRegion && typeof window.LivingRegion.getRoadCurve === 'function')
+      ? window.LivingRegion.getRoadCurve(THREE)
+      : null;
+
+    const endView = REGION_VIEWS[dest] || REGION_VIEWS.downtown;
+    if (!curve || prefersReducedMotion) {
+      controls.enabled = false;
+      returnState = {
+        startPos: camera.position.clone(),
+        startTarget: controls.target.clone(),
+        endPos: endView.pos.clone(),
+        endTarget: endView.target.clone(),
+        elapsed: 0,
+        duration: prefersReducedMotion ? 0.35 : 1.4,
+      };
+      setPhase('city');
+      return;
+    }
+
+    if (regionToggleBtn) regionToggleBtn.disabled = true;
+    controls.enabled = false;
+    roadDriveState = {
+      curve,
+      reverse: dest === 'downtown',
+      startPos: camera.position.clone(),
+      startTarget: controls.target.clone(),
+      endPos: endView.pos.clone(),
+      endTarget: endView.target.clone(),
+      elapsed: 0,
+      duration: 3.1,
+    };
+    setPhase('traveling');
+  }
+
+  function toggleRegion() {
+    if (roadDriveState) return;
+    driveToRegion(activeRegion === 'living' ? 'downtown' : 'living');
+  }
+
+  function flyToDistrict(name) {
+    if (name === 'living' || name === 'downtown') {
+      driveToRegion(name);
+      return;
+    }
+    if (name === 'all') {
+      driveToRegion('downtown');
+      return;
+    }
+    const view = DISTRICT_VIEWS[name] || REGION_VIEWS.downtown;
+    closeBuildingAnalytics();
+    clearGhostState();
     targetViewOffset = 0;
     spiralState = null;
     controls.enabled = false;
@@ -773,20 +1033,12 @@
     setPhase('city');
   }
 
-  districtBtns.forEach((btn) => {
-    btn.addEventListener('click', () => flyToDistrict(btn.dataset.district));
-  });
-
-  if (districtToggleBtn && districtMenu) {
-    districtToggleBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setDistrictMenuOpen(!districtMenu.classList.contains('is-open'));
-    });
-    document.addEventListener('click', (e) => {
-      if (districtMenu.classList.contains('is-open') && districtNav && !districtNav.contains(e.target)) {
-        setDistrictMenuOpen(false);
-      }
-    });
+  if (regionToggleBtn) {
+    regionToggleBtn.addEventListener('click', toggleRegion);
+    updateRegionToggleUI();
+  }
+  if (analyticsCloseBtn) {
+    analyticsCloseBtn.addEventListener('click', closeBuildingAnalytics);
   }
 
   if (rotateDismissBtn && rotateOverlay) {
@@ -795,8 +1047,12 @@
     });
   }
 
-  // --- Collision-Free 360 Spiral Fly-To + Opening Field Notebook ---
+  // --- Collision-Free 360 Spiral Fly-To + Opening Field Notebook (shelved when LEGACY_MODES.spiralCamera is false) ---
   function focusPlotWithSpiral(plot) {
+    if (!LEGACY_MODES.spiralCamera) {
+      openBuildingAnalytics(plot);
+      return;
+    }
     if (window.CityLife) window.CityLife.cancelCamera();
     if (phase === 'sky' || phase === 'intro') setPhase('city');
     closeTimeline();
@@ -1270,7 +1526,8 @@
   // --- Search / Type-to-Jump ---
   function updateSearchResults(query) {
     const q = query.trim().toLowerCase();
-    const matches = cityData.plots.filter((p) => {
+    const pool = allPlots.length ? allPlots : cityData.plots;
+    const matches = pool.filter((p) => {
       if (!q) return p.status !== 'empty';
       return (
         p.id.toLowerCase().includes(q) ||
@@ -1314,7 +1571,8 @@
     if (e.key === 'Enter') {
       const q = searchInput.value.trim().toLowerCase();
       if (!q) return;
-      const match = cityData.plots.find((p) =>
+      const pool = allPlots.length ? allPlots : cityData.plots;
+      const match = pool.find((p) =>
         p.id.toLowerCase() === q ||
         (p.title && p.title.toLowerCase().includes(q)) ||
         (p.district && p.district.toLowerCase().includes(q)) ||
@@ -1368,8 +1626,9 @@
 
   function spawnExteriorGuide(plot) {
     clearExteriorGuide();
+    if (!LEGACY_MODES.interiorGuide) return;
     if (!plot || plot.status !== 'built' || !window.CityInterior) return;
-    const center = gridToWorld(plot.gx + plot.w * 0.5, plot.gy + plot.h * 0.5);
+    const center = getPlotWorldCenter(plot);
     const doorZ = center.z + plot.h * TILE * 0.28;
     const standZ = center.z + plot.h * TILE * 0.44;
     const guide = window.CityInterior.createGuideFigure(THREE);
@@ -1609,8 +1868,10 @@
 
     const hits = raycaster.intersectObjects(pickables, false);
     if (hits.length > 0) {
-      const plot = cityData.plots.find((p) => p.id === hits[0].object.userData.plotId);
+      const plot = findAnyPlot(hits[0].object.userData.plotId);
       if (plot) focusPlotWithSpiral(plot);
+    } else if (activeAnalyticsPlot) {
+      closeBuildingAnalytics();
     }
   });
 
@@ -1618,10 +1879,11 @@
   if (brandBtn) {
     brandBtn.addEventListener('click', () => {
       if (phase === 'focused' || phase === 'spiraling') closeDetailSheet();
-      else if (phase === 'city') flyToDistrict('all');
+      else if (activeAnalyticsPlot) closeBuildingAnalytics();
+      else if (phase === 'city') driveToRegion('downtown');
     });
   }
-  backToSkyBtn.addEventListener('click', () => { clearExteriorGuide(); triggerAscend(); });
+  backToSkyBtn.addEventListener('click', () => { clearExteriorGuide(); closeBuildingAnalytics(); triggerAscend(); });
   backToCityBtn.addEventListener('click', () => {
     if (phase === 'interior') exitInteriorTour();
     else { clearExteriorGuide(); closeDetailSheet(); }
@@ -1629,6 +1891,7 @@
   timelineBtn.addEventListener('click', () => {
     const open = !timelineSheet.classList.contains('is-open');
     clearExteriorGuide();
+    closeBuildingAnalytics();
     closeDetailSheet();
     if (open) {
       closeMarket();
@@ -1642,7 +1905,7 @@
 
   viewport.addEventListener('click', (e) => {
     if (window.CityLife && window.CityLife.isIntro()) { window.CityLife.skipIntro(); e.stopPropagation(); return; }
-    if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.notebook-stage') || e.target.closest('.blueprint-overlay') || e.target.closest('#council-sheet') || e.target.closest('#interior-bar') || e.target.closest('.onboarding-layer')) return;
+    if (e.target.closest('button') || e.target.closest('input') || e.target.closest('.notebook-stage') || e.target.closest('.analytics-sidebar') || e.target.closest('.blueprint-overlay') || e.target.closest('#council-sheet') || e.target.closest('#interior-bar') || e.target.closest('.onboarding-layer')) return;
     if (phase === 'sky' || phase === 'intro') triggerDive();
   });
 
@@ -1659,8 +1922,8 @@
     if ((e.key === 'Enter' || e.key === ' ') && (phase === 'sky' || phase === 'intro')) {
       e.preventDefault(); triggerDive();
     } else if (e.key === 'Escape') {
-      if (districtMenu && districtMenu.classList.contains('is-open')) setDistrictMenuOpen(false);
-      else if (blueprintOverlay && blueprintOverlay.classList.contains('is-open')) closeBlueprint();
+      if (blueprintOverlay && blueprintOverlay.classList.contains('is-open')) closeBlueprint();
+      else if (activeAnalyticsPlot) closeBuildingAnalytics();
       else if (phase === 'interior') exitInteriorTour();
       else if (detailSheet.classList.contains('is-open') || phase === 'spiraling') { clearExteriorGuide(); closeDetailSheet(); }
       else if (marketSheet && marketSheet.classList.contains('is-open')) closeMarket();
@@ -1702,7 +1965,7 @@
       last = now;
       return;
     }
-    const isTransitioning = phase === 'diving' || phase === 'ascending' || phase === 'spiraling' || !!returnState || fpDragging || fpKeys.size > 0 || !!exteriorGuideAnim || (window.CityLife && window.CityLife.isAnimating());
+    const isTransitioning = phase === 'diving' || phase === 'ascending' || phase === 'spiraling' || phase === 'traveling' || !!roadDriveState || !!returnState || fpDragging || fpKeys.size > 0 || !!exteriorGuideAnim || (window.CityLife && window.CityLife.isAnimating());
     const isRecentlyActive = (now - lastUserInputTime) < 1200;
     if (!isTransitioning && !isRecentlyActive && (now - lastIdleRender) < 33) {
       return;
@@ -1788,6 +2051,10 @@
       c.mesh.position.set((gx - COLS * 0.5) * TILE, 0, (gy - ROWS * 0.5) * TILE);
     }
 
+    if (window.LivingRegion && cityBuilt) {
+      window.LivingRegion.update(dt, globalTime);
+    }
+
     const prevOffset = activeViewOffset;
     if (Math.abs(targetViewOffset - activeViewOffset) < 0.6) {
       activeViewOffset = targetViewOffset;
@@ -1810,7 +2077,36 @@
     if (window.CityLife) window.CityLife.update(dt, now);
     if (window.CityLife && window.CityLife.drivesCamera()) hideGuidePrompt();
 
-    if (phase === 'spiraling' && spiralState) {
+    if (phase === 'traveling' && roadDriveState) {
+      hideGuidePrompt();
+      roadDriveState.elapsed += dt;
+      const rawT = clamp(roadDriveState.elapsed / roadDriveState.duration, 0, 1);
+      const t = easeInOutCubic(rawT);
+      const u = roadDriveState.reverse ? (1 - t) : t;
+      const roadPt = roadDriveState.curve.getPointAt(u);
+      const lookU = clamp(roadDriveState.reverse ? (u - 0.14) : (u + 0.14), 0, 1);
+      const lookPt = roadDriveState.curve.getPointAt(lookU);
+
+      // Blend smoothly from start overview -> low scenic coastal road drive -> destination overview
+      const driveBlend = Math.sin(rawT * Math.PI);
+      const roadCamPos = _tmpRoadPos.set(roadPt.x + 8, 12.5 + Math.sin(rawT * Math.PI) * 3.5, roadPt.z + (roadDriveState.reverse ? 10 : -10));
+      const roadTarget = _tmpRoadTarget.set(lookPt.x, 1.4, lookPt.z);
+
+      camera.position.lerpVectors(roadDriveState.startPos, roadDriveState.endPos, t);
+      camera.position.lerp(roadCamPos, driveBlend * 0.86);
+      controls.target.lerpVectors(roadDriveState.startTarget, roadDriveState.endTarget, t);
+      controls.target.lerp(roadTarget, driveBlend * 0.82);
+      camera.lookAt(controls.target);
+
+      if (rawT >= 1) {
+        camera.position.copy(roadDriveState.endPos);
+        controls.target.copy(roadDriveState.endTarget);
+        roadDriveState = null;
+        if (regionToggleBtn) regionToggleBtn.disabled = false;
+        controls.enabled = true;
+        setPhase('city');
+      }
+    } else if (phase === 'spiraling' && spiralState) {
       hideGuidePrompt();
       spiralState.elapsed += dt;
       const rawT = clamp(spiralState.elapsed / spiralState.duration, 0, 1);
@@ -1897,6 +2193,9 @@
         } else if (detailSheet.classList.contains('is-open') && activeDetailPlot) {
           renderDetailMarket(activeDetailPlot);
         }
+        if (activeAnalyticsPlot && analyticsSidebar && analyticsSidebar.classList.contains('is-open')) {
+          renderBuildingAnalytics(activeAnalyticsPlot);
+        }
       }
     }
 
@@ -1906,6 +2205,8 @@
   let marketTickAcc = 0;
   let lastCloudVeilOpacity = '0';
   const _tmpLook = new THREE.Vector3();
+  const _tmpRoadPos = new THREE.Vector3();
+  const _tmpRoadTarget = new THREE.Vector3();
   const cachedRoadMaxCol = 40;
   requestAnimationFrame(animate);
 })();

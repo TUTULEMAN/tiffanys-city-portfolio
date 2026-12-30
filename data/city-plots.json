@@ -776,16 +776,18 @@
     },
     {
       "id": "V1",
+      "region": "downtown",
       "district": "civic",
       "gx": 16,
       "gy": 5,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Civic Lot V1",
-      "buildingType": "Cultural Pavilion Site",
-      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "university",
+      "title": "Tiffany's University",
+      "buildingType": "Research University",
+      "date": "2026-12",
+      "description": "Central collegiate quad with a clocktower cupola, twin lecture halls, seminar rooms, and a courtyard for collaborative research."
     },
     {
       "id": "V2",
@@ -802,29 +804,33 @@
     },
     {
       "id": "V3",
+      "region": "downtown",
       "district": "civic",
       "gx": 16,
       "gy": 16,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Civic Lot V3",
-      "buildingType": "Museum Annex Lot",
-      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "library",
+      "title": "Grand City Library",
+      "buildingType": "Research Library",
+      "date": "2026-12",
+      "description": "Monumental limestone colonnade surrounding a double-height sunlit reading hall, open archives, and quiet study mezzanines."
     },
     {
       "id": "V4",
+      "region": "downtown",
       "district": "civic",
       "gx": 16,
       "gy": 22,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Civic Lot V4",
-      "buildingType": "Community Hall Site",
-      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "museum",
+      "title": "Museum of Design & Science",
+      "buildingType": "Civic Museum",
+      "date": "2026-12",
+      "description": "Cantilevered travertine gallery wings under sawtooth north-light skylights, framing a glass atrium and public sculpture court."
     },
     {
       "id": "V5",
