@@ -57,3 +57,5 @@ npm test
 - `.github/workflows/static.yml`: single static GitHub Pages deployment workflow.
 - `AI_HARNESS_SANDBOX_IDEA.md`: blueprint for the public non-generative AI sandbox toward AGI.
 - `docs/PLATFORM_MIGRATION_ARCHITECTURE.md`: target architecture, cost estimates, storage adapter contract, and roadmap for migrating off GitHub Pages.
+- `js/storage-adapter.js`: async `StorageAdapter` (offline `localStorage` default + Phase 1 remote API client).
+- `infra/`: ready-to-connect Cloudflare Workers API Gateway, Postgres + `pgvector` schema, Tier 0/1 CPU worker, Courthouse sandbox runner, `.env.example`, importable n8n workflow JSON, and setup guide (`infra/README.md`).

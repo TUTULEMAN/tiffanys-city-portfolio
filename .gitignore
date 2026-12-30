@@ -4,3 +4,6 @@ node_modules/
 *.log
 __pycache__/
 .env
+infra/.env
+.dev.vars
+infra/api-worker/.dev.vars

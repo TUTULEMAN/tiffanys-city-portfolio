@@ -1,0 +1,197 @@
+{
+  "name": "Tiffany's City - Makeshift Infra Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "tiffanys-city-ingest",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook",
+      "name": "Webhook (API Gateway)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.headers['x-city-secret']}}",
+              "operation": "equals",
+              "value2": "={{$env.N8N_WEBHOOK_SECRET}}"
+            }
+          ]
+        }
+      },
+      "id": "node-auth",
+      "name": "Auth Guard",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$json.body.eventType}}",
+        "rules": {
+          "rules": [
+            { "value2": "heartbeat", "outputKey": "heartbeat" },
+            { "value2": "event", "outputKey": "event" },
+            { "value2": "verify", "outputKey": "verify" },
+            { "value2": "escalate_tier2", "outputKey": "escalate_tier2" }
+          ]
+        }
+      },
+      "id": "node-switch",
+      "name": "Route Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [640, 280]
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "=lease:{{$json.body.residentId}}",
+        "value": "={{$now.toMillis()}}",
+        "expire": true,
+        "ttl": 90
+      },
+      "id": "node-redis",
+      "name": "Redis 90s Lease",
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [920, 80]
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "schema": "public",
+        "table": "events",
+        "columns": "resident_id,event_type,tier,accepted,points,payload_json"
+      },
+      "id": "node-postgres",
+      "name": "Postgres Events Ledger",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2,
+      "position": [920, 240]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.SANDBOX_RUNNER_URL}}/verify",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{$json.body}}"
+      },
+      "id": "node-sandbox",
+      "name": "Courthouse Sandbox",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [920, 400]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{Number($json.dailySpendUsd || 0)}}",
+              "operation": "smaller",
+              "value2": "={{Number($env.HARD_MONTHLY_BUDGET_USD || 5) / 30}}"
+            }
+          ]
+        }
+      },
+      "id": "node-budget",
+      "name": "Tier 2 Budget Guard ($5/mo cap)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [920, 560]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 3 * * *" }]
+        }
+      },
+      "id": "node-cron",
+      "name": "Nightly Backup Cron (3am)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [180, 620]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.ALERT_WEBHOOK_URL}}",
+        "method": "POST",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"event\":\"backup_or_alert\",\"ts\":{{$now.toMillis()}}}"
+      },
+      "id": "node-backup-alert",
+      "name": "Backup Snapshot & Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [440, 620]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\":true,\"serverNowMs\":{{$now.toMillis()}}}"
+      },
+      "id": "node-respond-ok",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1220, 240]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseCode": 401,
+        "responseBody": "{\"ok\":false,\"error\":\"unauthorized\"}"
+      },
+      "id": "node-respond-401",
+      "name": "Reject Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [640, 480]
+    }
+  ],
+  "connections": {
+    "Webhook (API Gateway)": {
+      "main": [[{ "node": "Auth Guard", "type": "main", "index": 0 }]]
+    },
+    "Auth Guard": {
+      "main": [
+        [{ "node": "Route Switch", "type": "main", "index": 0 }],
+        [{ "node": "Reject Unauthorized", "type": "main", "index": 0 }]
+      ]
+    },
+    "Route Switch": {
+      "main": [
+        [{ "node": "Redis 90s Lease", "type": "main", "index": 0 }],
+        [{ "node": "Postgres Events Ledger", "type": "main", "index": 0 }],
+        [{ "node": "Courthouse Sandbox", "type": "main", "index": 0 }],
+        [{ "node": "Tier 2 Budget Guard ($5/mo cap)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Redis 90s Lease": {
+      "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]]
+    },
+    "Postgres Events Ledger": {
+      "main": [[{ "node": "Respond OK", "type": "main", "index": 0 }]]
+    },
+    "Courthouse Sandbox": {
+      "main": [[{ "node": "Postgres Events Ledger", "type": "main", "index": 0 }]]
+    },
+    "Nightly Backup Cron (3am)": {
+      "main": [[{ "node": "Backup Snapshot & Alert", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

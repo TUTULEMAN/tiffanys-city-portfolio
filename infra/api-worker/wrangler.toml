@@ -1,0 +1,22 @@
+name = "tiffanys-city-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+LEASE_TTL_SECONDS = "90"
+ADMIN_KILL_SWITCH = "false"
+CORS_ALLOWED_ORIGINS = "https://tutuleman.github.io"
+HARD_MONTHLY_BUDGET_USD = "5"
+
+# Uncomment after creating your R2 bucket in Cloudflare Dashboard:
+# [[r2_buckets]]
+# binding = "ARTIFACTS_BUCKET"
+# bucket_name = "tiffanys-city"
+
+# Store secrets via `wrangler secret put <NAME>` (never paste into this file):
+# - WORKER_JWT_SECRET
+# - DATABASE_URL
+# - REDIS_URL
+# - REDIS_TOKEN
+# - TIER2_API_KEY
+# - N8N_WEBHOOK_SECRET
