@@ -1,4 +1,4 @@
-/* Living & Coast region builder for Tiffany's City (scenic road, golf course, parks, volleyball, palms, traffic) */
+/* Living & Coast region builder for Tiffany's City (scenic road, golf course, parks, volleyball, palms) */
 (function () {
   'use strict';
 
@@ -193,8 +193,6 @@
   ];
 
   let _roadCurve = null;
-  let _loopCurve = null;
-  let _roadCars = [];
   let _flagMeshes = [];
 
   function getRoadCurve(THREE) {
@@ -694,57 +692,6 @@
     group.add(frondIM);
   }
 
-  function buildTrafficCars(THREE, group, MAT) {
-    const bodyGeo = new THREE.BoxGeometry(1.05, 0.42, 2.05);
-    const cabinGeo = new THREE.BoxGeometry(0.88, 0.34, 1.05);
-    const wheelGeo = new THREE.BoxGeometry(0.18, 0.24, 0.36);
-
-    const palette = [0x3d4852, 0x6b6f6a, 0x9e9b93, 0x2c363f, 0x7c5c4e, 0x4b5c51];
-    const loopPts = [
-      new THREE.Vector3(16, 0, 106),
-      new THREE.Vector3(-46, 0, 106),
-      new THREE.Vector3(-46, 0, 182),
-      new THREE.Vector3(51, 0, 182),
-      new THREE.Vector3(51, 0, 106)
-    ];
-    _loopCurve = new THREE.CatmullRomCurve3(loopPts, true, 'catripetal', 0.08);
-
-    const connector = getRoadCurve(THREE);
-    _roadCars = [];
-
-    for (let i = 0; i < 8; i++) {
-      const car = new THREE.Group();
-      const bodyMat = new THREE.MeshStandardMaterial({ color: palette[i % palette.length], roughness: 0.52, metalness: 0.25 });
-      const body = new THREE.Mesh(bodyGeo, bodyMat);
-      body.position.y = 0.34;
-      body.castShadow = true;
-      car.add(body);
-
-      const cabin = new THREE.Mesh(cabinGeo, MAT.glass);
-      cabin.position.set(0, 0.66, -0.1);
-      car.add(cabin);
-
-      [[-0.5, 0.14, 0.6], [0.5, 0.14, 0.6], [-0.5, 0.14, -0.6], [0.5, 0.14, -0.6]].forEach(([wx, wy, wz]) => {
-        const w = new THREE.Mesh(wheelGeo, MAT.darkSteel);
-        w.position.set(wx, wy, wz);
-        car.add(w);
-      });
-
-      const isLoop = i >= 3;
-      const laneOffset = i % 2 === 0 ? 1.05 : -1.05;
-      _roadCars.push({
-        mesh: car,
-        curve: isLoop ? _loopCurve : connector,
-        isLoop,
-        t: isLoop ? (i - 3) / 5 : i / 3,
-        dir: i % 2 === 0 ? 1 : -1,
-        speed: isLoop ? 0.022 + (i % 3) * 0.004 : 0.068 + (i % 2) * 0.015,
-        laneOffset
-      });
-      group.add(car);
-    }
-  }
-
   function makeNetMaterial(THREE) {
     const c = document.createElement('canvas');
     c.width = 128;
@@ -798,40 +745,12 @@
     buildParks(THREE, group, MAT, mats);
     buildVolleyballCourts(THREE, group, MAT, mats);
     buildPalmTrees(THREE, group, MAT, mats);
-    buildTrafficCars(THREE, group, MAT);
-
     worldGroup.add(group);
     return group;
   }
 
   function update(dt, t) {
-    const safeDt = Math.min(dt || 0, 0.08);
-    const up = { x: 0, y: 1, z: 0 };
-
-    for (let i = 0; i < _roadCars.length; i++) {
-      const c = _roadCars[i];
-      if (c.isLoop) {
-        c.t = (c.t + c.dir * c.speed * safeDt + 1) % 1;
-      } else {
-        c.t += c.dir * c.speed * safeDt;
-        if (c.t > 0.98) { c.t = 0.98; c.dir = -1; }
-        if (c.t < 0.02) { c.t = 0.02; c.dir = 1; }
-      }
-      const pt = c.curve.getPointAt(c.t);
-      const tan = c.curve.getTangentAt(c.t);
-      const tx = tan.x * c.dir;
-      const tz = tan.z * c.dir;
-      const len = Math.hypot(tx, tz) || 1;
-      const nx = tx / len;
-      const nz = tz / len;
-      // Right-hand perpendicular vector from up x tan
-      const sx = up.y * nz;
-      const sz = -up.y * nx;
-      c.mesh.position.set(pt.x + sx * c.laneOffset, 0.06, pt.z + sz * c.laneOffset);
-      c.mesh.rotation.y = Math.atan2(nx, nz);
-    }
-
-    // Subtle ocean-breeze wave on golf flagsticks
+    // Subtle ocean-breeze wave on golf flagsticks (no fake decorative road traffic)
     for (let i = 0; i < _flagMeshes.length; i++) {
       const f = _flagMeshes[i];
       f.rotation.y = Math.sin((t || 0) * 2.1 + f.userData.phase) * 0.14;

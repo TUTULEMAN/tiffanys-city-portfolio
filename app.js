@@ -431,7 +431,14 @@
   const plotGroups = new Map();
   const pickables = [];
   const craneBooms = [];
-  const cars = [];
+  const agentVehicles = new Map();
+  const agentLastPos = new Map();
+  const residentVehiclePalette = {
+    nora: 0x4f6d7a,
+    tomas: 0x8f5b46,
+    ines: 0x627050,
+    caleb: 0xa68d65
+  };
   let livingPlots = [];
   let allPlots = [];
   let cityBuilt = false;
@@ -653,31 +660,7 @@
     }
     allPlots = [...cityData.plots, ...livingPlots];
 
-    // Animated cars cruising main avenues (no shadow casting so zero orphan baked shadows)
-    const carColors = [0x3d4347, 0x5c5b57, 0x6e5f52, 0xbcb8ae, 0x45524b];
-    [
-      { axis: 'x', row: 4, pos: 5, dir: 1, speed: 1.7, col: carColors[0] },
-      { axis: 'x', row: 9, pos: 26, dir: -1, speed: 1.5, col: carColors[1] },
-      { axis: 'x', row: 15, pos: 12, dir: 1, speed: 1.6, col: carColors[2] },
-      { axis: 'x', row: 21, pos: 32, dir: -1, speed: 1.4, col: carColors[3] },
-      { axis: 'x', row: 27, pos: 18, dir: 1, speed: 1.5, col: carColors[4] },
-      { axis: 'x', row: 32, pos: 36, dir: -1, speed: 1.45, col: carColors[0] },
-      { axis: 'z', colIdx: 4, pos: 6, dir: 1, speed: 1.35, col: carColors[4] },
-      { axis: 'z', colIdx: 10, pos: 18, dir: -1, speed: 1.3, col: carColors[0] },
-      { axis: 'z', colIdx: 15, pos: 3, dir: 1, speed: 1.35, col: carColors[1] },
-      { axis: 'z', colIdx: 22, pos: 14, dir: -1, speed: 1.25, col: carColors[2] },
-      { axis: 'z', colIdx: 28, pos: 22, dir: 1, speed: 1.2, col: carColors[3] },
-      { axis: 'z', colIdx: 34, pos: 9, dir: -1, speed: 1.3, col: carColors[1] },
-      { axis: 'z', colIdx: 40, pos: 28, dir: 1, speed: 1.25, col: carColors[4] },
-    ].forEach((c) => {
-      const m = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color: c.col, roughness: 0.55, metalness: 0.25 });
-      addBox(m, 1.05, 0.36, 0.58, 0, 0.16, 0, mat, false);
-      addBox(m, 0.54, 0.28, 0.48, -0.05, 0.52, 0, MAT.darkSteel, false);
-      if (c.axis === 'z') m.rotation.y = Math.PI * 0.5;
-      worldGroup.add(m);
-      cars.push({ ...c, mesh: m });
-    });
+    // Vehicles are spawned 1:1 in syncAgentVehicles() only for actively commuting residents.
 
     if (window.CityMarket) {
       renderMarketLedger(window.CityMarket.recalc(data));
@@ -2009,16 +1992,54 @@
     for (let i = 0; i < craneBooms.length; i++) {
       craneBooms[i].rotation.y = Math.sin(globalTime * 0.25 + i) * 0.45;
     }
-    const roadMaxCol = cachedRoadMaxCol;
-    for (let i = 0; i < cars.length; i++) {
-      const c = cars[i];
-      c.pos += c.dir * c.speed * dt;
-      const limit = c.axis === 'x' ? roadMaxCol + 0.6 : ROWS;
-      if (c.pos > limit - 0.3) c.pos = 0.3;
-      if (c.pos < 0.3) c.pos = limit - 0.3;
-      const gx = c.axis === 'x' ? c.pos : c.colIdx + 0.5 + (c.dir > 0 ? -0.16 : 0.16);
-      const gy = c.axis === 'x' ? c.row + 0.5 + (c.dir > 0 ? 0.16 : -0.16) : c.pos;
-      c.mesh.position.set((gx - COLS * 0.5) * TILE, 0, (gy - ROWS * 0.5) * TILE);
+    // Sync road vehicles 1:1 with real commuting residents (0 fake filler cars)
+    if (window.CityLife && cityBuilt) {
+      const lifeState = window.CityLife.getState();
+      const residents = (lifeState && lifeState.roles && Array.isArray(lifeState.roles.residents))
+        ? lifeState.roles.residents
+        : [];
+      const seenIds = new Set();
+      for (let i = 0; i < residents.length; i++) {
+        const r = residents[i];
+        const commuting = r.mode === 'toWork' || r.mode === 'toHome';
+        if (!commuting || !r.world) {
+          const prevCar = agentVehicles.get(r.id);
+          if (prevCar) prevCar.visible = false;
+          agentLastPos.set(r.id, r.world ? { x: r.world.x, z: r.world.z } : null);
+          continue;
+        }
+        seenIds.add(r.id);
+        let car = agentVehicles.get(r.id);
+        if (!car) {
+          car = new THREE.Group();
+          car.name = 'commuter-' + r.id;
+          const colorHex = residentVehiclePalette[r.id] || 0x4b5560;
+          const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55, metalness: 0.25 });
+          // Compact open-cab commuter cart so the resident remains visible inside and clickable
+          addBox(car, 0.72, 0.22, 1.24, 0, 0.1, 0, bodyMat, false);
+          addBox(car, 0.64, 0.18, 0.08, 0, 0.32, 0.34, MAT.glass, false);
+          addBox(car, 0.14, 0.16, 0.22, -0.34, 0.04, 0.4, MAT.darkSteel, false);
+          addBox(car, 0.14, 0.16, 0.22, 0.34, 0.04, 0.4, MAT.darkSteel, false);
+          addBox(car, 0.14, 0.16, 0.22, -0.34, 0.04, -0.4, MAT.darkSteel, false);
+          addBox(car, 0.14, 0.16, 0.22, 0.34, 0.04, -0.4, MAT.darkSteel, false);
+          worldGroup.add(car);
+          agentVehicles.set(r.id, car);
+        }
+        car.visible = true;
+        car.position.set(r.world.x, 0.02, r.world.z);
+        const last = agentLastPos.get(r.id);
+        if (last) {
+          const dx = r.world.x - last.x;
+          const dz = r.world.z - last.z;
+          if (Math.abs(dx) + Math.abs(dz) > 0.005) {
+            car.rotation.y = Math.atan2(dx, dz);
+          }
+        }
+        agentLastPos.set(r.id, { x: r.world.x, z: r.world.z });
+      }
+      for (const [id, car] of agentVehicles.entries()) {
+        if (!seenIds.has(id)) car.visible = false;
+      }
     }
 
     if (window.LivingRegion && cityBuilt) {
