@@ -591,6 +591,10 @@
       }
     }
 
+    if (plot.status === 'built') {
+      batchStaticPlotMeshes(THREE, g, hit);
+    }
+
     // Tag every mesh inside the plot group so app.js can fade/ghost neighbors during focus
     g.traverse((obj) => {
       if (obj.isMesh || obj.isLineSegments) {
@@ -599,6 +603,103 @@
     });
 
     return g;
+  }
+
+  // Merge static meshes sharing material/shadow/uv signature to cut draw calls 5-10x
+  function batchStaticPlotMeshes(THREE, plotGroup, hitMesh) {
+    plotGroup.updateMatrixWorld(true);
+    const invRoot = new THREE.Matrix4().copy(plotGroup.matrixWorld).invert();
+    const relMat = new THREE.Matrix4();
+    const normMat = new THREE.Matrix3();
+    const buckets = new Map();
+    const toRemove = [];
+
+    plotGroup.traverse((obj) => {
+      if (!obj.isMesh || obj === hitMesh || obj.userData.skipBatch) return;
+      if (!obj.geometry || !obj.material || Array.isArray(obj.material)) return;
+      const posAttr = obj.geometry.attributes.position;
+      if (!posAttr) return;
+      const hasUV = Boolean(obj.geometry.attributes.uv);
+      const key = `${obj.material.uuid}|${obj.castShadow ? 1 : 0}${obj.receiveShadow ? 1 : 0}|${hasUV ? 1 : 0}`;
+      if (!buckets.has(key)) {
+        buckets.set(key, {
+          material: obj.material,
+          castShadow: Boolean(obj.castShadow),
+          receiveShadow: Boolean(obj.receiveShadow),
+          hasUV,
+          positions: [],
+          normals: [],
+          uvs: [],
+          vertCount: 0,
+        });
+      }
+      const b = buckets.get(key);
+      const src = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry;
+      const pA = src.attributes.position;
+      const nA = src.attributes.normal;
+      const uA = hasUV ? src.attributes.uv : null;
+
+      relMat.multiplyMatrices(invRoot, obj.matrixWorld);
+      normMat.getNormalMatrix(relMat);
+      const v = new THREE.Vector3();
+      const n = new THREE.Vector3();
+      const posArr = new Float32Array(pA.count * 3);
+      const norArr = new Float32Array(pA.count * 3);
+      const uvArr = hasUV ? new Float32Array(pA.count * 2) : null;
+      for (let i = 0; i < pA.count; i++) {
+        v.fromBufferAttribute(pA, i).applyMatrix4(relMat);
+        posArr[i * 3] = v.x;
+        posArr[i * 3 + 1] = v.y;
+        posArr[i * 3 + 2] = v.z;
+        if (nA) {
+          n.fromBufferAttribute(nA, i).applyMatrix3(normMat).normalize();
+        } else {
+          n.set(0, 1, 0);
+        }
+        norArr[i * 3] = n.x;
+        norArr[i * 3 + 1] = n.y;
+        norArr[i * 3 + 2] = n.z;
+        if (uA) {
+          uvArr[i * 2] = uA.getX(i);
+          uvArr[i * 2 + 1] = uA.getY(i);
+        }
+      }
+      b.positions.push(posArr);
+      b.normals.push(norArr);
+      if (hasUV) b.uvs.push(uvArr);
+      b.vertCount += pA.count;
+      if (src !== obj.geometry) src.dispose();
+      toRemove.push(obj);
+    });
+
+    if (toRemove.length <= 2) return;
+    for (const mesh of toRemove) {
+      if (mesh.parent) mesh.parent.remove(mesh);
+    }
+    for (const b of buckets.values()) {
+      const posOut = new Float32Array(b.vertCount * 3);
+      const norOut = new Float32Array(b.vertCount * 3);
+      const uvOut = b.hasUV ? new Float32Array(b.vertCount * 2) : null;
+      let offset3 = 0;
+      let offset2 = 0;
+      for (let i = 0; i < b.positions.length; i++) {
+        posOut.set(b.positions[i], offset3);
+        norOut.set(b.normals[i], offset3);
+        offset3 += b.positions[i].length;
+        if (b.hasUV) {
+          uvOut.set(b.uvs[i], offset2);
+          offset2 += b.uvs[i].length;
+        }
+      }
+      const merged = new THREE.BufferGeometry();
+      merged.setAttribute('position', new THREE.BufferAttribute(posOut, 3));
+      merged.setAttribute('normal', new THREE.BufferAttribute(norOut, 3));
+      if (b.hasUV) merged.setAttribute('uv', new THREE.BufferAttribute(uvOut, 2));
+      const m = new THREE.Mesh(merged, b.material);
+      m.castShadow = b.castShadow;
+      m.receiveShadow = b.receiveShadow;
+      plotGroup.add(m);
+    }
   }
 
   // --- Empty lot (district-aware ground surface) ---

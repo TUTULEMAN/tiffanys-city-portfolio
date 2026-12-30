@@ -59,10 +59,19 @@
     return ctx.gridToWorld(plot.gx + plot.w * 0.5, plot.gy + plot.h * 0.5);
   }
 
-  // Yard point in front of a built plot: inside the plot edge, clear of the walls.
+  // Yard point in front of a built plot, aligned with the street-facing door (plot.rotY).
   function yardPoint(plot, side = 0) {
     const center = plotCenter(plot);
-    return { x: center.x + side * 1.1, z: center.z + plot.h * ctx.TILE * 0.46 };
+    const rot = plot.rotY || 0;
+    const cos = Math.cos(rot);
+    const sin = Math.sin(rot);
+    const localX = side * 0.9;
+    const halfForward = Math.abs(sin) > 0.5 ? plot.w : plot.h;
+    const localZ = halfForward * ctx.TILE * 0.48;
+    return {
+      x: center.x + localX * cos + localZ * sin,
+      z: center.z - localX * sin + localZ * cos,
+    };
   }
 
   function homePlotFor(avatarId) {

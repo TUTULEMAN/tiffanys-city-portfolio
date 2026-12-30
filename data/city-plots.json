@@ -41,479 +41,6 @@
   },
   "plots": [
     {
-      "id": "M1",
-      "district": "commercial",
-      "gx": 11,
-      "gy": 5,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "skyscraper",
-      "title": "Glass Horizon Skyscraper",
-      "buildingType": "High-Rise Tower",
-      "date": "2026-12",
-      "software": "Rhino, Grasshopper and Revit",
-      "description": "A tapering crystalline tower wrapped in triple-glazed curtain walls, sky-garden notches every six floors, and a public lantern crown.",
-      "inspiration": "Biophilic supertalls that weave vertical pocket parks into sleek structural steel diagrids.",
-      "inspirations": [
-        {
-          "image": "assets/inspo/inspo_tower.webp",
-          "caption": "Sky Garden Curtain Wall",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/glass-horizon"
-        },
-        {
-          "image": "assets/inspo/inspo_pavilion.webp",
-          "caption": "Lantern Atrium Roof",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/lantern-atrium"
-        }
-      ],
-      "materials": [
-        {
-          "name": "Low-Iron Blue Curtain Glass",
-          "swatch": "#7fa8bd"
-        },
-        {
-          "name": "Anodized Silver Aluminum",
-          "swatch": "#c4c9cc"
-        },
-        {
-          "name": "Structural Diagrid Steel",
-          "swatch": "#4e565c"
-        },
-        {
-          "name": "Sky-Garden Planter Soil",
-          "swatch": "#6f9157"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-10",
-          "note": "Wind-tunnel massing taper and core efficiency study"
-        },
-        {
-          "date": "2026-11",
-          "note": "Curtain-wall mullion rhythm and sky-garden terraces"
-        },
-        {
-          "date": "2026-12",
-          "note": "Completed high-rise facade and beacon crown"
-        }
-      ]
-    },
-    {
-      "id": "B4",
-      "district": "commercial",
-      "gx": 5,
-      "gy": 5,
-      "w": 3,
-      "h": 2,
-      "status": "built",
-      "style": "tower",
-      "title": "Atrium Commons Tower",
-      "buildingType": "Civic Mid-Rise",
-      "date": "2026-11",
-      "software": "Revit and Twinmotion",
-      "description": "A limestone and glass corner tower anchored by a landscaped podium, recessed balcony slabs, and a planted rooftop terrace.",
-      "inspiration": "Early modernist setback towers reinterpreted with daylight atriums and breathable green edges.",
-      "inspirations": [
-        {
-          "image": "assets/inspo/inspo_tower.webp",
-          "caption": "Limestone Setback Tower",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/atrium-tower"
-        },
-        {
-          "image": "assets/inspo/inspo_pavilion.webp",
-          "caption": "Daylight Podium Study",
-          "url": "https://www.dezeen.com",
-          "label": "dezeen.com/daylight-podium"
-        }
-      ],
-      "materials": [
-        {
-          "name": "Honed Limestone",
-          "swatch": "#dcd6c9"
-        },
-        {
-          "name": "Solar-Control Curtain Glass",
-          "swatch": "#6f9ab0"
-        },
-        {
-          "name": "Brushed Champagne Metal",
-          "swatch": "#b6a58d"
-        },
-        {
-          "name": "Granite Podium Paving",
-          "swatch": "#8c8982"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-10",
-          "note": "Urban setback and podium circulation concept"
-        },
-        {
-          "date": "2026-11",
-          "note": "Completed facade modulation and rooftop crown"
-        }
-      ]
-    },
-    {
-      "id": "B3",
-      "district": "commercial",
-      "gx": 5,
-      "gy": 10,
-      "w": 2,
-      "h": 2,
-      "status": "in-progress",
-      "style": "tower",
-      "title": "Mid-Rise Timber Studio",
-      "buildingType": "Mixed Use Housing",
-      "date": "2026-12",
-      "software": "Blender and AutoCAD",
-      "description": "Currently in massing and structural framing, exploring cross-laminated timber for warm, low-carbon urban living.",
-      "inspiration": "Contemporary mass-timber housing prototypes that bring cabin warmth into dense city blocks.",
-      "materials": [
-        {
-          "name": "Cross-Laminated Timber",
-          "swatch": "#c49f72"
-        },
-        {
-          "name": "Recycled Steel Core",
-          "swatch": "#697074"
-        },
-        {
-          "name": "Cast Concrete Podium",
-          "swatch": "#b9b3a7"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-12",
-          "note": "Site excavation and structural core framing underway"
-        }
-      ]
-    },
-    {
-      "id": "A1",
-      "district": "civic",
-      "gx": 16,
-      "gy": 1,
-      "w": 2,
-      "h": 2,
-      "status": "built",
-      "style": "cabin",
-      "title": "Cedar Lakehouse Study",
-      "buildingType": "Waterfront Residence",
-      "date": "2026-09",
-      "software": "SketchUp and Enscape",
-      "description": "Cantilevered timber volumes resting on dark piers above still water, designed to frame horizon light and maintain quiet privacy.",
-      "inspiration": "Nordic lakeside boathouses and Japanese engawa verandas where architecture hovers lightly over nature.",
-      "inspirations": [
-        {
-          "image": "assets/inspo/inspo_cabin.webp",
-          "caption": "Nordic Lakehouse",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/nordic-lakehouse"
-        }
-      ],
-      "materials": [
-        {
-          "name": "Western Red Cedar",
-          "swatch": "#b99164"
-        },
-        {
-          "name": "Darkened Steel Fascia",
-          "swatch": "#383532"
-        },
-        {
-          "name": "Sedum Green Roof",
-          "swatch": "#6f9157"
-        },
-        {
-          "name": "Low-Iron Glazing",
-          "swatch": "#8cb3c4"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-08",
-          "note": "Initial hand sketch and waterfront massing study"
-        },
-        {
-          "date": "2026-09",
-          "note": "Completed cantilevered cedar model and roof planting"
-        }
-      ]
-    },
-    {
-      "id": "B2",
-      "district": "civic",
-      "gx": 23,
-      "gy": 5,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "pavilion",
-      "title": "Curved Glass Pavilion",
-      "buildingType": "Cultural Pavilion",
-      "date": "2026-11",
-      "software": "Rhino and Grasshopper",
-      "description": "Soft organic twin volumes wrapped in smooth white precast shells, deep daylight glazing, and walkable planted roof terraces.",
-      "inspiration": "Fluid topography and botanical conservatories where built form dissolves into sculpted lawns.",
-      "inspirations": [
-        {
-          "image": "assets/inspo/inspo_pavilion.webp",
-          "caption": "Sculpted Park Pavilion",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/glass-pavilion"
-        }
-      ],
-      "materials": [
-        {
-          "name": "White Precast Concrete",
-          "swatch": "#ece8e0"
-        },
-        {
-          "name": "Curved Low-Iron Glass",
-          "swatch": "#91b9cc"
-        },
-        {
-          "name": "Vertical Oak Louvers",
-          "swatch": "#b8966f"
-        },
-        {
-          "name": "Lawn Roof Substrate",
-          "swatch": "#789e60"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-10",
-          "note": "Parametric shell form-finding in Grasshopper"
-        },
-        {
-          "date": "2026-11",
-          "note": "Structural glazing and roof terrace detailing"
-        }
-      ]
-    },
-    {
-      "id": "B6",
-      "district": "civic",
-      "gx": 23,
-      "gy": 10,
-      "w": 3,
-      "h": 3,
-      "status": "in-progress",
-      "style": "pavilion",
-      "title": "Botanical Reading Hall",
-      "buildingType": "Public Library",
-      "date": "2026-12",
-      "software": "Archicad",
-      "description": "A quiet daylight-filled community reading room framed by curving timber ribs, with foundations laid.",
-      "inspiration": "Quiet forest libraries where soft zenithal light falls onto natural timber reading tables.",
-      "materials": [
-        {
-          "name": "Glulam White Oak",
-          "swatch": "#c4a379"
-        },
-        {
-          "name": "Board-Formed Concrete",
-          "swatch": "#b6b0a5"
-        },
-        {
-          "name": "Frosted Clerestory Glass",
-          "swatch": "#b8ced6"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-12",
-          "note": "Foundation pad and site plan submitted"
-        }
-      ]
-    },
-    {
-      "id": "R1",
-      "district": "residential",
-      "gx": 29,
-      "gy": 10,
-      "w": 3,
-      "h": 2,
-      "status": "built",
-      "style": "house",
-      "title": "Gables Family House",
-      "buildingType": "Single-Family Home",
-      "date": "2026-11",
-      "software": "SketchUp and LayOut",
-      "description": "A warm pitched-roof family home pairing pale limewashed brick, deep cedar porches, and bright gable dormers overlooking a garden lane.",
-      "inspiration": "Contemporary Nordic cottages that balance steep traditional silhouettes with wide garden glazing.",
-      "inspirations": [
-        {
-          "image": "assets/inspo/inspo_villa.webp",
-          "caption": "Gabled Garden Cottage",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/gables-house"
-        },
-        {
-          "image": "assets/inspo/inspo_courtyard.webp",
-          "caption": "Porch Timber Detail",
-          "url": "https://www.dezeen.com",
-          "label": "dezeen.com/timber-porch"
-        }
-      ],
-      "materials": [
-        {
-          "name": "Limewashed Brick",
-          "swatch": "#e4ded3"
-        },
-        {
-          "name": "Standing-Seam Slate Roof",
-          "swatch": "#4d555c"
-        },
-        {
-          "name": "Natural White Oak Porch",
-          "swatch": "#c4a379"
-        },
-        {
-          "name": "Garden Lawn",
-          "swatch": "#749c5b"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-10",
-          "note": "Gable roofline proportions and porch sun study"
-        },
-        {
-          "date": "2026-11",
-          "note": "Completed framing drawings and garden landscaping"
-        }
-      ]
-    },
-    {
-      "id": "A2",
-      "district": "residential",
-      "gx": 35,
-      "gy": 10,
-      "w": 2,
-      "h": 2,
-      "status": "built",
-      "style": "courtyard",
-      "title": "Brick Courtyard Residence",
-      "buildingType": "Courtyard House",
-      "date": "2026-10",
-      "software": "Revit",
-      "description": "A multi-level terracotta brick home organized around a sheltered timber deck and lap pool that brings daylight deep into every room.",
-      "inspiration": "Mid-century brick courtyard houses that turn inward for calm microclimates and layered greenery.",
-      "inspirations": [
-        {
-          "image": "assets/inspo/inspo_courtyard.webp",
-          "caption": "Brick Courtyard Sanctuary",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/brick-courtyard"
-        }
-      ],
-      "materials": [
-        {
-          "name": "Hand-Molded Terracotta Brick",
-          "swatch": "#9d4b3c"
-        },
-        {
-          "name": "Teak Decking",
-          "swatch": "#b88a62"
-        },
-        {
-          "name": "Black Anodized Aluminum",
-          "swatch": "#2f3234"
-        },
-        {
-          "name": "Native Courtyard Grass",
-          "swatch": "#6d9656"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-09",
-          "note": "Floor plan and courtyard solar orientation"
-        },
-        {
-          "date": "2026-10",
-          "note": "Facade brick bond study and completed model"
-        }
-      ]
-    },
-    {
-      "id": "C2",
-      "district": "residential",
-      "gx": 29,
-      "gy": 16,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "modern",
-      "title": "Terraced Stone Villa",
-      "buildingType": "Private Villa",
-      "date": "2026-12",
-      "software": "Rhino and V-Ray",
-      "description": "Stacked travertine limestone volumes stepping down toward a quiet infinity reflecting pool, shaded by vertical cedar screens.",
-      "inspiration": "Mediterranean hillside villas shaped by thick thermal stone walls, deep overhangs, and still water.",
-      "inspirations": [
-        {
-          "image": "assets/inspo/inspo_villa.webp",
-          "caption": "Travertine Hillside Villa",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/stone-villa"
-        },
-        {
-          "image": "assets/inspo/inspo_courtyard.webp",
-          "caption": "Reflecting Pool Court",
-          "url": "https://www.archdaily.com",
-          "label": "archdaily.com/pool-court"
-        }
-      ],
-      "materials": [
-        {
-          "name": "Travertine Limestone",
-          "swatch": "#dfd7c6"
-        },
-        {
-          "name": "Vertical Cedar Screen",
-          "swatch": "#a8825b"
-        },
-        {
-          "name": "Turquoise Mosaic Pool",
-          "swatch": "#559eb5"
-        },
-        {
-          "name": "Limestone Coping",
-          "swatch": "#ece6d9"
-        }
-      ],
-      "image": null,
-      "history": [
-        {
-          "date": "2026-11",
-          "note": "Section drawings and afternoon daylight study"
-        },
-        {
-          "date": "2026-12",
-          "note": "Completed terraced massing and reflecting pool"
-        }
-      ]
-    },
-    {
       "id": "S1",
       "district": "beach",
       "gx": 41,
@@ -570,7 +97,8 @@
           "date": "2026-11",
           "note": "Completed veranda canopy and cedar louver detailing"
         }
-      ]
+      ],
+      "rotY": -1.5708
     },
     {
       "id": "S2",
@@ -629,399 +157,8 @@
           "date": "2026-12",
           "note": "Completed stucco massing and boardwalk deck"
         }
-      ]
-    },
-    {
-      "id": "C1",
-      "district": "commercial",
-      "gx": 1,
-      "gy": 5,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "skyscraper",
-      "title": "Harbor Research Tower",
-      "buildingType": "High-Rise Research Tower",
-      "description": "Tall crystalline tower housing systems engineering teams and skyline collaboration labs.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "C3",
-      "district": "commercial",
-      "gx": 1,
-      "gy": 10,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C3",
-      "buildingType": "Commercial Parcel",
-      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "C4",
-      "district": "commercial",
-      "gx": 5,
-      "gy": 16,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "tower",
-      "title": "Civic Innovation Center",
-      "buildingType": "Mid-Rise Office",
-      "description": "Limestone and glass podium tower dedicated to urban planning and open tools.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "C5",
-      "district": "commercial",
-      "gx": 11,
-      "gy": 10,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "tower",
-      "title": "Eastgate Design Hub",
-      "buildingType": "Design Studio Tower",
-      "description": "Stepped architectural mid-rise framing the north park edge.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "C6",
-      "district": "commercial",
-      "gx": 11,
-      "gy": 16,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "skyscraper",
-      "title": "Northside AI Lab",
-      "buildingType": "Research Skyscraper",
-      "description": "Multi-tiered research skyscraper anchored beside the central civic quad.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "C7",
-      "district": "commercial",
-      "gx": 5,
-      "gy": 22,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C7",
-      "buildingType": "Mid-Rise Commercial Lot",
-      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "C8",
-      "district": "commercial",
-      "gx": 11,
-      "gy": 22,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C8",
-      "buildingType": "Commercial Parcel",
-      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "C9",
-      "district": "commercial",
-      "gx": 1,
-      "gy": 16,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C9",
-      "buildingType": "Studio District Lot",
-      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "C10",
-      "district": "commercial",
-      "gx": 1,
-      "gy": 22,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C10",
-      "buildingType": "Commercial Parcel",
-      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "C11",
-      "district": "commercial",
-      "gx": 5,
-      "gy": 1,
-      "w": 3,
-      "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C11",
-      "buildingType": "Gateway Office Site",
-      "description": "Reserved 3x2 parcel in the commercial district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "C12",
-      "district": "commercial",
-      "gx": 11,
-      "gy": 1,
-      "w": 3,
-      "h": 2,
-      "status": "built",
-      "style": "tower",
-      "title": "Foundry Studio Loft",
-      "buildingType": "Mixed-Use Studio",
-      "description": "Warm stone and steel loft building with planted rooftop terrace.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "V1",
-      "region": "downtown",
-      "district": "civic",
-      "gx": 16,
-      "gy": 5,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "university",
-      "title": "Tiffany's University",
-      "buildingType": "Research University",
-      "date": "2026-12",
-      "description": "Central collegiate quad with a clocktower cupola, twin lecture halls, seminar rooms, and a courtyard for collaborative research."
-    },
-    {
-      "id": "V2",
-      "district": "civic",
-      "gx": 19,
-      "gy": 1,
-      "w": 2,
-      "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Civic Lot V2",
-      "buildingType": "Civic Garden Site",
-      "description": "Reserved 2x2 parcel in the civic district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "V3",
-      "region": "downtown",
-      "district": "civic",
-      "gx": 16,
-      "gy": 16,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "library",
-      "title": "Grand City Library",
-      "buildingType": "Research Library",
-      "date": "2026-12",
-      "description": "Monumental limestone colonnade surrounding a double-height sunlit reading hall, open archives, and quiet study mezzanines."
-    },
-    {
-      "id": "V4",
-      "region": "downtown",
-      "district": "civic",
-      "gx": 16,
-      "gy": 22,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "museum",
-      "title": "Museum of Design & Science",
-      "buildingType": "Civic Museum",
-      "date": "2026-12",
-      "description": "Cantilevered travertine gallery wings under sawtooth north-light skylights, framing a glass atrium and public sculpture court."
-    },
-    {
-      "id": "V5",
-      "district": "civic",
-      "gx": 23,
-      "gy": 22,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "pavilion",
-      "title": "Botanical Conservatory",
-      "buildingType": "Civic Pavilion",
-      "description": "Curved glazed conservatory pavilion bordering the south sculpture garden.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "V6",
-      "district": "civic",
-      "gx": 23,
-      "gy": 1,
-      "w": 3,
-      "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Civic Lot V6",
-      "buildingType": "Botanical Courtyard Site",
-      "description": "Reserved 3x2 parcel in the civic district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "V7",
-      "district": "civic",
-      "gx": 16,
-      "gy": 28,
-      "w": 3,
-      "h": 3,
-      "status": "built",
-      "style": "library",
-      "title": "Scholars Courtyard Hall",
-      "buildingType": "Archive & Study Hall",
-      "description": "Quiet colonnaded reading annex supporting campus fellows.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "V8",
-      "district": "civic",
-      "gx": 23,
-      "gy": 28,
-      "w": 3,
-      "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Civic Lot V8",
-      "buildingType": "Neighborhood Commons",
-      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "H1",
-      "district": "residential",
-      "gx": 29,
-      "gy": 5,
-      "w": 3,
-      "h": 2,
-      "status": "built",
-      "style": "suburban",
-      "title": "Maple Terrace House",
-      "buildingType": "Single-Family Home",
-      "description": "Two-story gabled home with dormer window, front porch, and backyard patio.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "H2",
-      "district": "residential",
-      "gx": 35,
-      "gy": 5,
-      "w": 3,
-      "h": 2,
-      "status": "built",
-      "style": "courtyard",
-      "title": "Oakridge Courtyard Home",
-      "buildingType": "Courtyard Residence",
-      "description": "Warm brick courtyard residence tucked along the quiet residential block.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "H3",
-      "district": "residential",
-      "gx": 35,
-      "gy": 16,
-      "w": 3,
-      "h": 2,
-      "status": "built",
-      "style": "modern",
-      "title": "Cedar Row Villa",
-      "buildingType": "Modern Residence",
-      "description": "Terraced modern stone home with private pool and shaded terrace.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "H4",
-      "district": "residential",
-      "gx": 29,
-      "gy": 22,
-      "w": 3,
-      "h": 2,
-      "status": "built",
-      "style": "house",
-      "title": "Parkside Gables Home",
-      "buildingType": "Single-Family Home",
-      "description": "Gabled family house facing the eastern park promenade.",
-      "date": "2026-12",
-      "region": "downtown"
-    },
-    {
-      "id": "H5",
-      "district": "residential",
-      "gx": 35,
-      "gy": 22,
-      "w": 3,
-      "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Residential Lot H5",
-      "buildingType": "Residence Site",
-      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "H6",
-      "district": "residential",
-      "gx": 29,
-      "gy": 28,
-      "w": 3,
-      "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Residential Lot H6",
-      "buildingType": "Quiet Cul-de-Sac Lot",
-      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "H7",
-      "district": "residential",
-      "gx": 35,
-      "gy": 28,
-      "w": 3,
-      "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Residential Lot H7",
-      "buildingType": "Corner Home Lot",
-      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "H8",
-      "district": "residential",
-      "gx": 29,
-      "gy": 1,
-      "w": 3,
-      "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Residential Lot H8",
-      "buildingType": "North Residence Lot",
-      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
-    },
-    {
-      "id": "H9",
-      "district": "residential",
-      "gx": 35,
-      "gy": 1,
-      "w": 3,
-      "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Residential Lot H9",
-      "buildingType": "Hillside Home Lot",
-      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+      ],
+      "rotY": -1.5708
     },
     {
       "id": "S3",
@@ -1036,7 +173,8 @@
       "buildingType": "Coastal Residence",
       "description": "Elevated coastal house overlooking the northern beach stretch.",
       "date": "2026-12",
-      "region": "downtown"
+      "region": "downtown",
+      "rotY": -1.5708
     },
     {
       "id": "S4",
@@ -1051,7 +189,8 @@
       "buildingType": "Coastal Tiki Bar",
       "description": "Thatched-roof boardwalk gathering spot on Downtown's sandy shore.",
       "date": "2026-12",
-      "region": "downtown"
+      "region": "downtown",
+      "rotY": -1.5708
     },
     {
       "id": "S5",
@@ -1066,7 +205,8 @@
       "buildingType": "Coastal Residence",
       "description": "Stilted glass beach house marking the gateway toward Living & Coast.",
       "date": "2026-12",
-      "region": "downtown"
+      "region": "downtown",
+      "rotY": -1.5708
     },
     {
       "id": "S6",
@@ -1079,7 +219,2757 @@
       "style": "empty",
       "title": "Open Beach Lot S6",
       "buildingType": "North Cove Lot",
-      "description": "Reserved 3x2 parcel in the beach district, ready for a new architectural study via git push."
+      "description": "Reserved 3x2 parcel in the beach district, ready for a new architectural study via git push.",
+      "rotY": -1.5708
+    },
+    {
+      "id": "V1",
+      "region": "downtown",
+      "district": "civic",
+      "gx": 16,
+      "gy": 5,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "university",
+      "title": "Tiffany's University",
+      "buildingType": "Research University",
+      "date": "2026-12",
+      "description": "Central collegiate quad with a clocktower cupola, twin lecture halls, seminar rooms, and a courtyard for collaborative research.",
+      "rotY": 0
+    },
+    {
+      "id": "V3",
+      "region": "downtown",
+      "district": "civic",
+      "gx": 16,
+      "gy": 16,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "library",
+      "title": "Grand City Library",
+      "buildingType": "Research Library",
+      "date": "2026-12",
+      "description": "Monumental limestone colonnade surrounding a double-height sunlit reading hall, open archives, and quiet study mezzanines.",
+      "rotY": 0
+    },
+    {
+      "id": "V4",
+      "region": "downtown",
+      "district": "civic",
+      "gx": 16,
+      "gy": 22,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "museum",
+      "title": "Museum of Design & Science",
+      "buildingType": "Civic Museum",
+      "date": "2026-12",
+      "description": "Cantilevered travertine gallery wings under sawtooth north-light skylights, framing a glass atrium and public sculpture court.",
+      "rotY": 0
+    },
+    {
+      "id": "B00N",
+      "gx": 0,
+      "gy": 0,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Corner Exchange 1ANW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B00NE",
+      "gx": 2,
+      "gy": 0,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Arcade Offices 1ANE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B00S",
+      "gx": 0,
+      "gy": 2,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Market Loft 1ASW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B00SE",
+      "gx": 2,
+      "gy": 2,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Atrium Block 1ASE",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "C11",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 0,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C11",
+      "buildingType": "Gateway Office Site",
+      "description": "Reserved 3x2 parcel in the commercial district, ready for a new architectural study via git push.",
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B01N",
+      "gx": 7,
+      "gy": 0,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Atrium Block 1BNE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B01S",
+      "gx": 5,
+      "gy": 2,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Terrace Chambers 1BSW",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B01SE",
+      "gx": 7,
+      "gy": 2,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Studio Suites 1BSE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "C12",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 0,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "tower",
+      "title": "Foundry Studio Loft",
+      "buildingType": "Mixed-Use Studio",
+      "description": "Warm stone and steel loft building with planted rooftop terrace.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B02N",
+      "gx": 13,
+      "gy": 0,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Studio Suites 1CNE",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B02S",
+      "gx": 11,
+      "gy": 2,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Corner Exchange 1CSW",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B02SE",
+      "gx": 13,
+      "gy": 2,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Arcade Offices 1CSE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "A1",
+      "district": "civic",
+      "gx": 16,
+      "gy": 0,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "cabin",
+      "title": "Cedar Lakehouse Study",
+      "buildingType": "Waterfront Residence",
+      "date": "2026-09",
+      "software": "SketchUp and Enscape",
+      "description": "Cantilevered timber volumes resting on dark piers above still water, designed to frame horizon light and maintain quiet privacy.",
+      "inspiration": "Nordic lakeside boathouses and Japanese engawa verandas where architecture hovers lightly over nature.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_cabin.webp",
+          "caption": "Nordic Lakehouse",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/nordic-lakehouse"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Western Red Cedar",
+          "swatch": "#b99164"
+        },
+        {
+          "name": "Darkened Steel Fascia",
+          "swatch": "#383532"
+        },
+        {
+          "name": "Sedum Green Roof",
+          "swatch": "#6f9157"
+        },
+        {
+          "name": "Low-Iron Glazing",
+          "swatch": "#8cb3c4"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-08",
+          "note": "Initial hand sketch and waterfront massing study"
+        },
+        {
+          "date": "2026-09",
+          "note": "Completed cantilevered cedar model and roof planting"
+        }
+      ],
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "V2",
+      "district": "civic",
+      "gx": 19,
+      "gy": 0,
+      "w": 3,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V2",
+      "buildingType": "Civic Garden Site",
+      "description": "Reserved 2x2 parcel in the civic district, ready for a new architectural study via git push.",
+      "rotY": 1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B03S",
+      "gx": 16,
+      "gy": 2,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "civic",
+      "title": "Garden Pavilion 1DSW",
+      "buildingType": "Pavilion",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B03SE",
+      "gx": 19,
+      "gy": 2,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "civic",
+      "title": "Civic Commons 1DSE",
+      "buildingType": "Courtyard",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "V6",
+      "district": "civic",
+      "gx": 23,
+      "gy": 0,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V6",
+      "buildingType": "Botanical Courtyard Site",
+      "description": "Reserved 3x2 parcel in the civic district, ready for a new architectural study via git push.",
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B04N",
+      "gx": 25,
+      "gy": 0,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "civic",
+      "title": "Civic Commons 1ENE",
+      "buildingType": "Pavilion",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B04S",
+      "gx": 23,
+      "gy": 2,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "civic",
+      "title": "Workshop Wing 1ESW",
+      "buildingType": "Courtyard",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B04SE",
+      "gx": 25,
+      "gy": 2,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "library",
+      "district": "civic",
+      "title": "Gallery House 1ESE",
+      "buildingType": "Library",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "H8",
+      "district": "residential",
+      "gx": 29,
+      "gy": 0,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H8",
+      "buildingType": "North Residence Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push.",
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B05N",
+      "gx": 31,
+      "gy": 0,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "residential",
+      "title": "Sycamore Home 1FNE",
+      "buildingType": "Courtyard",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B05S",
+      "gx": 29,
+      "gy": 2,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "residential",
+      "title": "Maple Residence 1FSW",
+      "buildingType": "Modern",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B05SE",
+      "gx": 31,
+      "gy": 2,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "suburban",
+      "district": "residential",
+      "title": "Cedar Townhome 1FSE",
+      "buildingType": "Suburban",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "H9",
+      "district": "residential",
+      "gx": 35,
+      "gy": 0,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H9",
+      "buildingType": "Hillside Home Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push.",
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B06N",
+      "gx": 37,
+      "gy": 0,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "residential",
+      "title": "Cedar Townhome 1GNE",
+      "buildingType": "Modern",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B06S",
+      "gx": 35,
+      "gy": 2,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "suburban",
+      "district": "residential",
+      "title": "Willow House 1GSW",
+      "buildingType": "Suburban",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B06SE",
+      "gx": 37,
+      "gy": 2,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "house",
+      "district": "residential",
+      "title": "Birch Cottage 1GSE",
+      "buildingType": "House",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "C1",
+      "district": "commercial",
+      "gx": 0,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "skyscraper",
+      "title": "Harbor Research Tower",
+      "buildingType": "High-Rise Research Tower",
+      "description": "Tall crystalline tower housing systems engineering teams and skyline collaboration labs.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B10N",
+      "gx": 2,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Market Loft 2ANE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B10S",
+      "gx": 0,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Atrium Block 2ASW",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B10SE",
+      "gx": 2,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Terrace Chambers 2ASE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B4",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "tower",
+      "title": "Atrium Commons Tower",
+      "buildingType": "Civic Mid-Rise",
+      "date": "2026-11",
+      "software": "Revit and Twinmotion",
+      "description": "A limestone and glass corner tower anchored by a landscaped podium, recessed balcony slabs, and a planted rooftop terrace.",
+      "inspiration": "Early modernist setback towers reinterpreted with daylight atriums and breathable green edges.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_tower.webp",
+          "caption": "Limestone Setback Tower",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/atrium-tower"
+        },
+        {
+          "image": "assets/inspo/inspo_pavilion.webp",
+          "caption": "Daylight Podium Study",
+          "url": "https://www.dezeen.com",
+          "label": "dezeen.com/daylight-podium"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Honed Limestone",
+          "swatch": "#dcd6c9"
+        },
+        {
+          "name": "Solar-Control Curtain Glass",
+          "swatch": "#6f9ab0"
+        },
+        {
+          "name": "Brushed Champagne Metal",
+          "swatch": "#b6a58d"
+        },
+        {
+          "name": "Granite Podium Paving",
+          "swatch": "#8c8982"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Urban setback and podium circulation concept"
+        },
+        {
+          "date": "2026-11",
+          "note": "Completed facade modulation and rooftop crown"
+        }
+      ],
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B11N",
+      "gx": 7,
+      "gy": 5,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "tower",
+      "district": "commercial",
+      "title": "Terrace Chambers 2BNE",
+      "buildingType": "Tower",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B11S",
+      "gx": 5,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Studio Suites 2BSW",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B11SE",
+      "gx": 7,
+      "gy": 7,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Corner Exchange 2BSE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "M1",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "skyscraper",
+      "title": "Glass Horizon Skyscraper",
+      "buildingType": "High-Rise Tower",
+      "date": "2026-12",
+      "software": "Rhino, Grasshopper and Revit",
+      "description": "A tapering crystalline tower wrapped in triple-glazed curtain walls, sky-garden notches every six floors, and a public lantern crown.",
+      "inspiration": "Biophilic supertalls that weave vertical pocket parks into sleek structural steel diagrids.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_tower.webp",
+          "caption": "Sky Garden Curtain Wall",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/glass-horizon"
+        },
+        {
+          "image": "assets/inspo/inspo_pavilion.webp",
+          "caption": "Lantern Atrium Roof",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/lantern-atrium"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Low-Iron Blue Curtain Glass",
+          "swatch": "#7fa8bd"
+        },
+        {
+          "name": "Anodized Silver Aluminum",
+          "swatch": "#c4c9cc"
+        },
+        {
+          "name": "Structural Diagrid Steel",
+          "swatch": "#4e565c"
+        },
+        {
+          "name": "Sky-Garden Planter Soil",
+          "swatch": "#6f9157"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Wind-tunnel massing taper and core efficiency study"
+        },
+        {
+          "date": "2026-11",
+          "note": "Curtain-wall mullion rhythm and sky-garden terraces"
+        },
+        {
+          "date": "2026-12",
+          "note": "Completed high-rise facade and beacon crown"
+        }
+      ],
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B12N",
+      "gx": 13,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Corner Exchange 2CNE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B12S",
+      "gx": 11,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Arcade Offices 2CSW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B12SE",
+      "gx": 13,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "tower",
+      "district": "commercial",
+      "title": "Market Loft 2CSE",
+      "buildingType": "Tower",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B2",
+      "district": "civic",
+      "gx": 23,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "title": "Curved Glass Pavilion",
+      "buildingType": "Cultural Pavilion",
+      "date": "2026-11",
+      "software": "Rhino and Grasshopper",
+      "description": "Soft organic twin volumes wrapped in smooth white precast shells, deep daylight glazing, and walkable planted roof terraces.",
+      "inspiration": "Fluid topography and botanical conservatories where built form dissolves into sculpted lawns.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_pavilion.webp",
+          "caption": "Sculpted Park Pavilion",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/glass-pavilion"
+        }
+      ],
+      "materials": [
+        {
+          "name": "White Precast Concrete",
+          "swatch": "#ece8e0"
+        },
+        {
+          "name": "Curved Low-Iron Glass",
+          "swatch": "#91b9cc"
+        },
+        {
+          "name": "Vertical Oak Louvers",
+          "swatch": "#b8966f"
+        },
+        {
+          "name": "Lawn Roof Substrate",
+          "swatch": "#789e60"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Parametric shell form-finding in Grasshopper"
+        },
+        {
+          "date": "2026-11",
+          "note": "Structural glazing and roof terrace detailing"
+        }
+      ],
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B14N",
+      "gx": 25,
+      "gy": 5,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "civic",
+      "title": "Workshop Wing 2ENE",
+      "buildingType": "Modern",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B14S",
+      "gx": 23,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "civic",
+      "title": "Gallery House 2ESW",
+      "buildingType": "Pavilion",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B14SE",
+      "gx": 25,
+      "gy": 7,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "civic",
+      "title": "Reading Annex 2ESE",
+      "buildingType": "Courtyard",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "H1",
+      "district": "residential",
+      "gx": 29,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "suburban",
+      "title": "Maple Terrace House",
+      "buildingType": "Single-Family Home",
+      "description": "Two-story gabled home with dormer window, front porch, and backyard patio.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B15N",
+      "gx": 31,
+      "gy": 5,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "house",
+      "district": "residential",
+      "title": "Maple Residence 2FNE",
+      "buildingType": "House",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B15S",
+      "gx": 29,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "residential",
+      "title": "Cedar Townhome 2FSW",
+      "buildingType": "Courtyard",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B15SE",
+      "gx": 31,
+      "gy": 7,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "residential",
+      "title": "Willow House 2FSE",
+      "buildingType": "Modern",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "H2",
+      "district": "residential",
+      "gx": 35,
+      "gy": 5,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "title": "Oakridge Courtyard Home",
+      "buildingType": "Courtyard Residence",
+      "description": "Warm brick courtyard residence tucked along the quiet residential block.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B16N",
+      "gx": 37,
+      "gy": 5,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "residential",
+      "title": "Willow House 2GNE",
+      "buildingType": "Courtyard",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B16S",
+      "gx": 35,
+      "gy": 7,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "residential",
+      "title": "Birch Cottage 2GSW",
+      "buildingType": "Modern",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B16SE",
+      "gx": 37,
+      "gy": 7,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "suburban",
+      "district": "residential",
+      "title": "Elm Courtyard 2GSE",
+      "buildingType": "Suburban",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "C3",
+      "district": "commercial",
+      "gx": 0,
+      "gy": 10,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C3",
+      "buildingType": "Commercial Parcel",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push.",
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B20N",
+      "gx": 2,
+      "gy": 10,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Atrium Block 3ANE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B20S",
+      "gx": 0,
+      "gy": 12,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Terrace Chambers 3ASW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B20SE",
+      "gx": 2,
+      "gy": 12,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Studio Suites 3ASE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B3",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 10,
+      "w": 2,
+      "h": 2,
+      "status": "in-progress",
+      "style": "tower",
+      "title": "Mid-Rise Timber Studio",
+      "buildingType": "Mixed Use Housing",
+      "date": "2026-12",
+      "software": "Blender and AutoCAD",
+      "description": "Currently in massing and structural framing, exploring cross-laminated timber for warm, low-carbon urban living.",
+      "inspiration": "Contemporary mass-timber housing prototypes that bring cabin warmth into dense city blocks.",
+      "materials": [
+        {
+          "name": "Cross-Laminated Timber",
+          "swatch": "#c49f72"
+        },
+        {
+          "name": "Recycled Steel Core",
+          "swatch": "#697074"
+        },
+        {
+          "name": "Cast Concrete Podium",
+          "swatch": "#b9b3a7"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-12",
+          "note": "Site excavation and structural core framing underway"
+        }
+      ],
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B21N",
+      "gx": 7,
+      "gy": 10,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "tower",
+      "district": "commercial",
+      "title": "Studio Suites 3BNE",
+      "buildingType": "Tower",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B21S",
+      "gx": 5,
+      "gy": 12,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Corner Exchange 3BSW",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B21SE",
+      "gx": 7,
+      "gy": 12,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Arcade Offices 3BSE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "C5",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 10,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "tower",
+      "title": "Eastgate Design Hub",
+      "buildingType": "Design Studio Tower",
+      "description": "Stepped architectural mid-rise framing the north park edge.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B22N",
+      "gx": 13,
+      "gy": 10,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Arcade Offices 3CNE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B22S",
+      "gx": 11,
+      "gy": 12,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Market Loft 3CSW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B22SE",
+      "gx": 13,
+      "gy": 12,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "tower",
+      "district": "commercial",
+      "title": "Atrium Block 3CSE",
+      "buildingType": "Tower",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B6",
+      "district": "civic",
+      "gx": 23,
+      "gy": 10,
+      "w": 2,
+      "h": 2,
+      "status": "in-progress",
+      "style": "pavilion",
+      "title": "Botanical Reading Hall",
+      "buildingType": "Public Library",
+      "date": "2026-12",
+      "software": "Archicad",
+      "description": "A quiet daylight-filled community reading room framed by curving timber ribs, with foundations laid.",
+      "inspiration": "Quiet forest libraries where soft zenithal light falls onto natural timber reading tables.",
+      "materials": [
+        {
+          "name": "Glulam White Oak",
+          "swatch": "#c4a379"
+        },
+        {
+          "name": "Board-Formed Concrete",
+          "swatch": "#b6b0a5"
+        },
+        {
+          "name": "Frosted Clerestory Glass",
+          "swatch": "#b8ced6"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-12",
+          "note": "Foundation pad and site plan submitted"
+        }
+      ],
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B24N",
+      "gx": 25,
+      "gy": 10,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "library",
+      "district": "civic",
+      "title": "Gallery House 3ENE",
+      "buildingType": "Library",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B24S",
+      "gx": 23,
+      "gy": 12,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "modern",
+      "district": "civic",
+      "title": "Reading Annex 3ESW",
+      "buildingType": "Modern",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B24SE",
+      "gx": 25,
+      "gy": 12,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "pavilion",
+      "district": "civic",
+      "title": "Design Hall 3ESE",
+      "buildingType": "Pavilion",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "R1",
+      "district": "residential",
+      "gx": 29,
+      "gy": 10,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "house",
+      "title": "Gables Family House",
+      "buildingType": "Single-Family Home",
+      "date": "2026-11",
+      "software": "SketchUp and LayOut",
+      "description": "A warm pitched-roof family home pairing pale limewashed brick, deep cedar porches, and bright gable dormers overlooking a garden lane.",
+      "inspiration": "Contemporary Nordic cottages that balance steep traditional silhouettes with wide garden glazing.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_villa.webp",
+          "caption": "Gabled Garden Cottage",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/gables-house"
+        },
+        {
+          "image": "assets/inspo/inspo_courtyard.webp",
+          "caption": "Porch Timber Detail",
+          "url": "https://www.dezeen.com",
+          "label": "dezeen.com/timber-porch"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Limewashed Brick",
+          "swatch": "#e4ded3"
+        },
+        {
+          "name": "Standing-Seam Slate Roof",
+          "swatch": "#4d555c"
+        },
+        {
+          "name": "Natural White Oak Porch",
+          "swatch": "#c4a379"
+        },
+        {
+          "name": "Garden Lawn",
+          "swatch": "#749c5b"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-10",
+          "note": "Gable roofline proportions and porch sun study"
+        },
+        {
+          "date": "2026-11",
+          "note": "Completed framing drawings and garden landscaping"
+        }
+      ],
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B25N",
+      "gx": 31,
+      "gy": 10,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "suburban",
+      "district": "residential",
+      "title": "Cedar Townhome 3FNE",
+      "buildingType": "Suburban",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B25S",
+      "gx": 29,
+      "gy": 12,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "house",
+      "district": "residential",
+      "title": "Willow House 3FSW",
+      "buildingType": "House",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B25SE",
+      "gx": 31,
+      "gy": 12,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "residential",
+      "title": "Birch Cottage 3FSE",
+      "buildingType": "Courtyard",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "A2",
+      "district": "residential",
+      "gx": 35,
+      "gy": 10,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "title": "Brick Courtyard Residence",
+      "buildingType": "Courtyard House",
+      "date": "2026-10",
+      "software": "Revit",
+      "description": "A multi-level terracotta brick home organized around a sheltered timber deck and lap pool that brings daylight deep into every room.",
+      "inspiration": "Mid-century brick courtyard houses that turn inward for calm microclimates and layered greenery.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_courtyard.webp",
+          "caption": "Brick Courtyard Sanctuary",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/brick-courtyard"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Hand-Molded Terracotta Brick",
+          "swatch": "#9d4b3c"
+        },
+        {
+          "name": "Teak Decking",
+          "swatch": "#b88a62"
+        },
+        {
+          "name": "Black Anodized Aluminum",
+          "swatch": "#2f3234"
+        },
+        {
+          "name": "Native Courtyard Grass",
+          "swatch": "#6d9656"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-09",
+          "note": "Floor plan and courtyard solar orientation"
+        },
+        {
+          "date": "2026-10",
+          "note": "Facade brick bond study and completed model"
+        }
+      ],
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B26N",
+      "gx": 37,
+      "gy": 10,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "house",
+      "district": "residential",
+      "title": "Birch Cottage 3GNE",
+      "buildingType": "House",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B26S",
+      "gx": 35,
+      "gy": 12,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "residential",
+      "title": "Elm Courtyard 3GSW",
+      "buildingType": "Courtyard",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B26SE",
+      "gx": 37,
+      "gy": 12,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "modern",
+      "district": "residential",
+      "title": "Sycamore Home 3GSE",
+      "buildingType": "Modern",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "C9",
+      "district": "commercial",
+      "gx": 0,
+      "gy": 16,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C9",
+      "buildingType": "Studio District Lot",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push.",
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B30N",
+      "gx": 2,
+      "gy": 16,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Terrace Chambers 4ANE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B30S",
+      "gx": 0,
+      "gy": 18,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Studio Suites 4ASW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B30SE",
+      "gx": 2,
+      "gy": 18,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Corner Exchange 4ASE",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "C4",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 16,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "tower",
+      "title": "Civic Innovation Center",
+      "buildingType": "Mid-Rise Office",
+      "description": "Limestone and glass podium tower dedicated to urban planning and open tools.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B31N",
+      "gx": 7,
+      "gy": 16,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Corner Exchange 4BNE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B31S",
+      "gx": 5,
+      "gy": 18,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Arcade Offices 4BSW",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B31SE",
+      "gx": 7,
+      "gy": 18,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Market Loft 4BSE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "C6",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 16,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "skyscraper",
+      "title": "Northside AI Lab",
+      "buildingType": "Research Skyscraper",
+      "description": "Multi-tiered research skyscraper anchored beside the central civic quad.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B32N",
+      "gx": 13,
+      "gy": 16,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Market Loft 4CNE",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B32S",
+      "gx": 11,
+      "gy": 18,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Atrium Block 4CSW",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B32SE",
+      "gx": 13,
+      "gy": 18,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Terrace Chambers 4CSE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "C2",
+      "district": "residential",
+      "gx": 29,
+      "gy": 16,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "title": "Terraced Stone Villa",
+      "buildingType": "Private Villa",
+      "date": "2026-12",
+      "software": "Rhino and V-Ray",
+      "description": "Stacked travertine limestone volumes stepping down toward a quiet infinity reflecting pool, shaded by vertical cedar screens.",
+      "inspiration": "Mediterranean hillside villas shaped by thick thermal stone walls, deep overhangs, and still water.",
+      "inspirations": [
+        {
+          "image": "assets/inspo/inspo_villa.webp",
+          "caption": "Travertine Hillside Villa",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/stone-villa"
+        },
+        {
+          "image": "assets/inspo/inspo_courtyard.webp",
+          "caption": "Reflecting Pool Court",
+          "url": "https://www.archdaily.com",
+          "label": "archdaily.com/pool-court"
+        }
+      ],
+      "materials": [
+        {
+          "name": "Travertine Limestone",
+          "swatch": "#dfd7c6"
+        },
+        {
+          "name": "Vertical Cedar Screen",
+          "swatch": "#a8825b"
+        },
+        {
+          "name": "Turquoise Mosaic Pool",
+          "swatch": "#559eb5"
+        },
+        {
+          "name": "Limestone Coping",
+          "swatch": "#ece6d9"
+        }
+      ],
+      "image": null,
+      "history": [
+        {
+          "date": "2026-11",
+          "note": "Section drawings and afternoon daylight study"
+        },
+        {
+          "date": "2026-12",
+          "note": "Completed terraced massing and reflecting pool"
+        }
+      ],
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B35N",
+      "gx": 31,
+      "gy": 16,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "residential",
+      "title": "Willow House 4FNE",
+      "buildingType": "Modern",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B35S",
+      "gx": 29,
+      "gy": 18,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "suburban",
+      "district": "residential",
+      "title": "Birch Cottage 4FSW",
+      "buildingType": "Suburban",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B35SE",
+      "gx": 31,
+      "gy": 18,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "house",
+      "district": "residential",
+      "title": "Elm Courtyard 4FSE",
+      "buildingType": "House",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "H3",
+      "district": "residential",
+      "gx": 35,
+      "gy": 16,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "title": "Cedar Row Villa",
+      "buildingType": "Modern Residence",
+      "description": "Terraced modern stone home with private pool and shaded terrace.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B36N",
+      "gx": 37,
+      "gy": 16,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "suburban",
+      "district": "residential",
+      "title": "Elm Courtyard 4GNE",
+      "buildingType": "Suburban",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B36S",
+      "gx": 35,
+      "gy": 18,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "house",
+      "district": "residential",
+      "title": "Sycamore Home 4GSW",
+      "buildingType": "House",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B36SE",
+      "gx": 37,
+      "gy": 18,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "residential",
+      "title": "Maple Residence 4GSE",
+      "buildingType": "Courtyard",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "C10",
+      "district": "commercial",
+      "gx": 0,
+      "gy": 22,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C10",
+      "buildingType": "Commercial Parcel",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push.",
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B40N",
+      "gx": 2,
+      "gy": 22,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Studio Suites 5ANE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B40S",
+      "gx": 0,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Corner Exchange 5ASW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B40SE",
+      "gx": 2,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Arcade Offices 5ASE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "C7",
+      "district": "commercial",
+      "gx": 5,
+      "gy": 22,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C7",
+      "buildingType": "Mid-Rise Commercial Lot",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push.",
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B41N",
+      "gx": 7,
+      "gy": 22,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Arcade Offices 5BNE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B41S",
+      "gx": 5,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Market Loft 5BSW",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B41SE",
+      "gx": 7,
+      "gy": 24,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Atrium Block 5BSE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "C8",
+      "district": "commercial",
+      "gx": 11,
+      "gy": 22,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Commercial Lot C8",
+      "buildingType": "Commercial Parcel",
+      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push.",
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B42N",
+      "gx": 13,
+      "gy": 22,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Atrium Block 5CNE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B42S",
+      "gx": 11,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Terrace Chambers 5CSW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B42SE",
+      "gx": 13,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Studio Suites 5CSE",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "V5",
+      "district": "civic",
+      "gx": 23,
+      "gy": 22,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "title": "Botanical Conservatory",
+      "buildingType": "Civic Pavilion",
+      "description": "Curved glazed conservatory pavilion bordering the south sculpture garden.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B44N",
+      "gx": 25,
+      "gy": 22,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "civic",
+      "title": "Design Hall 5ENE",
+      "buildingType": "Pavilion",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B44S",
+      "gx": 23,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "courtyard",
+      "district": "civic",
+      "title": "Garden Pavilion 5ESW",
+      "buildingType": "Courtyard",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B44SE",
+      "gx": 25,
+      "gy": 24,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "library",
+      "district": "civic",
+      "title": "Civic Commons 5ESE",
+      "buildingType": "Library",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "H4",
+      "district": "residential",
+      "gx": 29,
+      "gy": 22,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "house",
+      "title": "Parkside Gables Home",
+      "buildingType": "Single-Family Home",
+      "description": "Gabled family house facing the eastern park promenade.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B45N",
+      "gx": 31,
+      "gy": 22,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "residential",
+      "title": "Birch Cottage 5FNE",
+      "buildingType": "Courtyard",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B45S",
+      "gx": 29,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "modern",
+      "district": "residential",
+      "title": "Elm Courtyard 5FSW",
+      "buildingType": "Modern",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B45SE",
+      "gx": 31,
+      "gy": 24,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "suburban",
+      "district": "residential",
+      "title": "Sycamore Home 5FSE",
+      "buildingType": "Suburban",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "H5",
+      "district": "residential",
+      "gx": 35,
+      "gy": 22,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H5",
+      "buildingType": "Residence Site",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push.",
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B46N",
+      "gx": 37,
+      "gy": 22,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "residential",
+      "title": "Sycamore Home 5GNE",
+      "buildingType": "Modern",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B46S",
+      "gx": 35,
+      "gy": 24,
+      "w": 2,
+      "h": 3,
+      "status": "built",
+      "style": "suburban",
+      "district": "residential",
+      "title": "Maple Residence 5GSW",
+      "buildingType": "Suburban",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B46SE",
+      "gx": 37,
+      "gy": 24,
+      "w": 3,
+      "h": 3,
+      "status": "built",
+      "style": "house",
+      "district": "residential",
+      "title": "Cedar Townhome 5GSE",
+      "buildingType": "House",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B50N",
+      "gx": 0,
+      "gy": 28,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Studio Suites 6ANW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B50NE",
+      "gx": 2,
+      "gy": 28,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Corner Exchange 6ANE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B50S",
+      "gx": 0,
+      "gy": 30,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Arcade Offices 6ASW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B50SE",
+      "gx": 2,
+      "gy": 30,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Market Loft 6ASE",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B51N",
+      "gx": 5,
+      "gy": 28,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Arcade Offices 6BNW",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B51NE",
+      "gx": 7,
+      "gy": 28,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Market Loft 6BNE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B51S",
+      "gx": 5,
+      "gy": 30,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Atrium Block 6BSW",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B51SE",
+      "gx": 7,
+      "gy": 30,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Terrace Chambers 6BSE",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B52N",
+      "gx": 11,
+      "gy": 28,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Atrium Block 6CNW",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B52NE",
+      "gx": 13,
+      "gy": 28,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "commercial",
+      "title": "Terrace Chambers 6CNE",
+      "buildingType": "Pavilion",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B52S",
+      "gx": 11,
+      "gy": 30,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "commercial",
+      "title": "Studio Suites 6CSW",
+      "buildingType": "Modern",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B52SE",
+      "gx": 13,
+      "gy": 30,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "commercial",
+      "title": "Corner Exchange 6CSE",
+      "buildingType": "Courtyard",
+      "description": "Street-front commercial building with direct sidewalk entrance for commuting residents.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "V7",
+      "district": "civic",
+      "gx": 16,
+      "gy": 28,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "library",
+      "title": "Scholars Courtyard Hall",
+      "buildingType": "Archive & Study Hall",
+      "description": "Quiet colonnaded reading annex supporting campus fellows.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B53N",
+      "gx": 19,
+      "gy": 28,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "library",
+      "district": "civic",
+      "title": "Reading Annex 6DNE",
+      "buildingType": "Library",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B53S",
+      "gx": 16,
+      "gy": 30,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "civic",
+      "title": "Design Hall 6DSW",
+      "buildingType": "Modern",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B53SE",
+      "gx": 19,
+      "gy": 30,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "civic",
+      "title": "Garden Pavilion 6DSE",
+      "buildingType": "Pavilion",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "V8",
+      "district": "civic",
+      "gx": 23,
+      "gy": 28,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Civic Lot V8",
+      "buildingType": "Neighborhood Commons",
+      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push.",
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B54N",
+      "gx": 25,
+      "gy": 28,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "civic",
+      "title": "Garden Pavilion 6ENE",
+      "buildingType": "Modern",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B54S",
+      "gx": 23,
+      "gy": 30,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "pavilion",
+      "district": "civic",
+      "title": "Civic Commons 6ESW",
+      "buildingType": "Pavilion",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B54SE",
+      "gx": 25,
+      "gy": 30,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "civic",
+      "title": "Workshop Wing 6ESE",
+      "buildingType": "Courtyard",
+      "description": "Public-facing civic hall with direct ground-floor entry along the avenue.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "H6",
+      "district": "residential",
+      "gx": 29,
+      "gy": 28,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H6",
+      "buildingType": "Quiet Cul-de-Sac Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push.",
+      "rotY": 3.1416,
+      "region": "downtown"
+    },
+    {
+      "id": "B55N",
+      "gx": 31,
+      "gy": 28,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "house",
+      "district": "residential",
+      "title": "Elm Courtyard 6FNE",
+      "buildingType": "House",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 3.1416
+    },
+    {
+      "id": "B55S",
+      "gx": 29,
+      "gy": 30,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "residential",
+      "title": "Sycamore Home 6FSW",
+      "buildingType": "Courtyard",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "B55SE",
+      "gx": 31,
+      "gy": 30,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "residential",
+      "title": "Maple Residence 6FSE",
+      "buildingType": "Modern",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 0.0
+    },
+    {
+      "id": "H7",
+      "district": "residential",
+      "gx": 35,
+      "gy": 28,
+      "w": 2,
+      "h": 2,
+      "status": "empty",
+      "style": "empty",
+      "title": "Open Residential Lot H7",
+      "buildingType": "Corner Home Lot",
+      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push.",
+      "rotY": -1.5708,
+      "region": "downtown"
+    },
+    {
+      "id": "B56N",
+      "gx": 37,
+      "gy": 28,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "courtyard",
+      "district": "residential",
+      "title": "Maple Residence 6GNE",
+      "buildingType": "Courtyard",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
+    },
+    {
+      "id": "B56S",
+      "gx": 35,
+      "gy": 30,
+      "w": 2,
+      "h": 2,
+      "status": "built",
+      "style": "modern",
+      "district": "residential",
+      "title": "Cedar Townhome 6GSW",
+      "buildingType": "Modern",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": -1.5708
+    },
+    {
+      "id": "B56SE",
+      "gx": 37,
+      "gy": 30,
+      "w": 3,
+      "h": 2,
+      "status": "built",
+      "style": "suburban",
+      "district": "residential",
+      "title": "Willow House 6GSE",
+      "buildingType": "Suburban",
+      "description": "Neighborhood home oriented toward the sidewalk so residents walk straight onto the street.",
+      "date": "2026-12",
+      "region": "downtown",
+      "rotY": 1.5708
     }
   ]
 }

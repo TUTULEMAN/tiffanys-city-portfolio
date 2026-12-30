@@ -229,10 +229,14 @@
 
   const controls = new THREE.OrbitControls(camera, cityCanvas);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.06;
+  controls.dampingFactor = 0.08;
+  controls.screenSpacePanning = false;
+  controls.rotateSpeed = 0.72;
+  controls.panSpeed = 1.15;
+  controls.zoomSpeed = 1.05;
   controls.maxPolarAngle = Math.PI * 0.46;
   controls.minDistance = 6;
-  controls.maxDistance = 220;
+  controls.maxDistance = 240;
   controls.enabled = false;
   controls.target.copy(DEFAULT_CAM_TARGET);
 
@@ -1869,9 +1873,19 @@
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && window.CityLife && window.CityLife.handleEscape()) return;
-    if (e.target.tagName === 'INPUT') return;
+    const tag = e.target && e.target.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
     if (e.target.closest && (e.target.closest('.onboarding-layer') || e.target.closest('.onboarding-bar'))) return;
-    fpKeys.add(e.key.toLowerCase());
+    const k = e.key.toLowerCase();
+    fpKeys.add(k);
+    if ((phase === 'city' || phase === 'focused') && (k === 'arrowup' || k === 'arrowdown' || k === 'arrowleft' || k === 'arrowright')) {
+      e.preventDefault();
+      if (returnState) { returnState = null; controls.enabled = true; }
+      if (window.CityLife && typeof window.CityLife.cancelCamera === 'function') window.CityLife.cancelCamera();
+    } else if ((phase === 'city' || phase === 'focused') && (k === 'w' || k === 'a' || k === 's' || k === 'd' || k === 'q' || k === 'e')) {
+      if (returnState) { returnState = null; controls.enabled = true; }
+      if (window.CityLife && typeof window.CityLife.cancelCamera === 'function') window.CityLife.cancelCamera();
+    }
     if ((e.key === 'Enter' || e.key === ' ') && (phase === 'sky' || phase === 'intro')) {
       e.preventDefault(); triggerDive();
     } else if (e.key === 'Escape') {
@@ -1884,6 +1898,7 @@
     }
   });
   window.addEventListener('keyup', (e) => fpKeys.delete(e.key.toLowerCase()));
+  window.addEventListener('blur', () => fpKeys.clear());
 
   function resize() {
     width = window.innerWidth;
@@ -2138,6 +2153,68 @@
         controls.enabled = true;
       }
     } else if (phase === 'city' || phase === 'focused') {
+      if (fpKeys.size > 0 && controls.enabled) {
+        let fwdIn = 0;
+        let rightIn = 0;
+        let yawIn = 0;
+        let zoomIn = 0;
+        if (fpKeys.has('arrowup') || fpKeys.has('w')) fwdIn += 1;
+        if (fpKeys.has('arrowdown') || fpKeys.has('s')) fwdIn -= 1;
+        if (fpKeys.has('arrowright') || fpKeys.has('d')) rightIn += 1;
+        if (fpKeys.has('arrowleft') || fpKeys.has('a')) rightIn -= 1;
+        if (fpKeys.has('q')) yawIn += 1;
+        if (fpKeys.has('e')) yawIn -= 1;
+        if (fpKeys.has('=') || fpKeys.has('+')) zoomIn += 1;
+        if (fpKeys.has('-') || fpKeys.has('_')) zoomIn -= 1;
+        const boost = fpKeys.has('shift') ? 2.1 : 1.0;
+        if (fwdIn !== 0 || rightIn !== 0) {
+          const fx = controls.target.x - camera.position.x;
+          const fz = controls.target.z - camera.position.z;
+          const flen = Math.hypot(fx, fz) || 1;
+          const fnx = fx / flen;
+          const fnz = fz / flen;
+          // Right vector perpendicular to forward on XZ plane: (fnx, fnz) x (0, 1) = (-fnz, fnx)
+          const rnx = -fnz;
+          const rnz = fnx;
+          const dist = camera.position.distanceTo(controls.target);
+          const speed = clamp(dist * 0.52, 12, 54) * boost * dt;
+          const mx = fnx * fwdIn + rnx * rightIn;
+          const mz = fnz * fwdIn + rnz * rightIn;
+          const mlen = Math.hypot(mx, mz) || 1;
+          const dx = (mx / mlen) * speed;
+          const dz = (mz / mlen) * speed;
+          const nextTx = clamp(controls.target.x + dx, -110, 110);
+          const nextTz = clamp(controls.target.z + dz, -90, 225);
+          const sdx = nextTx - controls.target.x;
+          const sdz = nextTz - controls.target.z;
+          controls.target.x = nextTx;
+          controls.target.z = nextTz;
+          camera.position.x += sdx;
+          camera.position.z += sdz;
+        }
+        if (yawIn !== 0) {
+          const angle = yawIn * 1.15 * boost * dt;
+          const ox = camera.position.x - controls.target.x;
+          const oz = camera.position.z - controls.target.z;
+          const ca = Math.cos(angle);
+          const sa = Math.sin(angle);
+          camera.position.x = controls.target.x + ox * ca - oz * sa;
+          camera.position.z = controls.target.z + ox * sa + oz * ca;
+        }
+        if (zoomIn !== 0) {
+          const ox = camera.position.x - controls.target.x;
+          const oy = camera.position.y - controls.target.y;
+          const oz = camera.position.z - controls.target.z;
+          const dist = Math.hypot(ox, oy, oz) || 1;
+          const nextDist = clamp(dist * (1 - zoomIn * 0.9 * boost * dt), controls.minDistance, controls.maxDistance);
+          const scale = nextDist / dist;
+          camera.position.set(
+            controls.target.x + ox * scale,
+            controls.target.y + oy * scale,
+            controls.target.z + oz * scale
+          );
+        }
+      }
       controls.update();
       if (phase === 'focused') updateGuidePromptPosition();
       else hideGuidePrompt();
