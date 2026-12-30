@@ -555,7 +555,7 @@
           buildMalibuHouse(H, MAT, EM, g, pw, pd, s);
           break;
         case 'suburban':
-          buildSuburbanHome(H, MAT, EM, g, pw, pd, s);
+          buildSuburbanHome(H, MAT, EM, g, pw, pd, s, plot);
           break;
         case 'tikibar':
           buildTikiBar(H, MAT, EM, g, pw, pd, s);
@@ -1315,46 +1315,80 @@
     const k = Math.min(s, 1.25);
     H.addFastBox(g, pw, 0.14, pd, 0, 0, 0, MAT.lawnBright, false, true);
 
-    // Gated motor court driveway apron & low stone entry piers
-    H.addFastBox(g, pw * 0.44, 0.05, pd * 0.32, -pw * 0.22, 0.12, pd * 0.32, EM.driveway, false, true);
-    [-pw * 0.42, -pw * 0.04].forEach((px) => {
-      H.addFastBox(g, 0.36, 1.05, 0.36, px, 0.14, pd * 0.46, MAT.coping, false, true);
-      H.addFastBox(g, 0.42, 0.08, 0.42, px, 1.19, pd * 0.46, EM.flashing, false, false);
-      H.addWallSconce(g, px, 0.72, pd * 0.46 + 0.16, 'z', 1);
-    });
-    H.addFastBox(g, pw * 0.34, 0.62, 0.05, -pw * 0.23, 0.22, pd * 0.46, MAT.darkSteel, false, false);
+    // Low travertine perimeter privacy wall along rear & side edges
+    H.addFastBox(g, pw * 0.96, 0.58, 0.22, 0, 0.14, -pd * 0.47, MAT.stone, false, true);
+    H.addFastBox(g, 0.22, 0.58, pd * 0.72, -pw * 0.47, 0.14, -pd * 0.12, MAT.stone, false, true);
+    H.addFastBox(g, 0.22, 0.58, pd * 0.72, pw * 0.47, 0.14, -pd * 0.12, MAT.stone, false, true);
 
-    // Lap pool with coping & loungers
+    // Gated motor court driveway apron, stone entry piers & warm bollards
+    H.addFastBox(g, pw * 0.44, 0.05, pd * 0.34, -pw * 0.22, 0.12, pd * 0.31, EM.driveway, false, true);
+    [-pw * 0.42, -pw * 0.04].forEach((px) => {
+      H.addFastBox(g, 0.38, 1.08, 0.38, px, 0.14, pd * 0.46, MAT.coping, false, true);
+      H.addFastBox(g, 0.46, 0.09, 0.46, px, 1.22, pd * 0.46, EM.flashing, false, false);
+      H.addWallSconce(g, px, 0.74, pd * 0.46 + 0.18, 'z', 1);
+    });
+    H.addFastBox(g, pw * 0.34, 0.64, 0.05, -pw * 0.23, 0.22, pd * 0.46, MAT.darkSteel, false, false);
+    H.addSteppingStones(g, 0.02 * k, 0.15, pd * 0.38, 3, 0.44 * k, 0.52 * k, 0.3 * k);
+
+    // Lap pool with travertine coping, loungers, side table & umbrella
     const poolX = pw * 0.2;
     const poolZ = pd * 0.26;
-    H.addFastBox(g, pw * 0.4, 0.18, pd * 0.28, poolX, 0.12, poolZ, MAT.coping, false, true);
-    H.addFastBox(g, pw * 0.35, 0.19, pd * 0.22, poolX, 0.12, poolZ, MAT.poolWater, false, true);
-    H.addLoungerLite(g, poolX - 0.55 * k, 0.18, poolZ - pd * 0.17, 0);
-    H.addLoungerLite(g, poolX + 0.25 * k, 0.18, poolZ - pd * 0.17, 0);
-    H.addUmbrellaLite(g, poolX - 0.15 * k, 0.18, poolZ - pd * 0.19, 0.65 * k, MAT.fabric);
+    H.addFastBox(g, pw * 0.44, 0.12, pd * 0.34, poolX, 0.1, poolZ, MAT.stone, false, true);
+    H.addFastBox(g, pw * 0.4, 0.18, pd * 0.26, poolX, 0.12, poolZ, MAT.coping, false, true);
+    H.addFastBox(g, pw * 0.35, 0.19, pd * 0.2, poolX, 0.12, poolZ, MAT.poolWater, false, true);
+    H.addLoungerLite(g, poolX - 0.62 * k, 0.2, poolZ - pd * 0.17, 0);
+    H.addLoungerLite(g, poolX + 0.22 * k, 0.2, poolZ - pd * 0.17, 0);
+    H.addUmbrellaLite(g, poolX - 0.2 * k, 0.2, poolZ - pd * 0.19, 0.68 * k, MAT.fabric);
 
-    // Lower stucco & cedar living pavilion
-    const mW = pw * 0.82;
+    // Lower stucco & cedar living pavilion + recessed entry canopy + garage wing
+    const mW = pw * 0.84;
     const mD = pd * 0.42;
     const mZ = -pd * 0.18;
     H.addWaterTable(g, mW, mD, 0, 0.12, mZ, 0.26);
-    H.addFastBox(g, mW, 2.25 * k, mD, 0, 0.22, mZ, EM.stuccoWarm, true, true);
-    H.addParapetCap(g, mW, mD, 0, 0.22 + 2.25 * k, mZ, 0.16);
-    H.addRecessedWindow(g, mW * 0.72, 1.55 * k, 0.2 * k, 0.44, mZ + mD * 0.5, 'z', 5, 1, true, 1);
+    H.addFastBox(g, mW, 2.28 * k, mD, 0, 0.22, mZ, EM.stuccoWarm, true, true);
+    H.addParapetCap(g, mW, mD, 0, 0.22 + 2.28 * k, mZ, 0.16);
+    H.addRecessedWindow(g, mW * 0.56, 1.62 * k, 0.42 * k, 0.44, mZ + mD * 0.5, 'z', 4, 1, true, 1);
+    H.addRecessedWindow(g, mD * 0.58, 1.32 * k, mW * 0.5, 0.52, mZ, 'x', 2, 1, false, 1);
 
-    // Upper cantilevered cedar & stucco wing
+    // Architectural wood-slat double garage door on west bay
+    H.addFastBox(g, mW * 0.24, 1.48 * k, 0.05, -mW * 0.34, 0.22, mZ + mD * 0.5 + 0.04, MAT.darkSteel, false, false);
+    H.addFastBox(g, mW * 0.22, 1.4 * k, 0.05, -mW * 0.34, 0.22, mZ + mD * 0.5 + 0.09, MAT.teak, false, true);
+    for (let gr = 1; gr <= 3; gr++) {
+      H.addFastBox(g, mW * 0.21, 0.025, 0.025, -mW * 0.34, 0.22 + gr * 0.34 * k, mZ + mD * 0.5 + 0.12, MAT.darkSteel, false, false);
+    }
+
+    // Entry canopy supported by slim champagne columns
+    H.addFastBox(g, 1.55 * k, 0.1, 0.9 * k, 0.15 * k, 1.88 * k, mZ + mD * 0.5 + 0.42, EM.flashing, true, false);
+    H.addColumn(g, -0.48 * k, 0.22, mZ + mD * 0.5 + 0.78, 1.66 * k, 0.055, MAT.champagne, MAT.darkSteel);
+    H.addColumn(g, 0.78 * k, 0.22, mZ + mD * 0.5 + 0.78, 1.66 * k, 0.055, MAT.champagne, MAT.darkSteel);
+
+    // Upper cantilevered cedar & stucco wing + skylight + rooftop pergola
     const uW = mW * 0.62;
     const uD = mD * 0.94;
     const uX = -pw * 0.12;
-    H.addFastBox(g, uW, 1.85 * k, uD, uX, 0.38 + 2.25 * k, mZ - 0.18, MAT.cedar, true, true);
-    H.addParapetCap(g, uW, uD, uX, 0.38 + 4.1 * k, mZ - 0.18, 0.14);
-    H.addRecessedWindow(g, uW * 0.74, 1.15 * k, uX, 0.68 + 2.25 * k, mZ - 0.18 + uD * 0.5, 'z', 4, 1, false, 1);
-    H.addCableRailing(g, mW * 0.22, 0.38 + 2.25 * k, mZ + mD * 0.44, mW * 0.46, 0.36, 'z');
+    const uTop = 0.38 + 4.12 * k;
+    H.addFastBox(g, uW, 1.84 * k, uD, uX, 0.38 + 2.28 * k, mZ - 0.18, MAT.cedar, true, true);
+    H.addParapetCap(g, uW, uD, uX, uTop, mZ - 0.18, 0.14);
+    H.addRecessedWindow(g, uW * 0.76, 1.18 * k, uX, 0.68 + 2.28 * k, mZ - 0.18 + uD * 0.5, 'z', 4, 1, false, 1);
+    H.addCableRailing(g, mW * 0.22, 0.38 + 2.28 * k, mZ + mD * 0.44, mW * 0.46, 0.38, 'z');
+    // Skylight clerestory box on upper roof
+    H.addFastBox(g, uW * 0.36, 0.22, uD * 0.34, uX + 0.2, uTop + 0.08, mZ - 0.25, MAT.darkSteel, false, true);
+    H.addFastBox(g, uW * 0.32, 0.06, uD * 0.3, uX + 0.2, uTop + 0.28, mZ - 0.25, MAT.glass, false, false);
+    // Timber pergola slats over upper east terrace
+    const pgX = mW * 0.26;
+    const pgBase = 0.38 + 2.28 * k;
+    H.addFastBox(g, 0.08, 1.15 * k, 0.08, pgX - 0.95 * k, pgBase, mZ + 0.55 * k, MAT.darkSteel, false, false);
+    H.addFastBox(g, 0.08, 1.15 * k, 0.08, pgX + 0.95 * k, pgBase, mZ + 0.55 * k, MAT.darkSteel, false, false);
+    for (let sx = -0.9; sx <= 0.92; sx += 0.36) {
+      H.addFastBox(g, 0.08, 0.08, 1.55 * k, pgX + sx * k, pgBase + 1.15 * k, mZ - 0.1 * k, MAT.teak, false, false);
+    }
 
-    // Slender cypress tree accents framing estate
-    [-pw * 0.44, pw * 0.44].forEach((cx) => {
-      H.addCyl(g, 0.08, 0.55, cx, 0.14, -pd * 0.32, MAT.trunk, false, false);
-      H.addCone(g, 0.32 * k, 2.85 * k, cx, 0.52, -pd * 0.32, MAT.pineDark, false, true);
+    // Multi-tier Italian cypress accents & trimmed hedges
+    [-pw * 0.42, -pw * 0.36, pw * 0.42, pw * 0.36].forEach((cx, idx) => {
+      const hScale = idx % 2 === 0 ? 1.0 : 0.82;
+      H.addCyl(g, 0.075, 0.55, cx, 0.14, -pd * 0.33, MAT.trunk, false, false);
+      H.addCone(g, 0.28 * k * hScale, 2.0 * k * hScale, cx, 0.48, -pd * 0.33, MAT.pineDark, false, true);
+      H.addCone(g, 0.22 * k * hScale, 1.9 * k * hScale, cx, 1.45 * k * hScale, -pd * 0.33, MAT.pineMid, false, true);
     });
     H.addHedgeRow(g, pw * 0.06, pd * 0.44, pw * 0.44, pd * 0.44, 0.14, 4, 0.26 * k, MAT.pineMid);
   }
@@ -1366,7 +1400,7 @@
     H.addShrub(g, -pw * 0.32, 0.1, pd * 0.32, 0.28 * k, EM.duneGrass, false);
     H.addShrub(g, pw * 0.3, 0.1, -pd * 0.32, 0.26 * k, EM.duneGrass, false);
 
-    // Tall weathered timber pilings rising above sand with stone footing collars
+    // Tall weathered timber pilings with stone footing collars & cross-bracing
     const deckY = 1.62 * k;
     const deckW = pw * 0.88;
     const deckD = pd * 0.82;
@@ -1376,6 +1410,11 @@
         H.addCyl(g, 0.11 * k, deckY, px, 0.14, pz, EM.driftwood, true, true);
       });
     });
+    // Horizontal tie-beams bracing front and side pilings
+    H.addFastBox(g, deckW * 0.82, 0.08, 0.08, 0, deckY * 0.48, deckD * 0.38, EM.driftwood, false, false);
+    H.addFastBox(g, deckW * 0.82, 0.08, 0.08, 0, deckY * 0.48, -deckD * 0.38, EM.driftwood, false, false);
+    H.addFastBox(g, 0.08, 0.08, deckD * 0.78, -deckW * 0.4, deckY * 0.56, 0, EM.driftwood, false, false);
+    H.addFastBox(g, 0.08, 0.08, deckD * 0.78, deckW * 0.4, deckY * 0.56, 0, EM.driftwood, false, false);
 
     // Teak deck with edge flashing & glass/cable rail
     H.addFastBox(g, deckW, 0.16, deckD, 0, deckY, 0, MAT.teak, true, true);
@@ -1384,12 +1423,16 @@
     H.addCableRailing(g, -deckW * 0.5 + 0.05, deckY + 0.16, 0, deckD - 0.06, 0.5, 'x');
     H.addCableRailing(g, deckW * 0.5 - 0.05, deckY + 0.16, 0, deckD - 0.06, 0.5, 'x');
 
-    // Wooden stairs to sand
+    // Wooden stairs to sand with flanking stringers
     const stairX = -deckW * 0.26;
     for (let i = 0; i < 6; i++) {
       const t = i / 5;
-      H.addFastBox(g, 0.88 * k, 0.06, 0.22 * k, stairX, 0.16 + t * (deckY - 0.16), deckD * 0.5 + 0.82 * k * (1 - t), MAT.cedar, false, true);
+      H.addFastBox(g, 0.9 * k, 0.06, 0.22 * k, stairX, 0.16 + t * (deckY - 0.16), deckD * 0.5 + 0.84 * k * (1 - t), MAT.cedar, false, true);
     }
+    [-0.46 * k, 0.46 * k].forEach((ox) => {
+      const rail = H.addFastBox(g, 0.06, 0.06, Math.hypot(deckY, 0.92 * k), stairX + ox, deckY * 0.5 + 0.42, deckD * 0.5 + 0.42 * k, MAT.darkSteel, false, false);
+      rail.rotation.x = Math.atan2(deckY - 0.16, 0.84 * k);
+    });
 
     // Main coastal house mass with glass ocean sliders & warm cedar soffits
     const bW = deckW * 0.82;
@@ -1402,10 +1445,30 @@
     H.addRecessedWindow(g, bD * 0.62, bH * 0.62, bW * 0.5, deckY + 0.48, bZ, 'x', 2, 1, false, 1);
     H.addRecessedWindow(g, bD * 0.62, bH * 0.62, -bW * 0.5, deckY + 0.48, bZ, 'x', 2, 1, true, -1);
 
-    // Flat overhanging cedar-soffit roof
-    H.addFastBox(g, deckW * 0.94, 0.18, deckD * 0.82, 0, deckY + 0.16 + bH, bZ + 0.36 * k, MAT.cedar, true, true);
-    H.addParapetCap(g, deckW * 0.94, deckD * 0.82, 0, deckY + 0.34 + bH, bZ + 0.36 * k, 0.08);
-    H.addFastBox(g, bW * 0.8, 0.035, 0.18, 0, deckY + 0.14 + bH, bZ + bD * 0.5 + 0.28, EM.sconceGlow, false, false);
+    // Side privacy timber louver screen
+    for (let i = 0; i < 4; i++) {
+      H.addFastBox(g, 0.05, bH * 0.86, 0.1, bW * 0.5 + 0.16, deckY + 0.24, bZ + bD * 0.15 + i * 0.24 * k, MAT.cedar, false, false);
+    }
+
+    // Flat overhanging cedar-soffit roof + rooftop clerestory & low solar panels
+    const roofY = deckY + 0.16 + bH;
+    H.addFastBox(g, deckW * 0.94, 0.18, deckD * 0.82, 0, roofY, bZ + 0.36 * k, MAT.cedar, true, true);
+    H.addParapetCap(g, deckW * 0.94, deckD * 0.82, 0, roofY + 0.18, bZ + 0.36 * k, 0.08);
+    H.addFastBox(g, bW * 0.8, 0.035, 0.18, 0, roofY - 0.02, bZ + bD * 0.5 + 0.28, EM.sconceGlow, false, false);
+    // Clerestory daylight band
+    H.addFastBox(g, bW * 0.56, 0.48 * k, bD * 0.48, -0.25 * k, roofY + 0.2, bZ - 0.12 * k, MAT.whiteConcrete, true, true);
+    H.addRecessedWindow(g, bW * 0.48, 0.26 * k, -0.25 * k, roofY + 0.3, bZ - 0.12 * k + bD * 0.24, 'z', 3, 1, false, 1);
+    // Angled solar panel rack on east half of roof
+    for (let sp = 0; sp < 2; sp++) {
+      const p = H.addFastBox(g, 0.85 * k, 0.04, 0.52 * k, bW * 0.25 + sp * 0.96 * k, roofY + 0.3, bZ - 0.2 * k, MAT.darkSteel, false, false);
+      p.rotation.x = 0.22;
+      const cell = H.addFastBox(g, 0.78 * k, 0.02, 0.46 * k, bW * 0.25 + sp * 0.96 * k, roofY + 0.33, bZ - 0.2 * k, MAT.glass, false, false);
+      cell.rotation.x = 0.22;
+    }
+
+    // Outdoor shower post on sand beside stairs
+    H.addCyl(g, 0.04, 1.35 * k, stairX - 0.72 * k, 0.1, deckD * 0.44, MAT.darkSteel, false, false);
+    H.addFastBox(g, 0.14, 0.04, 0.22, stairX - 0.65 * k, 1.42 * k, deckD * 0.44, MAT.champagne, false, false);
 
     // Deck loungers & sun umbrella
     H.addLoungerLite(g, 1.15 * k, deckY + 0.16, deckD * 0.28, -0.15);
@@ -1414,14 +1477,24 @@
   }
 
   // --- Suburban Family Home ("suburban") ---
-  function buildSuburbanHome(H, MAT, EM, g, pw, pd, s) {
+  function buildSuburbanHome(H, MAT, EM, g, pw, pd, s, plot) {
     const k = Math.min(s, 1.18);
+    // Deterministic wall & roof variation per plot id so neighbors feel distinct
+    const pid = (plot && plot.id) ? String(plot.id) : 'S';
+    let hash = 0;
+    for (let i = 0; i < pid.length; i++) hash = (hash * 31 + pid.charCodeAt(i)) | 0;
+    const variant = Math.abs(hash) % 3;
+    const wallMat = variant === 0 ? EM.stuccoWarm : variant === 1 ? MAT.whiteConcrete : MAT.stone;
+    const roofMat = variant === 2 ? MAT.darkSteel : EM.roofSlate;
+
     H.addFastBox(g, pw, 0.12, pd, 0, 0, 0, MAT.lawnBright, false, true);
 
-    // Stone driveway & front walk
+    // Stone driveway, mailbox post & front walk
     const garX = 1.62 * k;
     H.addFastBox(g, 1.85 * k, 0.05, pd * 0.4, garX, 0.1, pd * 0.3, EM.driveway, false, true);
     H.addSteppingStones(g, -0.78 * k, 0.11, 1.15 * k, 4, 0.42 * k, 0.64 * k, 0.28 * k);
+    H.addCyl(g, 0.035, 0.68 * k, garX - 1.1 * k, 0.1, pd * 0.42, MAT.darkSteel, false, false);
+    H.addFastBox(g, 0.18, 0.14, 0.28, garX - 1.1 * k, 0.74 * k, pd * 0.42, MAT.cedar, false, false);
 
     // Main two-story clapboard/stucco house
     const mW = 3.1 * k;
@@ -1430,27 +1503,34 @@
     const mZ = -0.55 * k;
     const frontFace = mZ + mD * 0.5;
     H.addWaterTable(g, mW, mD, mX, 0.1, mZ, 0.26);
-    H.addFastBox(g, mW, 2.02, mD, mX, 0.36, mZ, EM.stuccoWarm, true, true);
+    H.addFastBox(g, mW, 2.02, mD, mX, 0.36, mZ, wallMat, true, true);
     H.addSidingBands(g, mW - 0.1, mX, 0.55, 5, 0.34, frontFace, 1);
 
-    // Gabled slate roof + chimney
-    H.addGable(g, mW + 0.48 * k, 1.48 * k, mD + 0.54 * k, mX, 2.38, mZ, EM.roofSlate, 0, true, true);
-    H.addChimney(g, mX - 0.88 * k, 2.48, mZ - 0.4 * k, 0.44 * k, 1.65 * k, 0.44 * k, MAT.brick);
+    // Gabled slate roof + shed dormer window + capped brick chimney
+    H.addGable(g, mW + 0.5 * k, 1.52 * k, mD + 0.56 * k, mX, 2.38, mZ, roofMat, 0, true, true);
+    H.addFastBox(g, 1.05 * k, 0.62 * k, 0.85 * k, mX + 0.35 * k, 2.52, mZ + 0.68 * k, wallMat, true, true);
+    H.addShed(g, 1.18 * k, 0.22 * k, 0.96 * k, mX + 0.35 * k, 3.12, mZ + 0.68 * k, roofMat, 0, true, true);
+    H.addRecessedWindow(g, 0.68 * k, 0.4 * k, mX + 0.35 * k, 2.62, mZ + 1.1 * k, 'z', 2, 1, true, 1);
+    H.addChimney(g, mX - 0.9 * k, 2.48, mZ - 0.4 * k, 0.44 * k, 1.72 * k, 0.44 * k, MAT.brick);
+    H.addFastBox(g, 0.56 * k, 0.08, 0.56 * k, mX - 0.9 * k, 4.18, mZ - 0.4 * k, MAT.coping, false, false);
 
-    // Front porch with columns & steps
+    // Front porch with columns, steps, recessed front door & sconce
     const pD = 0.96 * k;
     const pZ = frontFace + pD * 0.5;
     H.addFastBox(g, mW, 0.26, pD, mX, 0.1, pZ, MAT.teak, true, true);
-    H.addShed(g, mW + 0.24 * k, 0.38 * k, pD + 0.2 * k, mX, 1.56 * k, pZ + 0.04, EM.roofSlate, 0, true, true);
+    H.addShed(g, mW + 0.28 * k, 0.4 * k, pD + 0.22 * k, mX, 1.56 * k, pZ + 0.04, roofMat, 0, true, true);
     [-1.2, -0.4, 0.4, 1.2].forEach((ox) => {
       H.addColumn(g, mX + ox * k, 0.36, pZ + pD * 0.36, 1.22 * k, 0.06, MAT.coping, MAT.coping);
     });
     H.addSteps(g, mX, 0.1, pZ + pD * 0.5 + 0.14, 1.12 * k, 2, 0.13, 0.18, 1, MAT.stone);
+    // Front door with warm sconce
+    H.addFastBox(g, 0.52 * k, 1.1 * k, 0.06, mX, 0.36, frontFace + 0.03, MAT.cedar, false, true);
+    H.addWallSconce(g, mX + 0.36 * k, 0.96, frontFace + 0.06, 'z', 1);
 
-    H.addRecessedWindow(g, 0.72 * k, 0.85 * k, mX - 0.88 * k, 0.7, frontFace, 'z', 2, 2, true, 1);
-    H.addRecessedWindow(g, 0.72 * k, 0.85 * k, mX + 0.88 * k, 0.7, frontFace, 'z', 2, 2, false, 1);
-    H.addRecessedWindow(g, 0.76 * k, 0.62 * k, mX - 0.88 * k, 1.62, frontFace, 'z', 2, 1, false, 1);
-    H.addRecessedWindow(g, 0.76 * k, 0.62 * k, mX + 0.88 * k, 1.62, frontFace, 'z', 2, 1, true, 1);
+    H.addRecessedWindow(g, 0.72 * k, 0.85 * k, mX - 0.92 * k, 0.7, frontFace, 'z', 2, 2, true, 1);
+    H.addRecessedWindow(g, 0.72 * k, 0.85 * k, mX + 0.92 * k, 0.7, frontFace, 'z', 2, 2, false, 1);
+    H.addRecessedWindow(g, 0.76 * k, 0.62 * k, mX - 0.92 * k, 1.62, frontFace, 'z', 2, 1, false, 1);
+    H.addRecessedWindow(g, 0.76 * k, 0.62 * k, mX + 0.92 * k, 1.62, frontFace, 'z', 2, 1, true, 1);
 
     // Attached garage with recessed grooved door
     const gW = 1.94 * k;
@@ -1458,16 +1538,18 @@
     const gZ = -0.25 * k;
     const gFront = gZ + gD * 0.5;
     H.addWaterTable(g, gW, gD, garX, 0.1, gZ, 0.24);
-    H.addFastBox(g, gW, 1.44 * k, gD, garX, 0.34, gZ, EM.stuccoWarm, true, true);
-    H.addGable(g, gW + 0.32 * k, 0.72 * k, gD + 0.32 * k, garX, 0.34 + 1.44 * k, gZ, EM.roofSlate, 0, true, true);
+    H.addFastBox(g, gW, 1.44 * k, gD, garX, 0.34, gZ, wallMat, true, true);
+    H.addGable(g, gW + 0.34 * k, 0.76 * k, gD + 0.34 * k, garX, 0.34 + 1.44 * k, gZ, roofMat, 0, true, true);
     H.addFastBox(g, 1.48 * k, 1.14 * k, 0.05, garX, 0.34, gFront + 0.03, MAT.darkSteel, false, false);
     H.addFastBox(g, 1.38 * k, 1.08 * k, 0.05, garX, 0.34, gFront + 0.08, EM.garageMuted, false, true);
     for (let r = 1; r <= 3; r++) {
       H.addFastBox(g, 1.34 * k, 0.025, 0.025, garX, 0.34 + r * 0.26 * k, gFront + 0.115, MAT.stone, false, false);
     }
 
-    // Backyard stone patio & hedges
-    H.addFastBox(g, 2.4 * k, 0.06, 1.2 * k, -0.5 * k, 0.12, -pd * 0.38, MAT.coping, false, true);
+    // Backyard stone patio, cedar privacy fence, umbrella & hedges
+    H.addFastBox(g, 2.5 * k, 0.06, 1.3 * k, -0.5 * k, 0.12, -pd * 0.37, MAT.coping, false, true);
+    H.addPatioSetLite(g, -0.5 * k, 0.18, -pd * 0.37);
+    H.addFastBox(g, pw * 0.88, 0.48, 0.07, 0, 0.12, -pd * 0.48, MAT.cedar, false, true);
     H.addHedgeRow(g, -2.3 * k, 1.25 * k, -1.2 * k, 1.25 * k, 0.12, 4, 0.25 * k, MAT.pineMid);
     H.addHedgeRow(g, -2.3 * k, -2.1 * k, -0.9 * k, -2.1 * k, 0.12, 3, 0.24 * k, MAT.oak);
   }

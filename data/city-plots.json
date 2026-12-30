@@ -638,11 +638,13 @@
       "gy": 5,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C1",
-      "buildingType": "Commercial Parcel",
-      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "skyscraper",
+      "title": "Harbor Research Tower",
+      "buildingType": "High-Rise Research Tower",
+      "description": "Tall crystalline tower housing systems engineering teams and skyline collaboration labs.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "C3",
@@ -664,11 +666,13 @@
       "gy": 16,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C4",
-      "buildingType": "Mixed-Use Tower Site",
-      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "tower",
+      "title": "Civic Innovation Center",
+      "buildingType": "Mid-Rise Office",
+      "description": "Limestone and glass podium tower dedicated to urban planning and open tools.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "C5",
@@ -677,11 +681,13 @@
       "gy": 10,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C5",
-      "buildingType": "Commercial High-Rise Lot",
-      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "tower",
+      "title": "Eastgate Design Hub",
+      "buildingType": "Design Studio Tower",
+      "description": "Stepped architectural mid-rise framing the north park edge.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "C6",
@@ -690,11 +696,13 @@
       "gy": 16,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C6",
-      "buildingType": "Office Plaza Site",
-      "description": "Reserved 3x3 parcel in the commercial district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "skyscraper",
+      "title": "Northside AI Lab",
+      "buildingType": "Research Skyscraper",
+      "description": "Multi-tiered research skyscraper anchored beside the central civic quad.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "C7",
@@ -768,11 +776,13 @@
       "gy": 1,
       "w": 3,
       "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Commercial Lot C12",
-      "buildingType": "North Tower Lot",
-      "description": "Reserved 3x2 parcel in the commercial district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "tower",
+      "title": "Foundry Studio Loft",
+      "buildingType": "Mixed-Use Studio",
+      "description": "Warm stone and steel loft building with planted rooftop terrace.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "V1",
@@ -839,11 +849,13 @@
       "gy": 22,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Civic Lot V5",
-      "buildingType": "Library Terrace Site",
-      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "pavilion",
+      "title": "Botanical Conservatory",
+      "buildingType": "Civic Pavilion",
+      "description": "Curved glazed conservatory pavilion bordering the south sculpture garden.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "V6",
@@ -865,11 +877,13 @@
       "gy": 28,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Civic Lot V7",
-      "buildingType": "South Civic Lot",
-      "description": "Reserved 3x3 parcel in the civic district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "library",
+      "title": "Scholars Courtyard Hall",
+      "buildingType": "Archive & Study Hall",
+      "description": "Quiet colonnaded reading annex supporting campus fellows.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "V8",
@@ -891,11 +905,13 @@
       "gy": 5,
       "w": 3,
       "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Residential Lot H1",
-      "buildingType": "Single-Family Lot",
-      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "suburban",
+      "title": "Maple Terrace House",
+      "buildingType": "Single-Family Home",
+      "description": "Two-story gabled home with dormer window, front porch, and backyard patio.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "H2",
@@ -904,11 +920,13 @@
       "gy": 5,
       "w": 3,
       "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Residential Lot H2",
-      "buildingType": "Courtyard Home Lot",
-      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "courtyard",
+      "title": "Oakridge Courtyard Home",
+      "buildingType": "Courtyard Residence",
+      "description": "Warm brick courtyard residence tucked along the quiet residential block.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "H3",
@@ -917,11 +935,13 @@
       "gy": 16,
       "w": 3,
       "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Residential Lot H3",
-      "buildingType": "Townhouse Row Site",
-      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "modern",
+      "title": "Cedar Row Villa",
+      "buildingType": "Modern Residence",
+      "description": "Terraced modern stone home with private pool and shaded terrace.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "H4",
@@ -930,11 +950,13 @@
       "gy": 22,
       "w": 3,
       "h": 2,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Residential Lot H4",
-      "buildingType": "Garden Home Lot",
-      "description": "Reserved 3x2 parcel in the residential district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "house",
+      "title": "Parkside Gables Home",
+      "buildingType": "Single-Family Home",
+      "description": "Gabled family house facing the eastern park promenade.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "H5",
@@ -1008,11 +1030,13 @@
       "gy": 5,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Beach Lot S3",
-      "buildingType": "Oceanfront Villa Lot",
-      "description": "Reserved 3x3 parcel in the beach district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "malibu",
+      "title": "Corona Bluff Villa",
+      "buildingType": "Coastal Residence",
+      "description": "Elevated coastal house overlooking the northern beach stretch.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "S4",
@@ -1021,11 +1045,13 @@
       "gy": 22,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Beach Lot S4",
-      "buildingType": "Beach House Site",
-      "description": "Reserved 3x3 parcel in the beach district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "tikibar",
+      "title": "Pierhead Tiki Lounge",
+      "buildingType": "Coastal Tiki Bar",
+      "description": "Thatched-roof boardwalk gathering spot on Downtown's sandy shore.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "S5",
@@ -1034,11 +1060,13 @@
       "gy": 28,
       "w": 3,
       "h": 3,
-      "status": "empty",
-      "style": "empty",
-      "title": "Open Beach Lot S5",
-      "buildingType": "Dune Cottage Site",
-      "description": "Reserved 3x3 parcel in the beach district, ready for a new architectural study via git push."
+      "status": "built",
+      "style": "malibu",
+      "title": "South Dune Beach House",
+      "buildingType": "Coastal Residence",
+      "description": "Stilted glass beach house marking the gateway toward Living & Coast.",
+      "date": "2026-12",
+      "region": "downtown"
     },
     {
       "id": "S6",

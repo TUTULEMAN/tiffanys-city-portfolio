@@ -129,6 +129,66 @@
       title: 'South Point Beach House', buildingType: 'Malibu Beach House', status: 'built',
       worldPos: { x: 59.5, z: 174 }, worldSize: { w: 7.2, d: 7.4 }, rotY: Math.PI / 2,
       description: 'End-of-avenue oceanfront retreat looking across the surf and southern horizon.'
+    },
+    {
+      id: 'L7', region: 'living', district: 'residential', style: 'house',
+      title: 'Seabreeze Corner Home', buildingType: 'Single-Family Home', status: 'built',
+      worldPos: { x: 4.5, z: 78 }, worldSize: { w: 8.2, d: 8.2 }, rotY: Math.PI / 2,
+      description: 'Roadside coastal gable house tucked west of Olive Grove Courtyard.'
+    },
+    {
+      id: 'L8', region: 'living', district: 'residential', style: 'suburban',
+      title: 'Lantern Grove House', buildingType: 'Single-Family Home', status: 'built',
+      worldPos: { x: 48, z: 93 }, worldSize: { w: 8.2, d: 8.2 }, rotY: -Math.PI / 2,
+      description: 'Family residence overlooking the eastern dune shoulder of the parkway.'
+    },
+    {
+      id: 'BH4', region: 'living', district: 'beverly', style: 'beverly',
+      title: 'Laurel Canyon Estate', buildingType: 'Hillside Estate', status: 'built',
+      worldPos: { x: -36, z: 192.5 }, worldSize: { w: 12.6, d: 12.6 }, rotY: Math.PI,
+      description: 'South-west gated villa with travertine courtyard, pergola, and lap pool.'
+    },
+    {
+      id: 'SR3', region: 'living', district: 'residential', style: 'suburban',
+      title: 'Acacia Court Home', buildingType: 'Single-Family Home', status: 'built',
+      worldPos: { x: -20, z: 191.5 }, worldSize: { w: 9.4, d: 9.4 }, rotY: Math.PI,
+      description: 'Quiet cul-de-sac suburban home with dormer roof and cedar fence.'
+    },
+    {
+      id: 'SR4', region: 'living', district: 'residential', style: 'courtyard',
+      title: 'Sunnyside Terrace House', buildingType: 'Courtyard Residence', status: 'built',
+      worldPos: { x: -2, z: 191.5 }, worldSize: { w: 9.4, d: 9.4 }, rotY: Math.PI,
+      description: 'Courtyard residence facing the southern rim of the coastal golf course.'
+    },
+    {
+      id: 'SR5', region: 'living', district: 'residential', style: 'suburban',
+      title: 'Coastal Pine Cottage', buildingType: 'Single-Family Home', status: 'built',
+      worldPos: { x: 18, z: 191.5 }, worldSize: { w: 9.4, d: 9.4 }, rotY: Math.PI,
+      description: 'Two-story family residence overlooking the south golf green.'
+    },
+    {
+      id: 'GV1', region: 'living', district: 'golf', style: 'modern',
+      title: 'Fairway Glass Villa', buildingType: 'Golf Overlook Residence', status: 'built',
+      worldPos: { x: -10, z: 112 }, worldSize: { w: 9.6, d: 7.4 }, rotY: 0,
+      description: 'Terraced stone and glass villa perched beside the first fairway.'
+    },
+    {
+      id: 'GV2', region: 'living', district: 'golf', style: 'courtyard',
+      title: 'Putting Green Pavilion', buildingType: 'Golf Overlook Residence', status: 'built',
+      worldPos: { x: 18, z: 112 }, worldSize: { w: 9.6, d: 7.4 }, rotY: 0,
+      description: 'Warm brick courtyard residence tucked along the north links walk.'
+    },
+    {
+      id: 'MB5', region: 'living', district: 'beach', style: 'malibu',
+      title: 'Horizon Deck House', buildingType: 'Malibu Beach House', status: 'built',
+      worldPos: { x: 59.5, z: 147 }, worldSize: { w: 7.2, d: 7.4 }, rotY: Math.PI / 2,
+      description: 'Oceanfront stilted Malibu home with rooftop solar rack and louvers.'
+    },
+    {
+      id: 'MB6', region: 'living', district: 'beach', style: 'malibu',
+      title: 'Pelican Cove Villa', buildingType: 'Malibu Beach House', status: 'built',
+      worldPos: { x: 59.5, z: 183 }, worldSize: { w: 7.2, d: 7.4 }, rotY: Math.PI / 2,
+      description: 'Southernmost beachfront villa framing sweeping Pacific horizon light.'
     }
   ];
 
