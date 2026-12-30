@@ -602,6 +602,7 @@
         if (inGrid && (ROAD_ROWS.has(y) || ROAD_COLS.has(x))) continue;
         if (inGrid && isPlotTile(x + 0.5, y + 0.5)) continue;
         if (x >= roadMaxCol) continue; // keep coastal sand clear
+        if (y >= 33 && x >= 16 && x <= roadMaxCol) continue; // keep southern coastal connector & roadside houses clear
         const n = inGrid ? (tr() < 0.7 ? 2 : 1) : 1;
         for (let i = 0; i < n; i++) {
           const p = gridToWorld(x + 0.2 + tr() * 0.6, y + 0.2 + tr() * 0.6);
@@ -706,6 +707,11 @@
         setPhase,
         getPhase: () => phase,
       });
+    }
+
+    if (window.CityRealism) {
+      const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '') || Math.min(window.innerWidth, window.innerHeight) <= 520;
+      window.CityRealism.apply(THREE, { renderer, scene, sun, MAT, maxAniso, sandStartX, isMobile });
     }
 
     renderer.shadowMap.needsUpdate = true;
@@ -2053,6 +2059,9 @@
 
     if (window.LivingRegion && cityBuilt) {
       window.LivingRegion.update(dt, globalTime);
+    }
+    if (window.CityRealism && cityBuilt) {
+      window.CityRealism.update(dt, globalTime);
     }
 
     const prevOffset = activeViewOffset;

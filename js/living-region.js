@@ -183,7 +183,7 @@
 
       if (i < segments) {
         const b = i * 2;
-        indices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        indices.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
       }
     }
 
