@@ -56,6 +56,7 @@
   }
 
   function plotCenter(plot) {
+    if (plot && plot.worldPos) return { x: plot.worldPos.x, z: plot.worldPos.z };
     return ctx.gridToWorld(plot.gx + plot.w * 0.5, plot.gy + plot.h * 0.5);
   }
 
@@ -66,8 +67,10 @@
     const cos = Math.cos(rot);
     const sin = Math.sin(rot);
     const localX = side * 0.9;
-    const halfForward = Math.abs(sin) > 0.5 ? plot.w : plot.h;
-    const localZ = halfForward * ctx.TILE * 0.48;
+    const fullW = plot.worldSize ? plot.worldSize.w : plot.w * ctx.TILE;
+    const fullD = plot.worldSize ? plot.worldSize.d : plot.h * ctx.TILE;
+    const halfForward = Math.abs(sin) > 0.5 ? fullW : fullD;
+    const localZ = halfForward * 0.48;
     return {
       x: center.x + localX * cos + localZ * sin,
       z: center.z - localX * sin + localZ * cos,
@@ -447,14 +450,18 @@
         }
       } else {
         const arrived = advancePath(r, timing.walkSpeed, dt);
-        r.figure.position.set(r.pos.x, HOME_Y + Math.abs(Math.sin(performance.now() * 0.008)) * 0.04, r.pos.z);
+        const inCar = r.mode === 'toWork' || r.mode === 'toHome';
+        r.figure.visible = !inCar;
+        r.figure.position.set(r.pos.x, HOME_Y + (inCar ? 0 : Math.abs(Math.sin(performance.now() * 0.008)) * 0.04), r.pos.z);
         if (arrived) {
+          r.figure.visible = true;
           if (r.mode === 'toWork') { r.mode = 'work'; r.timer = timing.workSeconds; }
           else if (r.mode === 'toDoor') { r.mode = 'door'; r.timer = 1.4; }
           else { r.mode = 'home'; r.timer = timing.homeSeconds; }
           r.path = [];
         }
       }
+      if (r.mode === 'home' || r.mode === 'work' || r.mode === 'door') r.figure.visible = true;
       r.figure.rotation.y = r.rot;
     }
   }

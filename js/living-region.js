@@ -12,19 +12,87 @@
     living: { pos: [82, 54, 212], target: [10, 1.2, 144] }
   };
 
+  // Beverly Hills 3x3 residential grid: roads at x=[-46,-14,18,51], z=[106,131,156,182]
+  // Central block (row 1, col 1) is the Beverly Hills Neighborhood Park; the other 8 blocks hold 4 houses each (32 homes).
+  const BH_STYLES = ['cantilever', 'beverly', 'modern', 'suburban', 'house', 'courtyard', 'cabin'];
+  const BH_NAMES = [
+    'Belmont Ridge', 'Canyon Crest', 'Sunset Laurel', 'Sycamore Court',
+    'Beverly Terrace', 'Mulholland View', 'Coldwater Way', 'Benedict Gate',
+    'Hillcrest Manor', 'Loma Linda', 'Trousdale Point', 'Doheny Place',
+    'Palisades House', 'Briarwood Villa', 'Wilshire Terrace', 'Cedars Edge',
+    'Summit Row', 'Laurel Heights', 'Juniper Court', 'Olive Walk',
+    'Acacia Grove', 'Cypress Hill', 'Marigold Way', 'Oakmont Home',
+    'Pacific Bluff', 'Alder House', 'Birchwood Lot', 'Coastal Crest',
+    'Elmridge Villa', 'Fernwood Home', 'Glenwood Place', 'Hawthorn Court'
+  ];
+
+  function buildBeverlyGridPlots() {
+    const colRanges = [[-43.0, -17.0], [-11.0, 15.0], [21.0, 48.0]];
+    const rowRanges = [[109.0, 128.0], [134.0, 153.0], [159.0, 179.0]];
+    const seededIds = {
+      '0-2-1': { id: 'R1', title: 'Sycamore Park House (Nora Vale)', style: 'suburban' },
+      '0-2-3': { id: 'A2', title: 'Olive Courtyard Residence (Tomas Reed)', style: 'courtyard' },
+      '1-2-1': { id: 'C2', title: 'Cantilever Ridge Villa (Ines Marlowe)', style: 'cantilever' },
+      '1-2-3': { id: 'S1', title: 'Pacific Breeze House (Caleb Shore)', style: 'modern' },
+    };
+    const list = [];
+    let idx = 0;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        // Reserve center block (1, 1) for the Beverly Hills Neighborhood Park
+        if (r === 1 && c === 1) continue;
+        const [x0, x1] = colRanges[c];
+        const [z0, z1] = rowRanges[r];
+        const cw = (x1 - x0) * 0.5;
+        const cd = (z1 - z0) * 0.5;
+        const lotW = cw - 1.1;
+        const lotD = cd - 0.9;
+        // 4 street-facing quadrants per block (front doors +Z rotated outward toward bounding grid roads!)
+        const quads = [
+          { x: x0 + cw * 0.5, z: z0 + cd * 0.5, rotY: Math.PI },       // NW faces North street
+          { x: x0 + cw * 1.5, z: z0 + cd * 0.5, rotY: Math.PI },       // NE faces North street
+          { x: x0 + cw * 0.5, z: z0 + cd * 1.5, rotY: 0 },             // SW faces South street
+          { x: x0 + cw * 1.5, z: z0 + cd * 1.5, rotY: 0 },             // SE faces South street
+        ];
+        quads.forEach((q, qi) => {
+          const seedKey = `${r}-${c}-${qi}`;
+          const seeded = seededIds[seedKey];
+          const style = seeded ? seeded.style : BH_STYLES[(r * 5 + c * 3 + qi * 2 + idx) % BH_STYLES.length];
+          const id = seeded ? seeded.id : `BH${idx + 1}`;
+          const title = seeded ? seeded.title : `${BH_NAMES[idx % BH_NAMES.length]} ${idx + 1}`;
+          list.push({
+            id,
+            region: 'living',
+            district: style === 'beverly' || style === 'cantilever' ? 'beverly' : 'residential',
+            style,
+            title,
+            buildingType: style === 'cantilever' ? 'Cantilevered Villa' : style === 'beverly' ? 'Beverly Hills Estate' : 'Residential Home',
+            status: 'built',
+            worldPos: { x: Number(q.x.toFixed(2)), z: Number(q.z.toFixed(2)) },
+            worldSize: { w: Number(lotW.toFixed(2)), d: Number(lotD.toFixed(2)) },
+            rotY: q.rotY,
+            description: 'Street-facing residence inside the Beverly Hills grid neighborhood, away from Downtown commercial port activity.'
+          });
+          idx++;
+        });
+      }
+    }
+    return list;
+  }
+
   const LIVING_PLOTS = [
-    // 6 roadside houses flanking the scenic coastal connecting road (z = 62, 78, 93)
+    // 6 roadside homes flanking the scenic coastal connecting road (z = 62, 78, 93)
     {
       id: 'L1', region: 'living', district: 'residential', style: 'suburban',
       title: 'Cypress Bend Cottage', buildingType: 'Coastal Suburban Home', status: 'built',
       worldPos: { x: 20, z: 62 }, worldSize: { w: 8.4, d: 8.4 }, rotY: Math.PI / 2,
-      description: 'Pitched-roof family home set back from the northern curve of the coastal road behind young cypress hedges.'
+      description: 'Pitched-roof family home set back from the northern curve of the coastal road.'
     },
     {
       id: 'L2', region: 'living', district: 'residential', style: 'house',
       title: 'Driftwood Lane House', buildingType: 'Single-Family Home', status: 'built',
       worldPos: { x: 45, z: 62 }, worldSize: { w: 8.4, d: 8.4 }, rotY: -Math.PI / 2,
-      description: 'Warm limewashed home catching morning ocean breeze along the east side of the connecting drive.'
+      description: 'Warm limewashed home catching morning ocean breeze along the connecting drive.'
     },
     {
       id: 'L3', region: 'living', district: 'residential', style: 'courtyard',
@@ -33,16 +101,16 @@
       description: 'Sheltered brick residence organized around a quiet garden court off the scenic bend.'
     },
     {
-      id: 'L4', region: 'living', district: 'residential', style: 'suburban',
-      title: 'Palms Edge Bungalow', buildingType: 'Coastal Suburban Home', status: 'built',
+      id: 'L4', region: 'living', district: 'residential', style: 'cantilever',
+      title: 'Palms Edge Villa', buildingType: 'Cantilevered Villa', status: 'built',
       worldPos: { x: 42, z: 78 }, worldSize: { w: 8.4, d: 8.4 }, rotY: -Math.PI / 2,
-      description: 'Relaxed two-story home with deep eaves, a covered porch, and sea-facing upper windows.'
+      description: 'Cantilevered white-concrete coastal villa facing the eastern connecting highway.'
     },
     {
       id: 'L5', region: 'living', district: 'residential', style: 'modern',
       title: 'Limestone Terrace Home', buildingType: 'Modern Villa', status: 'built',
       worldPos: { x: 10, z: 93 }, worldSize: { w: 8.4, d: 8.4 }, rotY: Math.PI / 2,
-      description: 'Stepped travertine home framing long sunset views above the coastal gateway.'
+      description: 'Stepped travertine home framing long sunset views above the Beverly Hills gateway.'
     },
     {
       id: 'L6', region: 'living', district: 'residential', style: 'cabin',
@@ -51,144 +119,57 @@
       description: 'Weathered cedar retreat poised near the fork toward the Malibu beachfront avenue.'
     },
 
-    // 3 Beverly Hills estates
-    {
-      id: 'BH1', region: 'living', district: 'beverly', style: 'beverly',
-      title: 'Belmont Ridge Estate', buildingType: 'Hillside Estate', status: 'built',
-      worldPos: { x: -36, z: 120 }, worldSize: { w: 12.6, d: 12.6 }, rotY: -Math.PI / 2,
-      description: 'Stucco and cedar estate featuring a gated motor court, lap pool, and cantilevered upper living wing.'
-    },
-    {
-      id: 'BH2', region: 'living', district: 'beverly', style: 'beverly',
-      title: 'Canyon Crest Villa', buildingType: 'Hillside Estate', status: 'built',
-      worldPos: { x: -36, z: 142 }, worldSize: { w: 12.6, d: 12.6 }, rotY: -Math.PI / 2,
-      description: 'Broad architectural compound wrapped in glass sliders, limestone terraces, and tall palms.'
-    },
-    {
-      id: 'BH3', region: 'living', district: 'beverly', style: 'beverly',
-      title: 'Sunset Laurel Manor', buildingType: 'Hillside Estate', status: 'built',
-      worldPos: { x: -36, z: 166 }, worldSize: { w: 12.6, d: 12.6 }, rotY: -Math.PI / 2,
-      description: 'Private south-loop estate opening onto a sheltered reflecting pool and shaded cedar loggia.'
-    },
+    // 32 Beverly Hills dense grid homes (4 street-facing homes x 8 blocks, including R1, A2, C2, S1)
+    ...buildBeverlyGridPlots(),
 
-    // 2 Suburban homes flanking the West Park
-    {
-      id: 'SR1', region: 'living', district: 'residential', style: 'suburban',
-      title: 'Sycamore Park House', buildingType: 'Suburban Home', status: 'built',
-      worldPos: { x: -20, z: 120 }, worldSize: { w: 9.6, d: 9.6 }, rotY: Math.PI,
-      description: 'Classic neighborhood home overlooking the north lawn and gazebo pond of the West Park.'
-    },
-    {
-      id: 'SR2', region: 'living', district: 'residential', style: 'suburban',
-      title: 'Fairway Meadow Home', buildingType: 'Suburban Home', status: 'built',
-      worldPos: { x: -20, z: 166 }, worldSize: { w: 9.6, d: 9.6 }, rotY: 0,
-      description: 'Light-filled family home steps from the south loop and coastal golf fairways.'
-    },
-
-    // 1 Golf Clubhouse
-    {
-      id: 'GC1', region: 'living', district: 'golf', style: 'clubhouse',
-      title: 'Coastal Links Clubhouse', buildingType: 'Golf Pavilion', status: 'built',
-      worldPos: { x: 2, z: 112 }, worldSize: { w: 12.0, d: 7.4 }, rotY: 0,
-      description: 'Low-slung stone and cedar golf pavilion with a wraparound veranda overlooking the first tee and pond.'
-    },
-
-    // 4 Malibu beach houses + 2 Tiki Bars along the oceanfront
+    // Malibu oceanfront beach houses + Tiki Bars strictly along the southern sandy coast
     {
       id: 'MB1', region: 'living', district: 'beach', style: 'malibu',
       title: 'North Cove Beach House', buildingType: 'Malibu Beach House', status: 'built',
       worldPos: { x: 59.5, z: 118 }, worldSize: { w: 7.2, d: 7.4 }, rotY: Math.PI / 2,
-      description: 'Stilted oceanfront home with sliding glass walls, teak deck, and direct stair access to the sand.'
+      description: 'Stilted oceanfront home with sliding glass walls and direct stair access to the sand.'
     },
     {
       id: 'TK1', region: 'living', district: 'beach', style: 'tikibar',
       title: 'Driftwood Tiki Bar', buildingType: 'Coastal Tiki Bar', status: 'built',
       worldPos: { x: 59.5, z: 127 }, worldSize: { w: 6.2, d: 6.2 }, rotY: Math.PI / 2,
-      description: 'Elevated boardwalk bar with layered thatched roof, bamboo posts, surfboard rack, and sunset lanterns.'
+      description: 'Elevated boardwalk bar with layered thatched roof, bamboo posts, and surfboard rack.'
     },
     {
       id: 'MB2', region: 'living', district: 'beach', style: 'malibu',
       title: 'Tide Line Residence', buildingType: 'Malibu Beach House', status: 'built',
       worldPos: { x: 59.5, z: 136 }, worldSize: { w: 7.2, d: 7.4 }, rotY: Math.PI / 2,
-      description: 'Weathered timber coastal house hovering lightly above the dune line with wide sea views.'
+      description: 'Weathered timber coastal house hovering above the dune line with wide sea views.'
+    },
+    {
+      id: 'MB5', region: 'living', district: 'beach', style: 'cantilever',
+      title: 'Horizon Deck House', buildingType: 'Cantilevered Beach Villa', status: 'built',
+      worldPos: { x: 59.5, z: 147 }, worldSize: { w: 7.2, d: 7.4 }, rotY: Math.PI / 2,
+      description: 'Oceanfront cantilevered glass villa facing the Pacific horizon.'
     },
     {
       id: 'MB3', region: 'living', district: 'beach', style: 'malibu',
       title: 'Salt Air Pavilion', buildingType: 'Malibu Beach House', status: 'built',
       worldPos: { x: 59.5, z: 158 }, worldSize: { w: 7.2, d: 7.4 }, rotY: Math.PI / 2,
-      description: 'Breezy minimalist beach house featuring warm cedar soffits and glass deck railings.'
+      description: 'Breezy minimalist beach house featuring warm cedar soffits and glass railings.'
     },
     {
       id: 'TK2', region: 'living', district: 'beach', style: 'tikibar',
       title: 'Palm Shade Tiki Bar', buildingType: 'Coastal Tiki Bar', status: 'built',
       worldPos: { x: 59.5, z: 166 }, worldSize: { w: 6.2, d: 6.2 }, rotY: Math.PI / 2,
-      description: 'Open-air seaside hangout beside the south volleyball courts with curved counter seating.'
+      description: 'Open-air seaside hangout beside the south volleyball courts.'
     },
     {
       id: 'MB4', region: 'living', district: 'beach', style: 'malibu',
       title: 'South Point Beach House', buildingType: 'Malibu Beach House', status: 'built',
       worldPos: { x: 59.5, z: 174 }, worldSize: { w: 7.2, d: 7.4 }, rotY: Math.PI / 2,
-      description: 'End-of-avenue oceanfront retreat looking across the surf and southern horizon.'
-    },
-    {
-      id: 'L7', region: 'living', district: 'residential', style: 'house',
-      title: 'Seabreeze Corner Home', buildingType: 'Single-Family Home', status: 'built',
-      worldPos: { x: 4.5, z: 78 }, worldSize: { w: 8.2, d: 8.2 }, rotY: Math.PI / 2,
-      description: 'Roadside coastal gable house tucked west of Olive Grove Courtyard.'
-    },
-    {
-      id: 'L8', region: 'living', district: 'residential', style: 'suburban',
-      title: 'Lantern Grove House', buildingType: 'Single-Family Home', status: 'built',
-      worldPos: { x: 48, z: 93 }, worldSize: { w: 8.2, d: 8.2 }, rotY: -Math.PI / 2,
-      description: 'Family residence overlooking the eastern dune shoulder of the parkway.'
-    },
-    {
-      id: 'BH4', region: 'living', district: 'beverly', style: 'beverly',
-      title: 'Laurel Canyon Estate', buildingType: 'Hillside Estate', status: 'built',
-      worldPos: { x: -36, z: 192.5 }, worldSize: { w: 12.6, d: 12.6 }, rotY: Math.PI,
-      description: 'South-west gated villa with travertine courtyard, pergola, and lap pool.'
-    },
-    {
-      id: 'SR3', region: 'living', district: 'residential', style: 'suburban',
-      title: 'Acacia Court Home', buildingType: 'Single-Family Home', status: 'built',
-      worldPos: { x: -20, z: 191.5 }, worldSize: { w: 9.4, d: 9.4 }, rotY: Math.PI,
-      description: 'Quiet cul-de-sac suburban home with dormer roof and cedar fence.'
-    },
-    {
-      id: 'SR4', region: 'living', district: 'residential', style: 'courtyard',
-      title: 'Sunnyside Terrace House', buildingType: 'Courtyard Residence', status: 'built',
-      worldPos: { x: -2, z: 191.5 }, worldSize: { w: 9.4, d: 9.4 }, rotY: Math.PI,
-      description: 'Courtyard residence facing the southern rim of the coastal golf course.'
-    },
-    {
-      id: 'SR5', region: 'living', district: 'residential', style: 'suburban',
-      title: 'Coastal Pine Cottage', buildingType: 'Single-Family Home', status: 'built',
-      worldPos: { x: 18, z: 191.5 }, worldSize: { w: 9.4, d: 9.4 }, rotY: Math.PI,
-      description: 'Two-story family residence overlooking the south golf green.'
-    },
-    {
-      id: 'GV1', region: 'living', district: 'golf', style: 'modern',
-      title: 'Fairway Glass Villa', buildingType: 'Golf Overlook Residence', status: 'built',
-      worldPos: { x: -10, z: 112 }, worldSize: { w: 9.6, d: 7.4 }, rotY: 0,
-      description: 'Terraced stone and glass villa perched beside the first fairway.'
-    },
-    {
-      id: 'GV2', region: 'living', district: 'golf', style: 'courtyard',
-      title: 'Putting Green Pavilion', buildingType: 'Golf Overlook Residence', status: 'built',
-      worldPos: { x: 18, z: 112 }, worldSize: { w: 9.6, d: 7.4 }, rotY: 0,
-      description: 'Warm brick courtyard residence tucked along the north links walk.'
-    },
-    {
-      id: 'MB5', region: 'living', district: 'beach', style: 'malibu',
-      title: 'Horizon Deck House', buildingType: 'Malibu Beach House', status: 'built',
-      worldPos: { x: 59.5, z: 147 }, worldSize: { w: 7.2, d: 7.4 }, rotY: Math.PI / 2,
-      description: 'Oceanfront stilted Malibu home with rooftop solar rack and louvers.'
+      description: 'End-of-avenue oceanfront retreat looking across the surf.'
     },
     {
       id: 'MB6', region: 'living', district: 'beach', style: 'malibu',
       title: 'Pelican Cove Villa', buildingType: 'Malibu Beach House', status: 'built',
       worldPos: { x: 59.5, z: 183 }, worldSize: { w: 7.2, d: 7.4 }, rotY: Math.PI / 2,
-      description: 'Southernmost beachfront villa framing sweeping Pacific horizon light.'
+      description: 'Southernmost beachfront villa framing sweeping Pacific light.'
     }
   ];
 
@@ -313,12 +294,16 @@
     railIM.instanceMatrix.needsUpdate = true;
     group.add(railIM);
 
-    // Straight Living & Coast avenues: north gateway (z=106), south loop (z=182), west Beverly (x=-46), east Malibu (x=51)
+    // Straight Beverly Hills & Coast grid avenues: 3x3 residential grid matching Downtown style
     const straightSegments = [
-      { x: 2.5, z: 106, w: 97 + ROAD_WIDTH, d: ROAD_WIDTH, dir: 'x' },     // x: -46..51
-      { x: 2.5, z: 182, w: 97 + ROAD_WIDTH, d: ROAD_WIDTH, dir: 'x' },     // x: -46..51
-      { x: -46, z: 144, w: ROAD_WIDTH, d: 76 + ROAD_WIDTH, dir: 'z' },     // z: 106..182
-      { x: 51, z: 144, w: ROAD_WIDTH, d: 76 + ROAD_WIDTH, dir: 'z' }       // z: 106..182
+      { x: 2.5, z: 106, w: 97 + ROAD_WIDTH, d: ROAD_WIDTH, dir: 'x' },     // North gateway
+      { x: 2.5, z: 131, w: 97 + ROAD_WIDTH, d: ROAD_WIDTH, dir: 'x' },     // Grid street A
+      { x: 2.5, z: 156, w: 97 + ROAD_WIDTH, d: ROAD_WIDTH, dir: 'x' },     // Grid street B
+      { x: 2.5, z: 182, w: 97 + ROAD_WIDTH, d: ROAD_WIDTH, dir: 'x' },     // South loop
+      { x: -46, z: 144, w: ROAD_WIDTH, d: 76 + ROAD_WIDTH, dir: 'z' },     // West avenue
+      { x: -14, z: 144, w: ROAD_WIDTH, d: 76 + ROAD_WIDTH, dir: 'z' },     // Grid avenue 1
+      { x: 18, z: 144, w: ROAD_WIDTH, d: 76 + ROAD_WIDTH, dir: 'z' },      // Grid avenue 2
+      { x: 51, z: 144, w: ROAD_WIDTH, d: 76 + ROAD_WIDTH, dir: 'z' }       // East coastal avenue
     ];
 
     straightSegments.forEach((seg) => {
@@ -335,16 +320,22 @@
       group.add(asphalt);
     });
 
-    // Instanced dashes on straight loop roads
+    // Instanced dashes on all grid avenues (skip intersections cleanly)
     const straightDashes = [];
-    for (let x = -42; x <= 48; x += 3.6) {
-      straightDashes.push({ x, z: 106, ry: Math.PI / 2 });
-      straightDashes.push({ x, z: 182, ry: Math.PI / 2 });
-    }
-    for (let z = 110; z <= 178; z += 3.6) {
-      straightDashes.push({ x: -46, z, ry: 0 });
-      straightDashes.push({ x: 51, z, ry: 0 });
-    }
+    const hRows = [106, 131, 156, 182];
+    const vCols = [-46, -14, 18, 51];
+    hRows.forEach((z) => {
+      for (let x = -42; x <= 48; x += 3.6) {
+        if (vCols.some((cx) => Math.abs(x - cx) < 2.8)) continue;
+        straightDashes.push({ x, z, ry: Math.PI / 2 });
+      }
+    });
+    vCols.forEach((x) => {
+      for (let z = 110; z <= 178; z += 3.6) {
+        if (hRows.some((rz) => Math.abs(z - rz) < 2.8)) continue;
+        straightDashes.push({ x, z, ry: 0 });
+      }
+    });
     const sdIM = new THREE.InstancedMesh(dashGeo, mats.dash, straightDashes.length);
     straightDashes.forEach((d, idx) => {
       dummy.position.set(d.x, 0.068, d.z);
@@ -494,73 +485,62 @@
   }
 
   function buildParks(THREE, group, MAT, mats) {
-    // 1. West Park at (-20, 143): gazebo, pond, benches, trees
-    const westPark = new THREE.Group();
-    westPark.position.set(-20, 0, 143);
-    const wLawn = new THREE.Mesh(new THREE.PlaneGeometry(15, 22), mats.fairway);
-    wLawn.rotation.x = -Math.PI * 0.5;
-    wLawn.position.set(0, 0.036, 0);
-    wLawn.receiveShadow = true;
-    westPark.add(wLawn);
+    // Central Beverly Hills Neighborhood Park occupying Block (1, 1): x in [-11, 15], z in [134, 153]
+    const park = new THREE.Group();
+    park.position.set(2, 0, 143.5);
+    const lawn = new THREE.Mesh(new THREE.PlaneGeometry(25.6, 18.6), mats.fairway);
+    lawn.rotation.x = -Math.PI * 0.5;
+    lawn.position.set(0, 0.036, 0);
+    lawn.receiveShadow = true;
+    park.add(lawn);
 
-    // Small park pond + coping
-    const wRim = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.05, 20), MAT.stone);
-    wRim.rotation.x = -Math.PI * 0.5;
-    wRim.position.set(0, 0.055, 3.8);
-    westPark.add(wRim);
-    const wPond = new THREE.Mesh(new THREE.CircleGeometry(2.65, 20), MAT.water);
-    wPond.rotation.x = -Math.PI * 0.5;
-    wPond.position.set(0, 0.05, 3.8);
-    westPark.add(wPond);
+    // Cross pedestrian paths connecting all four bounding streets
+    addBoxMesh(park, 25.6, 0.04, 1.9, 0, 0.035, 0, MAT.stone, false);
+    addBoxMesh(park, 1.9, 0.04, 18.6, 0, 0.035, 0, MAT.stone, false);
 
-    // Hexagonal gazebo
-    const gBase = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.35, 0.24, 6), MAT.stone);
-    gBase.position.set(0, 0.12, -3.5);
+    // Reflecting pond + stone coping rim centered at the plaza
+    const pRim = new THREE.Mesh(new THREE.RingGeometry(2.8, 3.35, 22), MAT.stone);
+    pRim.rotation.x = -Math.PI * 0.5;
+    pRim.position.set(0, 0.08, 0);
+    park.add(pRim);
+    const pond = new THREE.Mesh(new THREE.CircleGeometry(2.85, 22), MAT.water);
+    pond.rotation.x = -Math.PI * 0.5;
+    pond.position.set(0, 0.075, 0);
+    park.add(pond);
+
+    // Hexagonal gazebo on west lawn
+    const gBase = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.25, 0.22, 6), MAT.stone);
+    gBase.position.set(-7.2, 0.11, -3.6);
     gBase.receiveShadow = true;
-    westPark.add(gBase);
+    park.add(gBase);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      addBoxMesh(westPark, 0.14, 2.1, 0.14, Math.cos(a) * 1.85, 0.24, -3.5 + Math.sin(a) * 1.85, MAT.cedar, true);
+      addBoxMesh(park, 0.13, 2.0, 0.13, -7.2 + Math.cos(a) * 1.75, 0.22, -3.6 + Math.sin(a) * 1.75, MAT.cedar, true);
     }
-    const gRoof = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.35, 6), mats.roofSlate);
-    gRoof.position.set(0, 2.95, -3.5);
+    const gRoof = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.25, 6), mats.roofSlate);
+    gRoof.position.set(-7.2, 2.8, -3.6);
     gRoof.castShadow = true;
-    westPark.add(gRoof);
+    park.add(gRoof);
 
-    // Park benches
-    [-4.6, 4.6].forEach((bx) => {
-      addBoxMesh(westPark, 0.52, 0.34, 1.55, bx, 0.04, 0.2, MAT.teak, false);
-      addBoxMesh(westPark, 0.08, 0.42, 1.55, bx > 0 ? bx + 0.22 : bx - 0.22, 0.32, 0.2, MAT.cedar, false);
-    });
-    group.add(westPark);
-
-    // 2. East Park at (42, 143): shaded pergola, benches, flower beds
-    const eastPark = new THREE.Group();
-    eastPark.position.set(42, 0, 143);
-    const eLawn = new THREE.Mesh(new THREE.PlaneGeometry(10, 20), mats.fairway);
-    eLawn.rotation.x = -Math.PI * 0.5;
-    eLawn.position.set(0, 0.036, 0);
-    eLawn.receiveShadow = true;
-    eastPark.add(eLawn);
-
-    // Pergola pad and timber frame
-    addBoxMesh(eastPark, 5.2, 0.12, 6.4, 0, 0.02, 0, MAT.stone, false);
-    [[-2.2, -2.8], [2.2, -2.8], [-2.2, 2.8], [2.2, 2.8]].forEach(([px, pz]) => {
-      addBoxMesh(eastPark, 0.18, 2.45, 0.18, px, 0.14, pz, MAT.cedar, true);
+    // Shaded pergola lounge on east lawn
+    addBoxMesh(park, 4.8, 0.1, 5.4, 7.2, 0.04, 3.8, MAT.stone, false);
+    [[5.2, 1.6], [9.2, 1.6], [5.2, 6.0], [9.2, 6.0]].forEach(([px, pz]) => {
+      addBoxMesh(park, 0.16, 2.25, 0.16, px, 0.14, pz, MAT.cedar, true);
     });
     for (let i = -2; i <= 2; i++) {
-      addBoxMesh(eastPark, 5.0, 0.14, 0.14, 0, 2.58, i * 1.25, MAT.teak, false);
+      addBoxMesh(park, 4.6, 0.12, 0.12, 7.2, 2.38, 3.8 + i * 1.05, MAT.teak, false);
     }
-    // Benches inside pergola
-    addBoxMesh(eastPark, 0.55, 0.36, 2.0, -1.2, 0.14, 0, MAT.teak, false);
-    addBoxMesh(eastPark, 0.55, 0.36, 2.0, 1.2, 0.14, 0, MAT.teak, false);
 
-    // Muted coastal flower beds
-    [-6.2, 6.2].forEach((fz) => {
-      addBoxMesh(eastPark, 4.4, 0.22, 1.6, 0, 0.04, fz, MAT.stone, false);
-      addBoxMesh(eastPark, 3.9, 0.18, 1.1, 0, 0.24, fz, mats.flowerBed, false);
+    // Benches around the plaza & lawns
+    [[-4.2, 0.2], [4.2, 0.2]].forEach(([bx, bz]) => {
+      addBoxMesh(park, 0.52, 0.34, 1.55, bx, 0.04, bz, MAT.teak, false);
     });
-    group.add(eastPark);
+    // Low flower beds flanking south & north walks
+    [[-7.2, 4.6], [7.2, -4.6]].forEach(([fx, fz]) => {
+      addBoxMesh(park, 4.6, 0.2, 1.5, fx, 0.04, fz, MAT.stone, false);
+      addBoxMesh(park, 4.1, 0.16, 1.05, fx, 0.22, fz, mats.flowerBed, false);
+    });
+    group.add(park);
   }
 
   function buildVolleyballCourts(THREE, group, MAT, mats) {
@@ -625,12 +605,6 @@
       }
     }
 
-    // Beverly Hills palms
-    [112, 128, 134, 150, 156, 174].forEach((z, i) => {
-      positions.push({ x: -42.5, z, s: 0.98 + (i % 2) * 0.16, ry: i * 0.9 });
-      positions.push({ x: -28.5, z, s: 0.92 + (i % 3) * 0.1, ry: i * 1.7 });
-    });
-
     // Malibu beachfront avenue & Tiki Bar palms
     [112, 122, 131, 141, 152, 162, 170, 178].forEach((z, i) => {
       positions.push({ x: 54.4, z, s: 0.96 + (i % 3) * 0.12, ry: i * 1.4 });
@@ -639,9 +613,9 @@
       }
     });
 
-    // West & East Park accent palms
-    [[-26, 135], [-14, 135], [-26, 151], [-14, 151], [38, 136], [46, 136], [38, 150], [46, 150]].forEach(([x, z], i) => {
-      positions.push({ x, z, s: 0.92 + (i % 2) * 0.14, ry: i * 0.85 });
+    // Central Beverly Hills Park corner accent palms (inside Block 1,1: x in [-11,15], z in [134,153])
+    [[-8.5, 136.5], [12.5, 136.5], [-8.5, 150.5], [12.5, 150.5]].forEach(([x, z], i) => {
+      positions.push({ x, z, s: 0.94 + (i % 2) * 0.14, ry: i * 0.85 });
     });
 
     // 3 InstancedMesh draw calls: curved trunks, lower fronds, upper fronds
@@ -741,7 +715,6 @@
 
     // Coastline (sand, ocean, foam, boardwalk) and ground plane span both regions seamlessly from app.js
     buildRoadNetwork(THREE, group, MAT, mats);
-    buildGolfCourse(THREE, group, MAT, mats);
     buildParks(THREE, group, MAT, mats);
     buildVolleyballCourts(THREE, group, MAT, mats);
     buildPalmTrees(THREE, group, MAT, mats);

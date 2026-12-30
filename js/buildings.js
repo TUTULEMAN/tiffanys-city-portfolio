@@ -489,6 +489,14 @@
         return 5.4;
       case 'clubhouse':
         return 6.2;
+      case 'cantilever':
+        return 8.6;
+      case 'brickloft':
+        return 9.2;
+      case 'containerport':
+        return 8.2;
+      case 'portwarehouse':
+        return 5.4;
       case 'tikibar':
         return 4.4;
       case 'beach':
@@ -583,6 +591,18 @@
           break;
         case 'tower':
           buildTower(H, MAT, EM, g, pw, pd, s);
+          break;
+        case 'cantilever':
+          buildCantileverVilla(THREE, H, MAT, EM, g, pw, pd, s, plot);
+          break;
+        case 'brickloft':
+          buildBrickLoft(H, MAT, EM, g, pw, pd, s);
+          break;
+        case 'containerport':
+          buildContainerPort(THREE, H, MAT, EM, g, pw, pd, s, plot);
+          break;
+        case 'portwarehouse':
+          buildPortWarehouse(THREE, H, MAT, EM, g, pw, pd, s);
           break;
         case 'modern':
         default:
@@ -1740,6 +1760,193 @@
     const fz = tD * 0.38;
     H.addCyl(g, 0.04, 4.9 * k, fx, 0.38, fz, MAT.coping, false, false);
     H.addFastBox(g, 0.82, 0.42, 0.03, fx + 0.42, 0.38 + 4.4 * k, fz, MAT.pineMid, false, false);
+  }
+
+  // Cached maritime shipping container materials shared across port plots
+  let _portMats = null;
+  function getPortMats(THREE) {
+    if (_portMats) return _portMats;
+    _portMats = {
+      apron: new THREE.MeshStandardMaterial({ color: 0x8f9294, roughness: 0.92 }),
+      hazardYellow: new THREE.MeshStandardMaterial({ color: 0xc29838, roughness: 0.56, metalness: 0.25 }),
+      craneBlue: new THREE.MeshStandardMaterial({ color: 0x365b78, roughness: 0.48, metalness: 0.45 }),
+      containers: [
+        new THREE.MeshStandardMaterial({ color: 0x8c4234, roughness: 0.68, metalness: 0.22 }), // oxide rust
+        new THREE.MeshStandardMaterial({ color: 0x2a4962, roughness: 0.68, metalness: 0.24 }), // maritime navy
+        new THREE.MeshStandardMaterial({ color: 0x2f605a, roughness: 0.68, metalness: 0.22 }), // sea teal
+        new THREE.MeshStandardMaterial({ color: 0xa67e36, roughness: 0.66, metalness: 0.22 }), // ochre gold
+        new THREE.MeshStandardMaterial({ color: 0x4b535b, roughness: 0.66, metalness: 0.28 }), // slate grey
+      ],
+      corrugatedWall: new THREE.MeshStandardMaterial({ color: 0x5c646b, roughness: 0.72, metalness: 0.35 }),
+      rollDoor: new THREE.MeshStandardMaterial({ color: 0xb7bcc0, roughness: 0.58, metalness: 0.42 }),
+    };
+    return _portMats;
+  }
+
+  // --- Reference-Inspired Cantilevered Modern Residence/Studio ("cantilever") ---
+  function buildCantileverVilla(THREE, H, MAT, EM, g, pw, pd, s) {
+    const k = Math.min(s, 1.25);
+    // Warm olive lawn + crisp raised travertine plinth with sunken lap pool
+    H.addFastBox(g, pw, 0.14, pd, 0, 0, 0, MAT.lawnBright, false, true);
+    H.addFastBox(g, pw * 0.92, 0.26, pd * 0.88, 0, 0.12, 0, MAT.stone, true, true);
+
+    // Front corner reflecting lap pool (deep alpine blue matching reference image)
+    const poolW = pw * 0.46;
+    const poolD = pd * 0.24;
+    H.addFastBox(g, poolW + 0.24, 0.08, poolD + 0.24, -pw * 0.18, 0.35, pd * 0.29, MAT.coping, false, true);
+    H.addFastBox(g, poolW, 0.1, poolD, -pw * 0.18, 0.35, pd * 0.29, MAT.poolWater, false, true);
+    H.addLoungerLite(g, pw * 0.24, 0.38, pd * 0.28, -0.2);
+    H.addLoungerLite(g, pw * 0.33, 0.38, pd * 0.28, -0.2);
+
+    // Ground floor dark graphite core + wraparound floor-to-ceiling glazing
+    const gW = pw * 0.68;
+    const gD = pd * 0.5;
+    const gZ = -pd * 0.1;
+    const h0 = 1.48 * k;
+    H.addFastBox(g, gW, h0, gD, 0.04 * pw, 0.38, gZ, MAT.darkSteel, true, true);
+    H.addFastBox(g, gW * 0.88, h0 * 0.84, 0.08, 0.04 * pw, 0.46, gZ + gD * 0.5 + 0.02, MAT.glass, false, false);
+    H.addFastBox(g, 0.08, h0 * 0.84, gD * 0.82, 0.04 * pw + gW * 0.5 + 0.02, 0.46, gZ, MAT.glass, false, false);
+    H.addFastBox(g, 0.08, h0 * 0.84, gD * 0.82, 0.04 * pw - gW * 0.5 - 0.02, 0.46, gZ, MAT.glass, false, false);
+
+    // Slab 1: Wide dramatic floating white concrete deck overhang
+    const y1 = 0.38 + h0;
+    H.addFastBox(g, pw * 0.88, 0.26, pd * 0.66, 0, y1, gZ + 0.04 * pd, MAT.whiteConcrete, true, true);
+    // Glass balustrade around slab 1 perimeter
+    H.addFastBox(g, pw * 0.86, 0.34, 0.04, 0, y1 + 0.26, gZ + pd * 0.36, MAT.glassRail, false, false);
+    H.addFastBox(g, 0.04, 0.34, pd * 0.64, -pw * 0.43, y1 + 0.26, gZ + 0.04 * pd, MAT.glassRail, false, false);
+
+    // Level 2: Recessed charcoal core + offset east glazed volume
+    const h1 = 1.56 * k;
+    H.addFastBox(g, pw * 0.72, h1, pd * 0.52, -pw * 0.06, y1 + 0.26, gZ - 0.03 * pd, MAT.darkSteel, true, true);
+    H.addRecessedWindow(g, pw * 0.66, h1 * 0.8, -pw * 0.06, y1 + 0.38, gZ + pd * 0.23, 'z', 4, 1, false, 1);
+    H.addRecessedWindow(g, pd * 0.44, h1 * 0.78, -pw * 0.42, y1 + 0.38, gZ - 0.03 * pd, 'x', 3, 1, false, -1);
+
+    // Slab 2: Crisp cantilevered white ribbon wrapping opposite direction
+    const y2 = y1 + 0.26 + h1;
+    H.addFastBox(g, pw * 0.82, 0.28, pd * 0.58, -pw * 0.04, y2, gZ + 0.02 * pd, MAT.whiteConcrete, true, true);
+    H.addFastBox(g, 0.24, h1 + 0.28, pd * 0.58, pw * 0.36, y1 + 0.26, gZ + 0.02 * pd, MAT.whiteConcrete, true, true);
+
+    // Level 3: Stepped glass penthouse + upper terrace greenery
+    const h2 = 1.32 * k;
+    H.addFastBox(g, pw * 0.56, h2, pd * 0.44, -pw * 0.1, y2 + 0.28, gZ - 0.04 * pd, MAT.darkSteel, true, true);
+    H.addRecessedWindow(g, pw * 0.48, h2 * 0.76, -pw * 0.1, y2 + 0.38, gZ + pd * 0.18, 'z', 3, 1, false, 1);
+    H.addFastBox(g, pw * 0.54, 0.32, 0.04, -pw * 0.1, y2 + 0.28, gZ + pd * 0.29, MAT.glassRail, false, false);
+    H.addShrub(g, -pw * 0.33, y2 + 0.28, gZ + pd * 0.2, 0.28 * k, MAT.pineMid, false);
+    H.addShrub(g, pw * 0.24, y2 + 0.28, gZ + pd * 0.18, 0.24 * k, MAT.oak, false);
+
+    // Floating penthouse roof slab
+    H.addFastBox(g, pw * 0.68, 0.24, pd * 0.52, -pw * 0.08, y2 + 0.28 + h2, gZ - 0.03 * pd, MAT.whiteConcrete, true, true);
+  }
+
+  // --- Warm Terracotta Brick Mixed-Use Loft ("brickloft") ---
+  function buildBrickLoft(H, MAT, EM, g, pw, pd, s) {
+    const k = Math.min(s, 1.25);
+    H.addFastBox(g, pw, 0.14, pd, 0, 0, 0, MAT.stone, false, true);
+
+    const bW = pw * 0.84;
+    const bD = pd * 0.78;
+    // Ground-floor dark steel storefront arcade + warm interior glow
+    const gfH = 1.95 * k;
+    H.addFastBox(g, bW, gfH, bD, 0, 0.14, 0, MAT.darkSteel, true, true);
+    H.addRecessedWindow(g, bW * 0.82, gfH * 0.76, 0, 0.28, bD * 0.5, 'z', 4, 1, true, 1);
+    H.addFastBox(g, bW * 1.04, 0.2, bD * 1.04, 0, 0.14 + gfH, 0, MAT.coping, true, true);
+
+    // Three warm terracotta brick upper floors with concrete belt courses
+    const upH = 4.9 * k;
+    const yUp = 0.34 + gfH;
+    H.addFastBox(g, bW * 0.96, upH, bD * 0.96, 0, yUp, 0, MAT.brick, true, true);
+    H.addRecessedWindow(g, bW * 0.78, upH * 0.78, 0, yUp + 0.42, bD * 0.48, 'z', 4, 3, false, 1);
+    H.addRecessedWindow(g, bW * 0.78, upH * 0.78, 0, yUp + 0.42, -bD * 0.48, 'z', 4, 3, false, -1);
+    H.addRecessedWindow(g, bD * 0.72, upH * 0.78, bW * 0.48, yUp + 0.42, 0, 'x', 3, 3, false, 1);
+    H.addRecessedWindow(g, bD * 0.72, upH * 0.78, -bW * 0.48, yUp + 0.42, 0, 'x', 3, 3, false, -1);
+
+    // Parapet cornice, rooftop cedar deck pergola & mechanical housing
+    const rY = yUp + upH;
+    H.addFastBox(g, bW, 0.26, bD, 0, rY, 0, MAT.coping, true, true);
+    H.addFastBox(g, bW * 0.42, 1.15 * k, bD * 0.38, -bW * 0.2, rY + 0.26, -bD * 0.18, MAT.darkSteel, true, true);
+    H.addFastBox(g, bW * 0.36, 0.12, bD * 0.36, bW * 0.22, rY + 1.25 * k, bD * 0.12, MAT.cedar, true, false);
+    H.addColumn(g, bW * 0.08, rY + 0.26, bD * 0.26, 0.99 * k, 0.06, MAT.darkSteel, MAT.darkSteel);
+    H.addColumn(g, bW * 0.36, rY + 0.26, bD * 0.26, 0.99 * k, 0.06, MAT.darkSteel, MAT.darkSteel);
+    H.addShrub(g, bW * 0.22, rY + 0.26, -bD * 0.22, 0.28 * k, MAT.pineMid, false);
+  }
+
+  // --- Commercial Cargo Container Terminal ("containerport") ---
+  function buildContainerPort(THREE, H, MAT, EM, g, pw, pd, s, plot) {
+    const PM = getPortMats(THREE);
+    const seed = (plot && plot.id ? plot.id.charCodeAt(0) * 17 + plot.id.charCodeAt(plot.id.length - 1) * 31 : 7);
+    H.addFastBox(g, pw, 0.22, pd, 0, 0, 0, PM.apron, false, true);
+
+    // Subtle yellow safety stripe along waterfront quay edge (+X side)
+    H.addFastBox(g, 0.16, 0.05, pd * 0.94, pw * 0.46, 0.22, 0, PM.hazardYellow, false, false);
+
+    // Stacked shipping containers arranged in maritime lanes
+    const rows = [-pd * 0.3, -pd * 0.06, pd * 0.18];
+    const cLen = Math.min(2.85, pw * 0.34);
+    const cW = 1.02;
+    const cH = 0.94;
+    rows.forEach((rz, ri) => {
+      const tiers = 2 + ((seed + ri) % 2);
+      for (let t = 0; t < tiers; t++) {
+        const mat = PM.containers[(seed + ri * 2 + t * 3) % PM.containers.length];
+        H.addFastBox(g, cLen, cH, cW, -pw * 0.22, 0.22 + t * (cH + 0.03), rz, mat, true, true);
+      }
+      if ((seed + ri) % 3 !== 0) {
+        const mat2 = PM.containers[(seed + ri + 1) % PM.containers.length];
+        H.addFastBox(g, cLen, cH, cW, pw * 0.12, 0.22, rz, mat2, true, true);
+        if ((seed + ri) % 2 === 0) {
+          const mat3 = PM.containers[(seed + ri + 4) % PM.containers.length];
+          H.addFastBox(g, cLen, cH, cW, pw * 0.12, 0.22 + cH + 0.03, rz, mat3, true, true);
+        }
+      }
+    });
+
+    // Steel ship-to-shore gantry crane along quay edge
+    const cX = pw * 0.32;
+    const legH = 5.6 * Math.min(s, 1.15);
+    const legSpanZ = pd * 0.28;
+    [-legSpanZ, legSpanZ].forEach((lz) => {
+      H.addFastBox(g, 0.28, legH, 0.28, cX - 0.85, 0.22, lz, PM.craneBlue, true, true);
+      H.addFastBox(g, 0.28, legH, 0.28, cX + 0.85, 0.22, lz, PM.craneBlue, true, true);
+      H.addFastBox(g, 2.0, 0.24, 0.24, cX, legH * 0.55, lz, PM.craneBlue, false, false);
+    });
+    // Overhead crane boom projecting out over the harbor water (+X)
+    H.addFastBox(g, 7.6, 0.38, 0.34, cX + 2.2, legH + 0.22, -legSpanZ, PM.craneBlue, true, false);
+    H.addFastBox(g, 7.6, 0.38, 0.34, cX + 2.2, legH + 0.22, legSpanZ, PM.craneBlue, true, false);
+    H.addFastBox(g, 0.9, 0.72, legSpanZ * 2.1, cX, legH + 0.6, 0, MAT.darkSteel, true, false);
+    // Top A-frame apex + yellow hoist cab
+    H.addFastBox(g, 0.32, 2.2, 0.32, cX, legH + 0.6, -legSpanZ, PM.craneBlue, true, false);
+    H.addFastBox(g, 0.32, 2.2, 0.32, cX, legH + 0.6, legSpanZ, PM.craneBlue, true, false);
+    H.addFastBox(g, 0.85, 0.65, 0.95, cX + 3.4, legH - 0.45, 0, PM.hazardYellow, false, false);
+  }
+
+  // --- Port Freight Warehouse & Loading Docks ("portwarehouse") ---
+  function buildPortWarehouse(THREE, H, MAT, EM, g, pw, pd, s) {
+    const PM = getPortMats(THREE);
+    const k = Math.min(s, 1.18);
+    H.addFastBox(g, pw, 0.2, pd, 0, 0, 0, PM.apron, false, true);
+
+    const wW = pw * 0.76;
+    const wD = pd * 0.78;
+    const wH = 3.45 * k;
+    H.addFastBox(g, wW, wH, wD, -pw * 0.04, 0.2, -pd * 0.02, PM.corrugatedWall, true, true);
+    // Clerestory roof fascia & ridge vents
+    H.addFastBox(g, wW * 1.03, 0.24, wD * 1.03, -pw * 0.04, 0.2 + wH, -pd * 0.02, MAT.whiteConcrete, true, true);
+    H.addFastBox(g, wW * 0.52, 0.52, 0.9, -pw * 0.04, 0.44 + wH, -pd * 0.14, MAT.darkSteel, false, false);
+    H.addFastBox(g, wW * 0.52, 0.52, 0.9, -pw * 0.04, 0.44 + wH, pd * 0.14, MAT.darkSteel, false, false);
+
+    // Rolled steel freight bay loading doors facing road (-X)
+    [-pd * 0.24, 0, pd * 0.24].forEach((dz) => {
+      H.addFastBox(g, 0.08, 1.65 * k, 1.28, -pw * 0.04 - wW * 0.5 - 0.02, 0.2, dz, PM.rollDoor, false, false);
+      H.addFastBox(g, 0.55, 0.1, 1.48, -pw * 0.04 - wW * 0.5 - 0.24, 0.2 + 1.82 * k, dz, PM.hazardYellow, false, false);
+    });
+
+    // Small glazed harbor logistics office wing
+    H.addFastBox(g, pw * 0.26, 2.2 * k, pd * 0.34, pw * 0.31, 0.2, pd * 0.22, MAT.whiteConcrete, true, true);
+    H.addFastBox(g, pw * 0.22, 0.9 * k, 0.08, pw * 0.31, 1.15 * k, pd * 0.39, MAT.glass, false, false);
+
+    // Yard containers waiting by the dock
+    H.addFastBox(g, 2.35, 0.9, 1.0, pw * 0.26, 0.2, -pd * 0.26, PM.containers[0], true, true);
+    H.addFastBox(g, 2.35, 0.9, 1.0, pw * 0.26, 1.12, -pd * 0.26, PM.containers[2], true, true);
   }
 
   window.CityBuildings = {

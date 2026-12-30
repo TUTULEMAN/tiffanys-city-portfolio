@@ -128,36 +128,36 @@
     c.height = h;
     const g = c.getContext('2d');
 
-    // Muted architectural coastal gradient: cool slate zenith -> pale coastal mist -> subtle warm horizon -> soft ground bounce
+    // Crisp architectural daylight sky gradient matching reference: clear slate-blue zenith -> soft sky blue -> warm cream horizon
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0.0, '#7c90a3');
-    grad.addColorStop(0.28, '#9cb0c0');
-    grad.addColorStop(0.47, '#bec7ce');
-    grad.addColorStop(0.52, '#d4cdc0');
-    grad.addColorStop(0.57, '#89969c');
-    grad.addColorStop(0.75, '#4b5856');
-    grad.addColorStop(1.0, '#2e3533');
+    grad.addColorStop(0.0, '#6283a6');
+    grad.addColorStop(0.28, '#8daac6');
+    grad.addColorStop(0.47, '#c7d4df');
+    grad.addColorStop(0.52, '#ebe4d6');
+    grad.addColorStop(0.57, '#8e9d9c');
+    grad.addColorStop(0.75, '#4b5a42');
+    grad.addColorStop(1.0, '#2e3828');
     g.fillStyle = grad;
     g.fillRect(0, 0, w, h);
 
-    // Subtle warm sun lobe near east-southeast horizon matching directional key light
-    const sunGrad = g.createRadialGradient(w * 0.72, h * 0.42, 2, w * 0.72, h * 0.42, 46);
-    sunGrad.addColorStop(0, 'rgba(255, 245, 224, 0.85)');
-    sunGrad.addColorStop(0.35, 'rgba(244, 230, 205, 0.34)');
-    sunGrad.addColorStop(1, 'rgba(244, 230, 205, 0)');
+    // Crisp warm afternoon sun lobe matching directional key light
+    const sunGrad = g.createRadialGradient(w * 0.72, h * 0.39, 2, w * 0.72, h * 0.39, 52);
+    sunGrad.addColorStop(0, 'rgba(255, 250, 236, 0.95)');
+    sunGrad.addColorStop(0.35, 'rgba(252, 238, 212, 0.42)');
+    sunGrad.addColorStop(1, 'rgba(252, 238, 212, 0)');
     g.fillStyle = sunGrad;
     g.fillRect(0, 0, w, h);
 
-    // Soft layered coastal cloud wisps
+    // Light fair-weather cloud wisps
     const r = seededRand(404);
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 16; i++) {
       const cx = r() * w;
       const cy = 18 + r() * 34;
-      const rw = 18 + r() * 36;
+      const rw = 16 + r() * 34;
       const rh = 3 + r() * 6;
       const cg = g.createRadialGradient(cx, cy, 1, cx, cy, rw);
-      cg.addColorStop(0, 'rgba(232, 236, 238, 0.24)');
-      cg.addColorStop(1, 'rgba(232, 236, 238, 0)');
+      cg.addColorStop(0, 'rgba(248, 248, 244, 0.28)');
+      cg.addColorStop(1, 'rgba(248, 248, 244, 0)');
       g.fillStyle = cg;
       g.save();
       g.translate(cx, cy);
@@ -201,16 +201,16 @@
     dome.renderOrder = -10;
     scene.add(dome);
 
-    // Lock horizon fog color cleanly to coastal haze palette and balance ACES exposure with PMREM fill
+    // Clear light architectural horizon haze (less milky wash so shadows & crisp white/charcoal facades pop)
     if (scene.fog && scene.fog.color) {
-      scene.fog.color.setHex(0xb4bec7);
-      if (typeof scene.fog.density === 'number') scene.fog.density = 0.0033;
+      scene.fog.color.setHex(0xcbd5df);
+      if (typeof scene.fog.density === 'number') scene.fog.density = 0.0018;
     }
     if (scene.background && scene.background.setHex) {
-      scene.background.setHex(0xb4bec7);
+      scene.background.setHex(0xcbd5df);
     }
     if (renderer && typeof renderer.toneMappingExposure === 'number') {
-      renderer.toneMappingExposure = 0.80;
+      renderer.toneMappingExposure = 0.96;
     }
   }
 
@@ -376,9 +376,9 @@
       opacity: 0.42,
       depthWrite: false
     });
-    const wetSand = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 510), wetSandMat);
+    const wetSand = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 330), wetSandMat);
     wetSand.rotation.x = -Math.PI * 0.5;
-    wetSand.position.set(sandStartX + 19.0, 0.032, 90);
+    wetSand.position.set(sandStartX + 19.0, 0.032, 215);
     wetSand.receiveShadow = true;
     scene.add(wetSand);
 
@@ -390,9 +390,9 @@
       opacity: isMobile ? 0.12 : 0.18,
       depthWrite: false
     });
-    _causticsMesh = new THREE.Mesh(new THREE.PlaneGeometry(16, 500), causticsMat);
+    _causticsMesh = new THREE.Mesh(new THREE.PlaneGeometry(16, 330), causticsMat);
     _causticsMesh.rotation.x = -Math.PI * 0.5;
-    _causticsMesh.position.set(sandStartX + 28.5, 0.048, 90);
+    _causticsMesh.position.set(sandStartX + 28.5, 0.048, 215);
     scene.add(_causticsMesh);
 
     // 3. Sparse drifting coastal sea mist (1 Points draw call, capped low on mobile)

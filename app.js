@@ -211,12 +211,12 @@
   renderer.shadowMap.autoUpdate = false;
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.88;
+  renderer.toneMappingExposure = 0.96;
   const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4, 4);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xa9b4bd);
-  scene.fog = new THREE.FogExp2(0xa9b4bd, 0.0040);
+  scene.background = new THREE.Color(0xcbd5df);
+  scene.fog = new THREE.FogExp2(0xcbd5df, 0.0018);
 
   // camera.near = 1.2 dramatically improves 24-bit depth buffer precision (eliminates Z-fighting)
   const camera = new THREE.PerspectiveCamera(42, width / height, 1.2, 620);
@@ -240,9 +240,9 @@
   controls.enabled = false;
   controls.target.copy(DEFAULT_CAM_TARGET);
 
-  // Overcast architectural photography lighting (~1.85:1 key/fill ratio)
-  scene.add(new THREE.HemisphereLight(0xbcc8d2, 0x26292c, 0.66));
-  const sun = new THREE.DirectionalLight(0xe6e0d4, 1.22);
+  // Crisp sunlit architectural daylight (~2.5:1 key/fill ratio matching reference render)
+  scene.add(new THREE.HemisphereLight(0xbfd4e6, 0x3b4433, 0.56));
+  const sun = new THREE.DirectionalLight(0xfff2db, 1.44);
   sun.position.set(82, 72, 48);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -252,41 +252,41 @@
   sun.shadow.camera.right = 96;
   sun.shadow.camera.top = 78;
   sun.shadow.camera.bottom = -78;
-  sun.shadow.bias = -0.0005;
+  sun.shadow.bias = -0.00045;
   sun.shadow.normalBias = 0.03;
   scene.add(sun);
-  const rim = new THREE.DirectionalLight(0x8e9eab, 0.28);
+  const rim = new THREE.DirectionalLight(0x9cb8d4, 0.26);
   rim.position.set(-64, 28, -42);
   scene.add(rim);
 
-  // Shared Grounded PBR Materials (DESLOP_GUIDE.md matte natural roughness values)
+  // Shared Grounded PBR Materials (high-contrast architectural daylight matching reference)
   const MAT = {
-    grass: new THREE.MeshStandardMaterial({ map: makeGrassTexture(), color: 0x4b5946, roughness: 0.96 }),
-    cedar: new THREE.MeshStandardMaterial({ map: makeWoodTexture('#7d6247', '#5c4632'), roughness: 0.88 }),
-    teak: new THREE.MeshStandardMaterial({ map: makeWoodTexture('#6f5841', '#52402f'), roughness: 0.86 }),
-    brick: new THREE.MeshStandardMaterial({ map: makeBrickTexture(), color: 0x8f665a, roughness: 0.92 }),
-    stone: new THREE.MeshStandardMaterial({ map: makeStoneTexture('#bfb9ad'), roughness: 0.86 }),
-    whiteConcrete: new THREE.MeshStandardMaterial({ map: makeStoneTexture('#d4cfc4'), roughness: 0.84 }),
-    coping: new THREE.MeshStandardMaterial({ color: 0xd8d3c9, roughness: 0.84 }),
-    darkSteel: new THREE.MeshStandardMaterial({ color: 0x26292c, roughness: 0.48, metalness: 0.55 }),
-    champagne: new THREE.MeshStandardMaterial({ color: 0x9c8d73, roughness: 0.42, metalness: 0.55 }),
-    glass: new THREE.MeshStandardMaterial({ color: 0x4f6573, roughness: 0.22, metalness: 0.35, transparent: true, opacity: 0.86, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
-    glassRail: new THREE.MeshStandardMaterial({ color: 0x7c909c, roughness: 0.2, metalness: 0.2, transparent: true, opacity: 0.44 }),
-    warmGlow: new THREE.MeshStandardMaterial({ color: 0xc9b999, emissive: 0xd4a96a, emissiveIntensity: 0.16, roughness: 0.5 }),
-    water: new THREE.MeshStandardMaterial({ color: 0x3f5866, roughness: 0.26, metalness: 0.28, transparent: true, opacity: 0.92 }),
-    ocean: new THREE.MeshStandardMaterial({ color: 0x364a57, roughness: 0.32, metalness: 0.24 }),
-    foam: new THREE.MeshStandardMaterial({ color: 0xc7cfd4, roughness: 0.9, transparent: true, opacity: 0.55 }),
-    sand: new THREE.MeshStandardMaterial({ color: 0xb8ae9c, roughness: 0.97 }),
-    poolWater: new THREE.MeshStandardMaterial({ color: 0x5d7882, roughness: 0.24, metalness: 0.22 }),
-    roofGreen: new THREE.MeshStandardMaterial({ color: 0x3c5238, roughness: 0.96 }),
-    lawnBright: new THREE.MeshStandardMaterial({ color: 0x455241, roughness: 0.96 }),
-    dirt: new THREE.MeshStandardMaterial({ color: 0x786c5a, roughness: 0.97 }),
-    pineDark: new THREE.MeshStandardMaterial({ color: 0x1f3026, roughness: 0.92 }),
-    pineMid: new THREE.MeshStandardMaterial({ color: 0x2b4032, roughness: 0.9 }),
-    oak: new THREE.MeshStandardMaterial({ color: 0x364734, roughness: 0.92 }),
-    trunk: new THREE.MeshStandardMaterial({ color: 0x3d3026, roughness: 0.96 }),
-    crane: new THREE.MeshStandardMaterial({ color: 0x8f6c3e, roughness: 0.68, metalness: 0.35 }),
-    fabric: new THREE.MeshStandardMaterial({ color: 0xd6d0c4, roughness: 0.94 }),
+    grass: new THREE.MeshStandardMaterial({ map: makeGrassTexture(), color: 0x58663d, roughness: 0.96 }),
+    cedar: new THREE.MeshStandardMaterial({ map: makeWoodTexture('#8a6845', '#64482e'), roughness: 0.86 }),
+    teak: new THREE.MeshStandardMaterial({ map: makeWoodTexture('#785b3f', '#57412d'), roughness: 0.85 }),
+    brick: new THREE.MeshStandardMaterial({ map: makeBrickTexture(), color: 0x9c5c48, roughness: 0.9 }),
+    stone: new THREE.MeshStandardMaterial({ map: makeStoneTexture('#d4cfc5'), roughness: 0.84 }),
+    whiteConcrete: new THREE.MeshStandardMaterial({ map: makeStoneTexture('#eaede9'), roughness: 0.8 }),
+    coping: new THREE.MeshStandardMaterial({ color: 0xe6e5df, roughness: 0.8 }),
+    darkSteel: new THREE.MeshStandardMaterial({ color: 0x282d32, roughness: 0.42, metalness: 0.58 }),
+    champagne: new THREE.MeshStandardMaterial({ color: 0xa8987d, roughness: 0.36, metalness: 0.6 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0x5c788b, roughness: 0.14, metalness: 0.52, transparent: true, opacity: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
+    glassRail: new THREE.MeshStandardMaterial({ color: 0x8fb0c4, roughness: 0.14, metalness: 0.26, transparent: true, opacity: 0.42 }),
+    warmGlow: new THREE.MeshStandardMaterial({ color: 0xdfcba6, emissive: 0xdfb16e, emissiveIntensity: 0.18, roughness: 0.5 }),
+    water: new THREE.MeshStandardMaterial({ color: 0x2f5f7d, roughness: 0.18, metalness: 0.32, transparent: true, opacity: 0.92 }),
+    ocean: new THREE.MeshStandardMaterial({ color: 0x2b4a61, roughness: 0.2, metalness: 0.34 }),
+    foam: new THREE.MeshStandardMaterial({ color: 0xdde5ea, roughness: 0.88, transparent: true, opacity: 0.58 }),
+    sand: new THREE.MeshStandardMaterial({ color: 0xc9bca4, roughness: 0.95 }),
+    poolWater: new THREE.MeshStandardMaterial({ color: 0x2e5d7a, roughness: 0.15, metalness: 0.28 }),
+    roofGreen: new THREE.MeshStandardMaterial({ color: 0x4b5e38, roughness: 0.95 }),
+    lawnBright: new THREE.MeshStandardMaterial({ color: 0x637243, roughness: 0.95 }),
+    dirt: new THREE.MeshStandardMaterial({ color: 0x82715a, roughness: 0.96 }),
+    pineDark: new THREE.MeshStandardMaterial({ color: 0x2a3f28, roughness: 0.9 }),
+    pineMid: new THREE.MeshStandardMaterial({ color: 0x3b5333, roughness: 0.88 }),
+    oak: new THREE.MeshStandardMaterial({ color: 0x4d603b, roughness: 0.9 }),
+    trunk: new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.95 }),
+    crane: new THREE.MeshStandardMaterial({ color: 0xb07c38, roughness: 0.56, metalness: 0.4 }),
+    fabric: new THREE.MeshStandardMaterial({ color: 0xe6e1d5, roughness: 0.92 }),
   };
   [MAT.grass, MAT.cedar, MAT.teak, MAT.brick, MAT.stone, MAT.whiteConcrete].forEach((m) => {
     if (m.map) m.map.anisotropy = maxAniso;
@@ -495,13 +495,60 @@
     ground.receiveShadow = true;
     worldGroup.add(ground);
 
-    // Seamless coastal sandy beach strip + ocean + foam + boardwalk extending south through Living & Coast
+    // Beach sand strictly along Living & Coast (z >= 48) + concrete Commercial Harbor Quay in Downtown (z < 48)
     const sandStartX = (roadMaxCol + 0.8 - COLS * 0.5) * TILE;
-    const sand = new THREE.Mesh(new THREE.PlaneGeometry(28, 520), MAT.sand);
+    const sand = new THREE.Mesh(new THREE.PlaneGeometry(28, 340), MAT.sand);
     sand.rotation.x = -Math.PI * 0.5;
-    sand.position.set(sandStartX + 14, 0.025, 90);
+    sand.position.set(sandStartX + 14, 0.025, 218);
     sand.receiveShadow = true;
     worldGroup.add(sand);
+
+    // Downtown Commercial Cargo Port concrete quay wall & apron (replaces beach sand beside Downtown)
+    const quayMat = new THREE.MeshStandardMaterial({ color: 0x8d9092, roughness: 0.9 });
+    const quay = new THREE.Mesh(new THREE.BoxGeometry(20.6, 1.15, 112), quayMat);
+    quay.position.set(sandStartX + 10.3, -0.35, -8);
+    quay.receiveShadow = true;
+    worldGroup.add(quay);
+    // Steel edge fender & safety curb along harbor water edge
+    addBox(worldGroup, 0.45, 0.28, 112, sandStartX + 20.4, 0.14, -8, MAT.darkSteel, false);
+    addBox(worldGroup, 0.35, 0.16, 112, sandStartX + 19.6, 0.22, -8, MAT.crane, false);
+
+    // Two docked container cargo ships berthed alongside Downtown Commercial Port
+    const hullMat = new THREE.MeshStandardMaterial({ color: 0x22303c, roughness: 0.62, metalness: 0.35 });
+    const deckMat = new THREE.MeshStandardMaterial({ color: 0x6b3a30, roughness: 0.78 });
+    const shipBoxMats = [
+      new THREE.MeshStandardMaterial({ color: 0x8c4234, roughness: 0.68 }),
+      new THREE.MeshStandardMaterial({ color: 0x2a4962, roughness: 0.68 }),
+      new THREE.MeshStandardMaterial({ color: 0x2f605a, roughness: 0.68 }),
+      new THREE.MeshStandardMaterial({ color: 0xa67e36, roughness: 0.66 }),
+    ];
+    [-22, 16].forEach((sz, si) => {
+      const ship = new THREE.Group();
+      ship.position.set(sandStartX + 25.4, 0.08, sz);
+      // Hull + bow wedge + raised aft bridge tower
+      addBox(ship, 6.2, 2.1, 24.5, 0, -0.1, 0, hullMat, true);
+      addBox(ship, 5.8, 0.26, 23.2, 0, 2.0, 0, deckMat, false);
+      const bow = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 3.2, 4.6, 4), hullMat);
+      bow.rotation.x = Math.PI * 0.5;
+      bow.rotation.z = Math.PI * 0.25;
+      bow.position.set(0, 1.0, 13.8);
+      ship.add(bow);
+      // White superstructure bridge & radar mast
+      addBox(ship, 5.0, 4.4, 4.2, 0, 2.26, -8.8, MAT.whiteConcrete, true);
+      addBox(ship, 5.2, 0.65, 0.9, 0, 5.2, -6.5, MAT.glass, false);
+      addBox(ship, 0.35, 2.2, 0.35, 0, 6.66, -8.8, MAT.darkSteel, false);
+      // Deck container stacks
+      for (let row = 0; row < 4; row++) {
+        for (let col = -1; col <= 1; col++) {
+          const tiers = 2 + ((si + row + col + 3) % 2);
+          for (let t = 0; t < tiers; t++) {
+            const cMat = shipBoxMats[(si * 3 + row + col + t + 8) % shipBoxMats.length];
+            addBox(ship, 1.5, 0.92, 3.2, col * 1.72, 2.26 + t * 0.95, -4.0 + row * 3.85, cMat, true);
+          }
+        }
+      }
+      worldGroup.add(ship);
+    });
 
     const ocean = new THREE.Mesh(new THREE.PlaneGeometry(280, 620), MAT.ocean);
     ocean.rotation.x = -Math.PI * 0.5;
@@ -509,13 +556,13 @@
     ocean.receiveShadow = true;
     worldGroup.add(ocean);
 
-    const foam = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 500), MAT.foam);
+    const foam = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 330), MAT.foam);
     foam.rotation.x = -Math.PI * 0.5;
-    foam.position.set(sandStartX + 20.4, 0.045, 90);
+    foam.position.set(sandStartX + 20.4, 0.045, 215);
     worldGroup.add(foam);
 
-    // Timber coastal boardwalk running along both Downtown beach and Living & Coast beachfront
-    addBox(worldGroup, 1.35, 0.16, 260, sandStartX + 0.55, 0.06, 72, MAT.teak, false);
+    // Timber coastal boardwalk running strictly along Living & Coast beachfront
+    addBox(worldGroup, 1.35, 0.16, 155, sandStartX + 0.55, 0.06, 130, MAT.teak, false);
 
     // Distant forested hills framing west, north, and south of the expanded two-region map (east stays open for ocean!)
     const hillRand = mulberry32(303);
@@ -673,7 +720,7 @@
     if (window.CityLife) {
       window.CityLife.attach({
         THREE, scene, camera, controls, gridToWorld, TILE, prefersReducedMotion,
-        getPlots: () => cityData.plots,
+        getPlots: () => allPlots,
         getRoads: () => ({ cols: Array.from(ROAD_COLS), rows: Array.from(ROAD_ROWS), nCols: COLS, nRows: ROWS }),
         setPhase,
         getPhase: () => phase,
@@ -2029,14 +2076,20 @@
           car = new THREE.Group();
           car.name = 'commuter-' + r.id;
           const colorHex = residentVehiclePalette[r.id] || 0x4b5560;
-          const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.55, metalness: 0.25 });
-          // Compact open-cab commuter cart so the resident remains visible inside and clickable
-          addBox(car, 0.72, 0.22, 1.24, 0, 0.1, 0, bodyMat, false);
-          addBox(car, 0.64, 0.18, 0.08, 0, 0.32, 0.34, MAT.glass, false);
-          addBox(car, 0.14, 0.16, 0.22, -0.34, 0.04, 0.4, MAT.darkSteel, false);
-          addBox(car, 0.14, 0.16, 0.22, 0.34, 0.04, 0.4, MAT.darkSteel, false);
-          addBox(car, 0.14, 0.16, 0.22, -0.34, 0.04, -0.4, MAT.darkSteel, false);
-          addBox(car, 0.14, 0.16, 0.22, 0.34, 0.04, -0.4, MAT.darkSteel, false);
+          const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.34, metalness: 0.42 });
+          const tailMat = new THREE.MeshStandardMaterial({ color: 0xa63a32, emissive: 0x6e201b, emissiveIntensity: 0.35, roughness: 0.4 });
+          // Enclosed modern sedan/EV (resident standing mesh hides while inside)
+          addBox(car, 0.88, 0.3, 1.72, 0, 0.14, 0, bodyMat, true);         // lower chassis
+          addBox(car, 0.78, 0.28, 0.94, 0, 0.44, -0.06, MAT.glass, false); // wraparound cabin glass
+          addBox(car, 0.74, 0.08, 0.86, 0, 0.71, -0.08, bodyMat, true);    // contoured roof cap
+          addBox(car, 0.22, 0.09, 0.05, -0.26, 0.26, 0.86, MAT.warmGlow, false); // headlight L
+          addBox(car, 0.22, 0.09, 0.05, 0.26, 0.26, 0.86, MAT.warmGlow, false);  // headlight R
+          addBox(car, 0.22, 0.08, 0.05, -0.26, 0.26, -0.86, tailMat, false);     // taillight L
+          addBox(car, 0.22, 0.08, 0.05, 0.26, 0.26, -0.86, tailMat, false);      // taillight R
+          addBox(car, 0.15, 0.22, 0.3, -0.44, 0.03, 0.54, MAT.darkSteel, false);
+          addBox(car, 0.15, 0.22, 0.3, 0.44, 0.03, 0.54, MAT.darkSteel, false);
+          addBox(car, 0.15, 0.22, 0.3, -0.44, 0.03, -0.54, MAT.darkSteel, false);
+          addBox(car, 0.15, 0.22, 0.3, 0.44, 0.03, -0.54, MAT.darkSteel, false);
           worldGroup.add(car);
           agentVehicles.set(r.id, car);
         }
